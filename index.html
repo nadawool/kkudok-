@@ -145,6 +145,17 @@ input{font-family:inherit}
 .cibtn.done{background:var(--moss);box-shadow:0 6px 18px rgba(95,161,126,.32)}
 .cistat{text-align:center;font-size:13px;font-weight:700;color:var(--soft);margin-top:12px}
 .cistat.ok{color:var(--moss)}
+.cisteps{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
+.cistep{display:flex;gap:10px;align-items:flex-start;background:#FCFBF8;border:1.5px solid var(--line);border-radius:13px;padding:10px 12px;
+  font-size:13px;font-weight:600;line-height:1.5;color:var(--soft)}
+.cistep .n{flex:none;width:22px;height:22px;border-radius:50%;background:#EFEBE4;color:var(--soft);display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:1px}
+.cistep b{color:var(--ink)}
+.cistep .sub{display:block;font-size:12px;font-weight:700;color:var(--honey-d);margin-top:2px}
+.cistep.now{background:var(--honey-s);border-color:transparent;color:var(--ink)}
+.cistep.now .n{background:var(--honey);color:#fff}
+.cistep.done .n{background:var(--moss);color:#fff}
+.cistep.done .sub{color:var(--moss)}
+.cinote{text-align:center;font-size:11.5px;font-weight:600;color:var(--soft);line-height:1.5;margin-top:2px}
 /* streak */
 /* ---- 월 필수 출석 카드 (mq-) ---- */
 .mq{display:flex;flex-direction:column;gap:14px;padding:18px 16px 16px}
@@ -3540,15 +3551,27 @@ function renderCheckin(){
     getTodayDiscordMinutes().then(min=>{
       const el=$('#ciCond'); if(!el)return;
       const dOK=min>=DISCORD_GOAL;
-      el.innerHTML=dOK
-        ?`⏱️ 디스코드 ${min}분 ✅<br>저장하고 출석체크를 누르면 출석 완료!`
-        :isFreeDay()?`⏱️ 디스코드 ${min}/${DISCORD_GOAL}분<br>오늘은 ${freeDayLabel()}이라 24시간 아무 때나 디스코드 10분이면 돼요`
-        :`⏱️ 디스코드 ${min}/${DISCORD_GOAL}분<br>오전 6:30–9:30 · 오후 8:30–11:30에 디스코드 10분을 채워주세요<br><span style="font-size:12px">정규시간은 오전 7–9시 · 오후 9–11시예요</span>`;
+      el.classList.remove('ok');
+      el.innerHTML=ciStepsHTML(min);
     });
   }
   $('#pm').onclick=()=>{calM--;if(calM<0){calM=11;calY--;}drawCal();};
   $('#nm').onclick=()=>{calM++;if(calM>11){calM=0;calY++;}drawCal();};
   drawCal();
+}
+/* ✅ 출첵 방법 단계 안내 (출첵 버튼 아래) — 1 디스코드 10분 → 2 페이지 올리고 출첵 */
+function ciStepsHTML(min){
+  min=Math.max(0,Math.floor(min||0));
+  const dOK=min>=DISCORD_GOAL;
+  return `<div class="cisteps">
+    <div class="cistep ${dOK?'done':'now'}"><span class="n">${dOK?'✓':'1'}</span>
+      <div><b>디스코드 ${DISCORD_GOAL}분</b> 읽고 <b>종료 버튼</b>을 누르면 시간이 잡혀요
+      <span class="sub">${dOK?`오늘 ${min}분 ✅`:`오늘 ${min} / ${DISCORD_GOAL}분`}</span></div></div>
+    <div class="cistep ${dOK?'now':''}"><span class="n">2</span>
+      <div><b>2p 이상</b> 페이지 수를 올리고 <b>출첵 버튼</b>을 누르면 <b>출첵 완료!</b></div></div>
+    <div class="cinote">${isFreeDay()?`오늘은 ${freeDayLabel()}이라 24시간 아무 때나 디스코드 시간이 들어가요`
+      :`평일은 오전 6:30–9:30 · 오후 8:30–12:00<br>읽은 시간만 들어가요 (정규시간 오전 7–9시 · 오후 9–11시)`}</div>
+  </div>`;
 }
 /* ⏱️ 내 누적 독서시간 (출첵 탭 · 본인만 보임 — 다른 멤버 시간은 안 보여줌) */
 function myTimeCardHTML(m){
@@ -3571,7 +3594,7 @@ function openDiscordWarn(min, saved){
       <div class="dw-left">${left}분만 더 읽으면 출석할 수 있어요</div>
     </div>
     ${isFreeDay()?`<p>오늘은 <b>${freeDayLabel()}</b>이라 <b>24시간 아무 때나</b><br>디스코드 음성방에서 읽은 시간이 들어가요.</p>`
-      :`<p><b>오전 6:30–9:30 · 오후 8:30–11:30</b>에<br>디스코드 음성방에서 읽은 시간만 들어가요.<br><span style="font-size:12px">정규시간은 오전 7–9시 · 오후 9–11시예요</span><br><span style="font-size:12px">주말·공휴일은 24시간 아무 때나 돼요</span></p>`}
+      :`<p><b>오전 6:30–9:30 · 오후 8:30–12:00</b>에<br>디스코드 음성방에서 읽은 시간만 들어가요.<br>다 읽고 <b>종료 버튼</b>을 눌러야 시간이 잡혀요.<br><span style="font-size:12px">정규시간은 오전 7–9시 · 오후 9–11시예요</span><br><span style="font-size:12px">주말·공휴일은 24시간 아무 때나 돼요</span></p>`}
     ${saved?'<div class="dw-saved">📖 오늘 읽은 페이지는 저장됐어요</div>':''}
     <button class="btn" id="dwOk">확인</button>
     <div class="dw-help">디스코드에서 읽었는데 0분이라면 상점 ⚙️에서 <b>디스코드 유저명</b> 연동을 확인해 주세요</div>
