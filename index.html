@@ -3570,7 +3570,7 @@ function ciStepsHTML(min){
     <div class="cistep ${dOK?'now':''}"><span class="n">2</span>
       <div><b>2p 이상</b> 페이지 수를 올리고 <b>출첵 버튼</b>을 누르면 <b>출첵 완료!</b></div></div>
     <div class="cinote">${isFreeDay()?`오늘은 ${freeDayLabel()}이라 24시간 아무 때나 디스코드 시간이 들어가요`
-      :`평일은 오전 6:30–9:30 · 오후 8:30–12:00<br>읽은 시간만 들어가요 (정규시간 오전 7–9시 · 오후 9–11시)`}</div>
+      :`평일 정규시간은 오전 7–9시 · 오후 9–11시예요<br>디스코드 시간 체크는 오전 6:30–9:30 · 오후 8:30–12:00에 돼요`}</div>
   </div>`;
 }
 /* ⏱️ 내 누적 독서시간 (출첵 탭 · 본인만 보임 — 다른 멤버 시간은 안 보여줌) */
@@ -3594,7 +3594,7 @@ function openDiscordWarn(min, saved){
       <div class="dw-left">${left}분만 더 읽으면 출석할 수 있어요</div>
     </div>
     ${isFreeDay()?`<p>오늘은 <b>${freeDayLabel()}</b>이라 <b>24시간 아무 때나</b><br>디스코드 음성방에서 읽은 시간이 들어가요.</p>`
-      :`<p><b>오전 6:30–9:30 · 오후 8:30–12:00</b>에<br>디스코드 음성방에서 읽은 시간만 들어가요.<br>다 읽고 <b>종료 버튼</b>을 눌러야 시간이 잡혀요.<br><span style="font-size:12px">정규시간은 오전 7–9시 · 오후 9–11시예요</span><br><span style="font-size:12px">주말·공휴일은 24시간 아무 때나 돼요</span></p>`}
+      :`<p>평일 정규시간은 <b>오전 7–9시 · 오후 9–11시</b>예요.<br>디스코드 시간 체크는 <b>오전 6:30–9:30 · 오후 8:30–12:00</b>에 돼요.<br>다 읽고 <b>종료 버튼</b>을 눌러야 시간이 잡혀요.<br><span style="font-size:12px">주말·공휴일은 24시간 아무 때나 돼요</span></p>`}
     ${saved?'<div class="dw-saved">📖 오늘 읽은 페이지는 저장됐어요</div>':''}
     <button class="btn" id="dwOk">확인</button>
     <div class="dw-help">디스코드에서 읽었는데 0분이라면 상점 ⚙️에서 <b>디스코드 유저명</b> 연동을 확인해 주세요</div>
