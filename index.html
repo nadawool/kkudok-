@@ -3971,7 +3971,7 @@ function renderHome(){
   const reads=[];
   members.forEach(m=>m.books.filter(b=>isReading(b)&&b.lastTs).forEach(b=>reads.push({m,b})));
   reads.sort((x,y)=>(y.b.lastTs||0)-(x.b.lastTs||0));
-  const readsHTML=`<div class="home-sec">
+  const readsHTML=`<div class="home-sec fd-reads">   <!-- 피드에 있을 때처럼 작은 카드 (fd-reads 스타일) -->
     <div class="hs-head"><b>지금 멤버들이 읽는 책</b>
       ${reads.length?`<span class="hs-all" id="hbAll">전체보기 ${chevR()}</span>`:''}</div>
     ${reads.length
