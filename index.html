@@ -5697,9 +5697,9 @@ function askDressLeave(next){
   $('#dlStay').onclick=closeOv;
 }
 let dressSlot='new', clothTab='top', accTab='hairacc', propsTab='head';
-const GIFT_TAB_LABEL='🎁선물';   // 상점 탭 '선물' 카테고리 이름 (바꾸려면 여기만)
+const GIFT_TAB_LABEL='🎁구매';   // 상점 탭 '선물' 카테고리 이름 (바꾸려면 여기만)
 const DCATS2=[['new','신상'],['cloth','의상'],['props','잡화'],['face','얼굴'],['hair','헤어'],['bg','배경']]; // 상점 큰 탭(고정 6칸)
-const DTOOLS=[['my','MY'],['fav','찜'],['gift','선물']];                                               // 오른쪽 위 작은 버튼
+const DTOOLS=[['my','MY'],['fav','찜'],['gift','구매']];   // (2026-12-01) '선물' → '구매'                                               // 오른쪽 위 작은 버튼
 /* 잡화 소분류 — 악세사리 타입(ACC_TYPES key)·슬롯을 묶음. 새 악세사리 타입을 만들면 여기 그룹에 key만 추가 (안 넣으면 '머리' 끝에 자동으로 붙음) */
 const PROPS_TABS=[
   {k:'head', n:'머리', acc:['hat','hairacc']},
