@@ -235,6 +235,16 @@ input{font-family:inherit}
 .att-done{position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:var(--honey);color:#fff;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:20px;white-space:nowrap;z-index:4;box-shadow:0 1px 3px rgba(120,70,20,.25)}
 .mqs-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #F4EFE7}
 .rc-card{padding:14px 16px 10px}
+.mtn-card{padding:12px 14px 10px}
+.mtn{position:relative}
+.mtn svg{position:absolute;left:0;top:0;width:100%}
+.mtn-flag{position:absolute;left:50%;top:6px;width:30px;height:42px;margin-left:-1px}
+.mtn-top{position:absolute;left:50%;top:8px;margin-left:32px;font-size:11px;font-weight:900;color:var(--honey-d);white-space:nowrap}
+.mtn-row{position:absolute;left:30px;right:30px;display:flex;justify-content:center;align-items:center}
+.mtn-row .rc-av{position:relative;left:auto;bottom:auto;flex:0 0 26px;width:26px;height:26px}
+.mtn-row .rc-more{position:relative;left:auto;width:auto;margin-left:6px;background:#fff;border-radius:10px;padding:2px 6px;box-shadow:0 1px 3px rgba(60,45,30,.15);color:var(--honey-d)}
+.mtn-lab{position:absolute;left:0;font-size:10.5px;font-weight:800;color:#A39E95;transform:translateY(-50%)}
+.mtn-lab.me{color:var(--honey-d)}
 .rc-field{position:relative;margin:0 14px 0 14px}
 .rc-pile{position:absolute;bottom:0;width:0}
 .rc-av{position:absolute;left:-14px;width:28px;height:28px;border-radius:50%;background:var(--honey-s);border:2px solid #fff;overflow:hidden;box-shadow:0 1px 3px rgba(60,45,30,.18);cursor:pointer}
@@ -4098,7 +4108,7 @@ function monthStatusHTML(members){
   const sub=ym<MQ_START?`${+MQ_START.slice(5)}월부터 월 ${MONTH_GOAL}일 필수`:`완주 ${doneN}명 · 남은 ${left}일`;
   return `<div class="home-sec">
     <div class="hs-head"><b>${mon}월 출석 현황</b><span class="hs-count">${sub}</span></div>
-    ${raceTrackHTML(rows)}
+    ${mountainHTML(rows)}
     <div class="card mqs-list" id="mqsList" style="padding:6px 14px;${_mqsOpen?'':'display:none'}">${rows.map(({m,n})=>`<div class="mqs-row ${n>=MONTH_GOAL?'done':''}">
       <div class="mqs-nm">${escT(m.name)}</div>
       <div class="mqs-bar"><i style="width:${Math.round(Math.min(1,n/MONTH_GOAL)*100)}%"></i></div>
@@ -4120,7 +4130,43 @@ function raceLineHTML(rows){
     <div class="rc-foot"><span>${myN!=null?`나 <b>${myN}일</b>${myN>G?` · 완주! 🎉 보너스 +${myN-G}일`:myN===G?' · 완주! 🎉':` · 깃발까지 ${G-myN}일`}`:''}</span>
       <button class="rc-toggle" id="mqsTog">${_mqsOpen?'목록 접기':'목록 보기'}</button></div></div>`;
 }
-/* 🏁 출석 레이스 — 한 줄 트랙 위에 이번 달 출석일만큼 캐릭터가 달려감 · 15일 = 깃발(완주) · 같은 칸은 위로 쌓임 */
+/* ⛰️ 출석 현황 — 산 오르기 (2026-12-01~) · 같은 날짜는 한 줄로 나란히 · 많이 출석할수록 위 줄 · 15일 = 정상(깃발)
+   · 아무도 없는 날짜는 줄을 만들지 않음 · 한 줄 MTN_MAX명 넘으면 +n(누르면 명단) · 산은 아래 베이지 → 정상 주황 그라데이션 */
+const MTN_MAX=9;
+function mountainHTML(rows){
+  const G=MONTH_GOAL, AV=26, ROW=29, TOP=56, Y0=TOP+(rows.some(r=>r.n>=G)?50:12);
+  const byN=new Map(); rows.forEach(r=>{const k=Math.min(r.n,G);if(!byN.has(k))byN.set(k,[]);byN.get(k).push(r);});
+  const days=[...byN.keys()].filter(k=>k<G).sort((a,b)=>b-a);
+  const H=Math.max(TOP+170,Y0+Math.max(0,days.length-1)*ROW+AV/2+10);   // 줄이 적어도 산 모양이 보이게 최소 높이
+  const yOf=r=>H-AV/2-10-(days.length-1-r)*ROW;   // 줄은 산 아래쪽부터 채움 (적으면 위가 비어 '오르는 중'처럼 보임)
+  const myN=(rows.find(r=>r.m.id===S.meId)||{}).n;
+  const rowHTML=(v,y,k)=>{
+    v=v.slice().sort((a,b)=>(b.m.id===S.meId)-(a.m.id===S.meId)||b.n-a.n);   // 나는 맨 앞 · 정상은 많이 출석한 순
+    const shown=v.slice(0,MTN_MAX), extra=v.length-shown.length, ov=shown.length>7?-9:-4;
+    return `<div class="mtn-row" style="top:${y-AV/2}px">${shown.map((r,i)=>`<div class="rc-av${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}" style="margin-left:${i?ov:0}px;z-index:${30-i}">${avatarTiny(r.m)}</div>`).join('')}${extra>0?`<span class="rc-more" data-day="${k}" data-uids="${v.map(r=>r.m.id).reverse().join(',')}">+${extra}</span>`:''}</div>`;
+  };
+  const top=byN.get(G)||[];
+  const body=days.map((k,r)=>{const y=yOf(r);
+    return `<span class="mtn-lab${k===myN?' me':''}" style="top:${y}px">${k}일</span>${rowHTML(byN.get(k),y,k)}`;}).join('');
+  const lines=days.map((k,r)=>`<line x1="0" x2="100" y1="${yOf(r)}" y2="${yOf(r)}" stroke="#fff" stroke-opacity=".7" stroke-width="1" stroke-dasharray="1.5 3" vector-effect="non-scaling-stroke"/>`).join('');
+  return `<div class="card rc-card mtn-card">
+    <div class="mtn" style="height:${H}px">
+      <svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px" aria-hidden="true">
+        <defs><linearGradient id="mtnG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FBF6EE"/><stop offset=".55" stop-color="#FAD9B6"/><stop offset="1" stop-color="#F2994A"/></linearGradient></defs>
+        <path d="M0 ${H} L50 ${TOP-6} L100 ${H} Z" fill="url(#mtnG)"/>
+        <path d="M50 ${TOP-6} L40 ${TOP+30} L45 ${TOP+25} L48.5 ${TOP+33} L53 ${TOP+25} L57 ${TOP+33} L60 ${TOP+30} Z" fill="#fff"/>
+        ${lines}
+      </svg>
+      <svg class="mtn-flag" viewBox="0 0 30 42" aria-hidden="true"><line x1="1" y1="2" x2="1" y2="42" stroke="#232220" stroke-width="2"/><path d="M1 2 L28 10 L1 18 Z" fill="#F2994A"/></svg>
+      <span class="mtn-top">${G}일 정상</span>
+      ${top.length?rowHTML(top,TOP+14,G):''}
+      ${body}
+    </div>
+    <div class="rc-foot"><span>${myN!=null?`나 <b>${myN}일</b>${myN>G?` · 정상! 🎉 보너스 +${myN-G}일`:myN===G?' · 정상 도착! 🎉':` · 정상까지 ${G-myN}일`}`:''}</span>
+      <button class="rc-toggle" id="mqsTog">${_mqsOpen?'목록 접기':'목록 보기'}</button></div>
+  </div>`;
+}
+/* 🏁 (예전) 출석 레이스 — 한 줄 트랙 위에 이번 달 출석일만큼 캐릭터가 달려감 · 15일 = 깃발(완주) · 같은 칸은 위로 쌓임 */
 let _mqsOpen=false;
 const RACE_STACK=3;
 function raceTrackHTML(rows){
