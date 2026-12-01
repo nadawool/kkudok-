@@ -692,7 +692,7 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 .dtool .tb.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .dtool .tb.has{border-color:var(--honey);color:var(--honey-d)}
 .dtool .tb .cn{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--honey);color:#fff;font-size:10.5px;font-weight:900;margin-left:2px;vertical-align:1px}
-.dcat.fixed{display:grid;grid-template-columns:repeat(6,1fr);gap:0;overflow:visible;border-bottom:1px solid var(--line);padding-bottom:0;margin-bottom:12px;cursor:default}
+.dcat.fixed{display:grid;grid-template-columns:repeat(5,1fr);gap:0;overflow:visible;border-bottom:1px solid var(--line);padding-bottom:0;margin-bottom:12px;cursor:default}
 .dcat.fixed .c{background:none;border-radius:0;padding:9px 0 8px;text-align:center;font-size:13.5px;color:var(--soft);border-bottom:2.5px solid transparent;margin-bottom:-1px;cursor:pointer}
 .dcat.fixed .c.on{background:none;color:var(--honey);border-bottom-color:var(--honey)}
 .dsub .t{white-space:nowrap;padding:7px 0;font-size:12.5px}
@@ -1723,7 +1723,7 @@ function accList(m,key){const a=m.items&&m.items.acc&&m.items.acc[key];return Ar
 function accHas(m,key,id){return accList(m,key).includes(id);}
 function itemAge(it){return (it&&it.age)||0;}
 /* ----- 신상(NEW) — 아이템에 d:'YYYY-MM-DD'(올린 날짜)를 적으면 목록 맨 위 + NEW_DAYS일 동안 NEW 배지 ----- */
-const NEW_DAYS=14;
+const NEW_DAYS=30;   // (2026-12-01) 14일 → 30일 · 신상 탭은 없애고 NEW 배지만
 function itemDate(it){return (it&&it.d)||'';}
 function isNewItem(it){const d=itemDate(it);if(!d)return false;const t=new Date(d+'T00:00:00+09:00').getTime();return Date.now()-t<NEW_DAYS*864e5;}
 /* 진열 순서: ① 대시보드 순서(o)가 없는 아이템 = 최신 날짜순(새로 올린 게 맨 위) ② 그다음 대시보드에서 정한 순서(o) 오름차순
@@ -5696,9 +5696,9 @@ function askDressLeave(next){
   $('#dlDrop').onclick=()=>{ closeOv(); dressRevert(); go(next); };
   $('#dlStay').onclick=closeOv;
 }
-let dressSlot='new', clothTab='top', accTab='hairacc', propsTab='head';
+let dressSlot='cloth', clothTab='top', accTab='hairacc', propsTab='head';
 const GIFT_TAB_LABEL='🎁구매';   // 상점 탭 '선물' 카테고리 이름 (바꾸려면 여기만)
-const DCATS2=[['new','신상'],['cloth','의상'],['props','잡화'],['face','얼굴'],['hair','헤어'],['bg','배경']]; // 상점 큰 탭(고정 6칸)
+const DCATS2=[['cloth','의상'],['props','잡화'],['face','얼굴'],['hair','헤어'],['bg','배경']]; // 상점 큰 탭(고정 5칸 · 2026-12-01 신상 탭 삭제)
 const DTOOLS=[['my','MY'],['fav','찜'],['gift','구매']];   // (2026-12-01) '선물' → '구매'                                               // 오른쪽 위 작은 버튼
 /* 잡화 소분류 — 악세사리 타입(ACC_TYPES key)·슬롯을 묶음. 새 악세사리 타입을 만들면 여기 그룹에 key만 추가 (안 넣으면 '머리' 끝에 자동으로 붙음) */
 const PROPS_TABS=[
@@ -5747,6 +5747,7 @@ function renderDress(){
   <div class="items" id="items"></div>
   <div id="dsaveWrap"></div>`;
   if(dressSlot==='shoes'||dressSlot==='acc')dressSlot='props';   // 예전 탭 이름 호환
+  if(dressSlot==='new')dressSlot='cloth';                         // 신상 탭 삭제 (2026-12-01)
   $('#dcat').querySelectorAll('.c').forEach(c=>c.onclick=()=>{dressSlot=c.dataset.s;renderDress();});
   $('#dtool').querySelectorAll('.tb[data-s]').forEach(c=>c.onclick=()=>{dressSlot=c.dataset.s;renderDress();});
   $('#cartTb').onclick=()=>{if(!cartList().length){toast('장바구니가 비었어요 · 아이템을 눌러 🛒 담기');refreshCartBar();return;}openCart();};
@@ -5871,7 +5872,9 @@ function flatTile(m,en){
    주문은 rooms/{room}/giftOrders/{주문id} 에 저장 (본인·모임장만 읽기 — Firestore 규칙 필요) */
 const GIFTS=[
   {id:'coffee',icon:'☕',name:'스타벅스 아이스 아메리카노',cost:50,note:'월말에 한 번에 발송돼요',askPhone:true},
-  {id:'book',icon:'📚',name:'2만원 이내 책 선물',cost:200,note:'신청 후 2일 안에 발송돼요',askBook:true}
+  {id:'oliveyoung',icon:'🛍️',name:'올리브영 1만원 상품권',cost:120,note:'모바일 상품권 · 받을 번호로 보내드려요',askPhone:true},   // 2026-12-01 추가
+  {id:'book',icon:'📚',name:'2만원 이내 책 선물',cost:200,note:'신청 후 2일 안에 발송돼요',askBook:true},
+  {id:'book3',icon:'📚',name:'3만원 이내 책 선물',cost:300,note:'신청 후 2일 안에 발송돼요',askBook:true}   // 2026-12-01 추가
 ];
 function isAdmin(){return !!(S&&S.meId&&S.meId===S.ownerId);}
 /* 📱 쿠폰 받을 휴대폰 번호 — 공개 멤버 문서가 아닌 rooms/{room}/contacts/{uid} (본인만 읽기·쓰기)에 저장.
@@ -5938,7 +5941,7 @@ async function requestGift(oid){
     <p style="text-align:center;color:var(--soft);font-size:13.5px;line-height:1.6;margin:-4px 4px 14px">${it.icon||'🎁'} ${escT(it.name)}<br>${def.note||''}</p>
     ${def.askBook?`<input id="gfMemo" placeholder="받고 싶은 책 제목 (2글자부터 검색돼요)" autocomplete="off" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;margin-bottom:6px;font-family:inherit">
       <div class="searchres" id="gfsres" style="display:none;margin-top:0"></div>
-      <div class="hint" style="margin:0 4px 12px">2만원 이내 책으로 골라주세요 · 검색에 없으면 제목만 적어도 돼요</div>`:''}
+      <div class="hint" style="margin:0 4px 12px">${def.id==='book3'?'3만원':'2만원'} 이내 책으로 골라주세요 · 검색에 없으면 제목만 적어도 돼요</div>`:''}
     ${def.askPhone?phoneFieldHTML(savedPhone):''}
     <button class="btn" id="gfOk">교환 신청하기</button>
     <button class="btn ghost" id="gfCancel" style="margin-top:8px">취소</button>`;
@@ -5987,7 +5990,7 @@ async function syncMyGifts(){
 }
 function giftCardHTML(it){ // MY 탭 '내 선물' 한 줄
   const st=it.status==='sent'?`<span class="gf-st done">${mdLabel(it.sentDate)} 교환완료</span>`
-    :it.status==='requested'&&it.gid==='coffee'&&!it.hasPhone?`<button class="gf-btn" data-phone="${it.oid}">번호 입력</button>`
+    :it.status==='requested'&&(GIFTS.find(g=>g.id===it.gid)||{}).askPhone&&!it.hasPhone?`<button class="gf-btn" data-phone="${it.oid}">번호 입력</button>`
     :it.status==='requested'?`<span class="gf-st wait">교환 대기중</span>`
     :`<button class="gf-btn" data-req="${it.oid}">교환 신청</button>`;
   const sub=it.status==='requested'?`${mdLabel(it.reqDate)} 신청${it.memo?` · ${escT(it.memo)}`:''}`
@@ -6006,7 +6009,7 @@ async function openGiftAdmin(){
   const wait=list.filter(o=>o.status==='requested').sort((a,b)=>(a.reqAt||0)-(b.reqAt||0));
   const sent=list.filter(o=>o.status==='sent').sort((a,b)=>(b.sentAt||0)-(a.sentAt||0)).slice(0,15);
   const row=(o,done)=>`<div class="go-row ${done?'sent':''}"><div style="font-size:20px">${(GIFTS.find(g=>g.id===o.gid)||{}).icon||'🎁'}</div>
-    <div class="who"><b>${escT(o.member||'')} · ${escT(o.item||'')}</b><small>${mdLabel(o.reqDate)} 신청${o.memo?` · 📖 ${escT(o.memo)}`:''}${o.gid==='coffee'?` · 📱 ${o.phone?escT(o.phone):'<b style="color:#B8321F">번호 미입력</b>'}`:''}${done?` · ${mdLabel(o.sentDate)} 발송`:''}</small></div>
+    <div class="who"><b>${escT(o.member||'')} · ${escT(o.item||'')}</b><small>${mdLabel(o.reqDate)} 신청${o.memo?` · 📖 ${escT(o.memo)}`:''}${(GIFTS.find(g=>g.id===o.gid)||{}).askPhone?` · 📱 ${o.phone?escT(o.phone):'<b style="color:#B8321F">번호 미입력</b>'}`:''}${done?` · ${mdLabel(o.sentDate)} 발송`:''}</small></div>
     ${done?'':`<button class="gf-btn ghost" data-send="${o.oid}">발송</button>`}</div>`;
   $('#sheet').innerHTML=`<h3>교환 신청 관리</h3>
     <div style="font-size:13px;font-weight:800;color:var(--soft);margin:0 2px 4px">발송 대기 ${wait.length}건</div>
@@ -6112,7 +6115,7 @@ function drawItems(){
     const list=byNewest(allItemsFlat().filter(en=>!en.bg||en.it.deco||en.it.img)   // 배경은 소품·그림 바탕만 (컬러 바탕은 신상에 안 띄움)
       .map(en=>Object.assign(en.it,{_en:en})).filter(isNewItem),true).map(it=>it._en);
     $('#items').innerHTML = list.length ? list.map(en=>flatTile(m,en)).join('')
-      : `<div class="dempty">최근 2주 동안 새로 나온 아이템이 없어요<br>다음 신상을 기다려주세요 ✨</div>`;
+      : `<div class="dempty">최근 30일 동안 새로 나온 아이템이 없어요<br>다음 신상을 기다려주세요 ✨</div>`;
   }
   else if(dressSlot==='props'){
     if(!PROPS_TABS.some(g=>g.k===propsTab)) propsTab='head';
