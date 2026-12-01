@@ -4490,7 +4490,6 @@ function openDrawSheet(){
     <div class="ld-status" id="ldStatus">${status}</div>
     <div class="ld-rewards"><div class="ld-rhead">이달의 행운 추첨<small>총 ${need||prizes.length}명 · 중복 당첨 없이</small></div>
       <div class="ld-grid" style="--n:${prizes.length}">${slots}</div></div>
-    ${done?'':`<div class="ld-rule">🔁 지난달 당첨자는 이번엔 뒤로 · 📚 책은 운영진 제외</div>`}
     ${staff&&!done&&full&&ents.length?`<button class="btn" id="drSave" style="margin-top:14px">🎉 결과 저장하고 발표하기</button>`:''}
     <p class="ld-note">결과는 한 번만 저장돼요 · 📚 책은 당첨자 MY 탭에 들어가 직접 책을 골라 신청하고,<br>50캐시·10캐시는 당첨자 앱에 자동으로 들어가요</p>
   </div><button class="btn ghost" id="drX" style="margin-top:10px">닫기</button>`;
