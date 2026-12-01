@@ -61,6 +61,7 @@ input{font-family:inherit}
 .ntc.k-done{background:var(--moss-s);color:#2F6B4D}.ntc.k-done .ntc-tx b{color:#1F4F37}.ntc.k-done .ntc-n{color:#5FA17E}
 .ntc.k-fee{background:#EEE9F4;color:#5B4485}.ntc.k-fee .ntc-tx b{color:#3F2D63}.ntc.k-fee .ntc-n{color:#7A5EA8}
 .ntc.k-meet{background:#E9EEF7;color:#2F4E7A}.ntc.k-meet .ntc-tx b{color:#1D365A}.ntc.k-meet .ntc-n{color:#5C7DAA}
+.ntc.k-draw{background:#FFF1D6;color:#8A5A12}.ntc.k-draw .ntc-tx b{color:#6A410A}.ntc.k-draw .ntc-n{color:#C08A3A}
 /* viewing banner */
 .viewbar{display:none;align-items:center;gap:8px;margin:0 14px 6px;padding:9px 12px;border-radius:14px;
   background:var(--moss-s);color:#2f6b4d;font-size:13px;font-weight:600}
@@ -3274,7 +3275,8 @@ function refreshHeader(){
    · 🗳️ 지정도서 투표: 투표 기간(짝수 달 1~2일) 동안
    · 📅 독서모임 일정: 모임 날짜가 지나기 전까지 (가까운 순 3개)
    · 🎁 선물 교환 신청: 12시간 — participants/{uid}.giftNews (본인 기록에 남김 → 모두 읽기 가능)
-   · 🏅 월 15일 완주: 12시간 — participants/{uid}.mqRewards[ym] (달성 시각) */
+   · 🏅 월 15일 완주: 12시간 — participants/{uid}.mqRewards[ym] (달성 시각)
+   · 🍀 행운의 뽑기 당첨자: 추첨 후 48시간 (누르면 그 달 뽑기 결과 화면) */
 const NTC_TTL=12*60*60*1000, NTC_ROTATE=4000, NTC_MEET_MAX=3;
 let _ntcItems=[], _ntcIdx=0, _ntcTimer=null, _ntcKey='';
 function noticeItems(){
@@ -3290,6 +3292,14 @@ function noticeItems(){
       const voted=myVotesUsed(ym)>0;
       out.push({k:'vote',ic:'🗳️',go:'vote',html:`<b>${+ym.slice(5)}월 지정도서 투표</b> 중 · ${VOTE_LAST_DAY}일 마감${voted?' · 투표 완료':' · 지금 투표해요'}`});
     }
+  }catch(e){}
+  try{   // 🍀 행운의 뽑기 당첨자 — 추첨 후 48시간
+    (S.draws||[]).filter(d=>d&&d.drawnAt&&now-d.drawnAt<DRAW_NTC_MS&&(d.winners||[]).length)
+      .sort((a,b)=>b.drawnAt-a.drawnAt).slice(0,1).forEach(d=>{
+        const mon=+d.ym.slice(5,7), won=d.winners.includes(S.meId);
+        const names=d.winners.map(id=>{const m=S.members[id], pz=DRAW_PRIZE_INFO[prizeOf(d,id)]||{};return m?`${escT(m.name)} ${pz.icon||''}`:'';}).filter(Boolean).join(' · ');
+        out.push({k:'draw',ic:'🍀',go:'draw',ym:d.ym,html:won?`<b>${mon}월 행운의 뽑기</b> 당첨 축하해요! 🎉 · ${names}`:`<b>${mon}월 행운의 뽑기</b> 당첨 · ${names}`});
+      });
   }catch(e){}
   try{   // 📅 모임 일정 (오늘 포함, 지나기 전까지)
     meetList().filter(x=>(x.date||'')>=t).slice(0,NTC_MEET_MAX).forEach(x=>{
@@ -3337,6 +3347,7 @@ function renderNotice(){
 function noticeTap(){   // 투표·일정 공지 → 홈 탭의 해당 카드로
   const it=_ntcItems[_ntcIdx]; if(!it||!it.go)return;
   if(it.go==='fee'){go('dress');return;}   // 상점 탭 회비 카드
+  if(it.go==='draw'){drawYm=it.ym;_drState=null;openDrawSheet();return;}   // 🍀 그 달 뽑기 결과 화면
   go('home');
   setTimeout(()=>{const el=document.querySelector(it.go==='vote'?'#s-home .bn-card':'#s-home .mt-card');
     if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);
@@ -4594,7 +4605,7 @@ async function claimDrawCash(){
   if(changed){await save();refreshHeader();toast(book?'🍀 행운의 뽑기 당첨! 상점 → MY 탭에서 받고 싶은 책을 골라주세요 📚':`🍀 행운의 뽑기 당첨! +${got}캐시가 들어왔어요 💰`);}
 }
 /* 홈 맨 위 🍀 행운의 뽑기 — 모든 멤버에게 보임 (추첨 버튼은 운영진만)
-   · 추첨 후 48시간: 당첨자 카드 / 그 외: 이번 달 응모 현황(응모 인원·내 출석 진행·말일까지 D-day) */
+   · 추첨 후 24시간: 당첨자 카드(상단 배너는 48시간) / 그 외: 이번 달 응모 현황(응모 인원·내 출석 진행·말일까지 D-day) */
 function drawNowHTML(){
   const t=todayISO(), ym=t.slice(0,7), mon=+ym.slice(5,7);
   const done=(S.draws||[]).find(d=>d.ym===ym);
@@ -4613,10 +4624,11 @@ function bindDrawHome(){
   const open=()=>{drawYm=null;_drState=null;openDrawSheet();};
   $('#drHome')&&($('#drHome').onclick=open);
 }
-/* 홈 맨 위: 최근 추첨 결과 (추첨 후 48시간) — 없으면 이번 달 응모 현황 */
+/* 홈: 최근 추첨 결과 카드 (추첨 후 24시간) — 없으면 이번 달 응모 현황 · 상단 📢 배너엔 48시간 */
+const DRAW_CARD_MS=24*36e5, DRAW_NTC_MS=48*36e5;
 function drawHomeHTML(){
   const d=(S.draws||[]).slice().sort((a,b)=>(b.drawnAt||0)-(a.drawnAt||0))[0];
-  if(!d||Date.now()-(d.drawnAt||0)>48*36e5)return drawNowHTML();
+  if(!d||Date.now()-(d.drawnAt||0)>DRAW_CARD_MS)return drawNowHTML();
   const mon=+d.ym.slice(5,7);
   const wins=d.winners.map(id=>{const m=S.members[id], info=DRAW_PRIZE_INFO[prizeOf(d,id)]||DRAW_PRIZE_INFO.coffee;
     return m?`<div class="dr-win"><div class="av" style="background:${memberBg(m,'var(--honey-s)',true)}">${avatarTiny(m)}</div><b>${escT(m.name)}</b><span>${info.icon} ${info.short}</span></div>`:'';}).join('');
