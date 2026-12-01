@@ -1901,7 +1901,7 @@ function grantBookDone(m,b){ // 완독 1권 +1 — 책마다 1번 · 완독일�
    · 오늘: 내 멤버 문서의 todayMin(끝난 세션 합)으로 확인 → 종료 버튼 눌러 세션이 끝나면 바로 들어옴
    · 어제·그제: 밤늦게 읽고 앱을 안 열었던 날도 받게 attendance/{날짜}.minutes를 앱 열 때 1번만 확인 (문서 2개 읽기)
    · 받은 날짜는 cashLog.r40 에 최근 7개만 보관 → 중복 지급 없음 */
-const READ40_MIN=40, READ40_CASH=1, READ40_START='2026-12-02';
+const READ40_MIN=40, READ40_CASH=1, READ40_START='2026-12-02';   // (2026-12-01 결정) 이 보상은 쓰지 않음 — claimRead40 호출을 뺌
 let _r40Busy=false, _r40PastDone=false;
 async function attMinutes(iso){
   try{
@@ -3662,7 +3662,7 @@ function ciStepsHTML(min){
 function myTimeCardHTML(m){
   const v=minTotal(m);
   return `<div class="card mytime">
-    <div class="mytime-l"><div class="mq-t">⏱️ 내 누적 독서시간</div><div class="mq-s">디스코드에서 읽은 시간이 쌓여요 · 나만 보여요</div><div class="mq-g">${(()=>{const tr=todayRead(m),r40=(m.cashLog&&Array.isArray(m.cashLog.r40)&&m.cashLog.r40.includes(todayISO()));return r40?`🎁 오늘 ${READ40_MIN}분 달성 · +${READ40_CASH}캐시 받았어요`:`🎁 하루 ${READ40_MIN}분 넘게 읽으면 +${READ40_CASH}캐시${tr&&tr.min?` · 오늘 ${tr.min}분`:''}`;})()}</div></div>
+    <div class="mytime-l"><div class="mq-t">⏱️ 내 누적 독서시간</div><div class="mq-s">디스코드에서 읽은 시간이 쌓여요 · 나만 보여요</div></div>
     <div class="mytime-v">${v?fmtDur(v):'0분'}</div>
   </div>`;
 }
@@ -6905,7 +6905,6 @@ function subscribeRealtime(){
         if(mm.id===S.meId&&DRESS_BASE&&S.members[mm.id]){ DRESS_BASE=lookOf(mm); applyLook(mm,lookOf(S.members[mm.id])); }   // 저장 안 한 꾸미기 유지(서버 모습=새 기준)
         S.members[mm.id]=mm; }catch(e){}
     });
-    if(qs.docChanges().some(ch=>ch.doc.id===S.meId))claimRead40();   // ⏱️ 40분 이상 읽으면 +1
     rerender();
   }, e=>console.warn('participants snapshot',e));
 
