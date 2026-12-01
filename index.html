@@ -4393,17 +4393,18 @@ function startFeeWatch(){
 
 /* ---------- 🍀 월말 행운의 뽑기 ----------
    · 매월 말일, 그 달 15일 이상 출석한 멤버 중 중복 없이 2명 추첨 (모임장·운영진이 홈에서 직접)
-   · 경품(2026-12~): 1번째 🪙 +10캐시 / 2번째 📚 책 1권 (예전: ☕ 커피 쿠폰 2장 + 10캐시 — 지난 결과는 저장된 prizes로 그대로 보임)
+   · 경품(2026-12~): 1번째 🪙 +10캐시 / 2번째 🪙 +50캐시 / 3번째 📚 책 1권(2만원 이내) (예전: ☕ 커피 쿠폰 2장 + 10캐시 — 지난 결과는 저장된 prizes로 그대로 보임)
    · 지난달 당첨자는 이번 달엔 최대한 빼고 뽑음 (남은 사람이 없을 때만 다시 넣음)
    · 📚 책은 운영진(모임장 포함) 제외 · 책 당첨자 → 본인 앱이 MY 탭에 '책 선물'을 넣어줌 → 직접 책 골라 교환 신청
    · rooms/{room}/draws/{YYYY-MM} = {ym, entrants, winners, prizes, drawnAt, drawnBy} (한 번만 저장)
    · 커피 당첨자 → giftOrders 에 '교환 대기중'으로 자동 등록 (MY 탭)
-   · 캐시 당첨자 → 본인 앱이 결과를 받으면 +10캐시 자동 적립 (중복 지급 없음) + MY 탭에 '지급완료' 기록 */
-const DRAW_PRIZES=['cash10','book'];
+   · 캐시 당첨자 → 본인 앱이 결과를 받으면 +10·+50캐시 자동 적립 (중복 지급 없음) + MY 탭에 '지급완료' 기록 */
+const DRAW_PRIZES=['cash10','cash50','book'];
 const DRAW_PRIZE_INFO={
   coffee:{label:'커피 쿠폰 1장',short:'커피 쿠폰',icon:'☕'},
   cash10:{label:'+10 캐시',short:'+10캐시',icon:'🪙',cash:10},
-  book:{label:'책 1권',short:'책 선물',icon:'📚',gift:'book'}
+  cash50:{label:'+50 캐시',short:'+50캐시',icon:'🪙',cash:50},
+  book:{label:'책 1권 (2만원 이내)',short:'책 선물',icon:'📚',gift:'book'}
 };
 /* 이번 추첨에서 이 경품을 받을 수 있는 사람: 📚 책은 운영진 제외 · 지난달 당첨자는 남은 사람이 있으면 뺌 */
 function drawPrevWinners(ym){const d=(S.draws||[]).find(x=>x.ym===ymAdd(ym,-1));return new Set((d&&d.winners)||[]);}
@@ -4446,7 +4447,7 @@ function ldBallHTML(m,i,R,x,y,hidden){
   const fs=R>=26?11:R>=21?10:9;
   return `<div class="ld-ball${hidden?' out':''}" data-uid="${m.id}" style="width:${R*2}px;height:${R*2}px;left:${x-R}px;top:${y-R}px;font-size:${fs}px;--c:${LD_COLORS[i%LD_COLORS.length]}">${escT(m.name)}</div>`;
 }
-function ldIcon(prize){return prize==='cash10'?'<i class="ld-coin">C</i>':prize==='book'?'<i class="ld-bk">📚</i>':'<i class="ld-cup"></i>';}
+function ldIcon(prize){return /^cash/.test(prize)?'<i class="ld-coin">C</i>':prize==='book'?'<i class="ld-bk">📚</i>':'<i class="ld-cup"></i>';}
 
 function openDrawSheet(){
   const staff=isStaff();   // 보기는 모두 · 추첨·발표는 모임장 + 운영진
@@ -4491,7 +4492,7 @@ function openDrawSheet(){
       <div class="ld-grid" style="--n:${prizes.length}">${slots}</div></div>
     ${done?'':`<div class="ld-rule">🔁 지난달 당첨자는 이번엔 뒤로 · 📚 책은 운영진 제외</div>`}
     ${staff&&!done&&full&&ents.length?`<button class="btn" id="drSave" style="margin-top:14px">🎉 결과 저장하고 발표하기</button>`:''}
-    <p class="ld-note">결과는 한 번만 저장돼요 · 📚 책은 당첨자 MY 탭에 들어가 직접 책을 골라 신청하고,<br>10캐시는 당첨자 앱에 자동으로 들어가요</p>
+    <p class="ld-note">결과는 한 번만 저장돼요 · 📚 책은 당첨자 MY 탭에 들어가 직접 책을 골라 신청하고,<br>50캐시·10캐시는 당첨자 앱에 자동으로 들어가요</p>
   </div><button class="btn ghost" id="drX" style="margin-top:10px">닫기</button>`;
   openOv();
   ldFit();
@@ -4646,7 +4647,7 @@ async function claimDrawCash(){
     if(!info||!info.cash||m.drawCash[d.ym])return;
     m.drawCash[d.ym]=Date.now(); m.cash=(m.cash||0)+info.cash; got+=info.cash; changed=true;
     const dt=isoLocal(new Date(d.drawnAt||Date.now()));
-    myGifts(m).push({oid:'drawcash_'+d.ym,gid:'cash10',name:`${+d.ym.slice(5,7)}월 행운의 뽑기 +${info.cash}캐시`,icon:'🪙',cost:0,boughtAt:dt,reqDate:dt,sentDate:todayISO(),status:'sent',source:'draw'});
+    myGifts(m).push({oid:'drawcash_'+d.ym,gid:p,name:`${+d.ym.slice(5,7)}월 행운의 뽑기 +${info.cash}캐시`,icon:'🪙',cost:0,boughtAt:dt,reqDate:dt,sentDate:todayISO(),status:'sent',source:'draw'});
   });
   if(changed){await save();refreshHeader();toast(book?'🍀 행운의 뽑기 당첨! 상점 → MY 탭에서 받고 싶은 책을 골라주세요 📚':`🍀 행운의 뽑기 당첨! +${got}캐시가 들어왔어요 💰`);}
 }
@@ -4660,7 +4661,7 @@ function drawNowHTML(){
   const dd=done?'추첨 완료':left<=0?'오늘 추첨':`추첨 D-${left}`;
   return `<div class="home-sec"><div class="dr-now" id="drHome">
     <div class="hd"><b>🍀 ${mon}월 행운의 뽑기</b><span class="dd">${dd}</span></div>
-    <div class="sub">${MONTH_GOAL}일 이상 출석하면 자동 응모 · 지금 ${n}명 응모 중 · 말일에 📚 책 1명 · 🪙 10캐시 1명</div>
+    <div class="sub">${MONTH_GOAL}일 이상 출석하면 자동 응모 · 지금 ${n}명 응모 중 · 말일에 📚 책 · 🪙 50캐시 · 🪙 10캐시 3명</div>
     <div class="bar"><i style="width:${Math.min(100,c/MONTH_GOAL*100).toFixed(0)}%"></i></div>
     <div class="me">${inn?'🎉 응모 완료!':`나 ${c}일`}<span>${inn?`${c}일 출석`:`${MONTH_GOAL-c}일 더 출석하면 응모`}</span></div>
     ${isStaff()&&!done?`<button class="go" id="drHomeGo">${left<=0?'🎰 지금 추첨하기':'추첨 화면 보기'} <small style="opacity:.6;font-weight:600">· 운영진</small></button>`:''}
