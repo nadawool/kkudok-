@@ -425,7 +425,7 @@ input{font-family:inherit}
 .ld-rewards{border:1px solid #eee2d3;background:#fffefa;border-radius:20px;padding:16px 10px}
 .ld-rhead{display:flex;align-items:center;justify-content:space-between;margin:0 4px 14px;font-size:13px;font-weight:800}
 .ld-rhead small{font-size:10.5px;font-weight:500;color:#a18e7c}
-.ld-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ld-grid{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
 .ld-reward{position:relative;text-align:center;border-right:1px solid #f1e9de;min-height:104px;padding:2px 2px 4px;border-radius:14px}
 .ld-reward:last-child{border-right:0}
 .ld-reward.glow{animation:ldRewardGlow 1.1s ease-out}
@@ -433,6 +433,8 @@ input{font-family:inherit}
 .ld-cup{width:24px;height:25px;border:1.5px solid #b88c6c;background:#f4e7d6;border-radius:3px 3px 9px 9px;position:relative;display:block}
 .ld-cup:after{content:'';position:absolute;right:-9px;top:3px;width:7px;height:11px;border:1.5px solid #b88c6c;border-left:0;border-radius:0 7px 7px 0}
 .ld-cup:before{content:'〜';position:absolute;top:-16px;left:4px;color:#c1a185;font-size:16px;font-style:normal}
+.ld-rule{text-align:center;font-size:11.5px;font-weight:700;color:#a08a76;margin-top:8px}
+.ld-bk{font-style:normal;font-size:28px;line-height:1}
 .ld-coin{border:1px solid #e6b471;background:#fff0d1;border-radius:50%;width:31px;height:31px;display:grid;place-items:center;font-size:16px;color:#bb8b49;font-weight:800;font-style:normal}
 .ld-reward b{font-size:12px;display:block}
 .ld-winner{font-size:11px;color:#ae9e8c;display:block;margin-top:6px}
@@ -1883,6 +1885,45 @@ function grantBookDone(m,b){ // 완독 1권 +1 — 책마다 1번 · 완독일�
   if(!earnDaily(m,'bookDone',BOOKDONE_CASH))return false;
   m.doneCash.push(b.id); return true;
 }
+/* ⏱️ 하루 40분 이상 읽으면 +1캐시 (2026-12-02~ · 하루 1번)
+   · 기준: 봇이 적는 그날 디스코드 분 = 출석·누적시간과 같은 카운팅(평일 정규시간 · 주말·공휴일 24시간)
+   · 오늘: 내 멤버 문서의 todayMin(끝난 세션 합)으로 확인 → 종료 버튼 눌러 세션이 끝나면 바로 들어옴
+   · 어제·그제: 밤늦게 읽고 앱을 안 열었던 날도 받게 attendance/{날짜}.minutes를 앱 열 때 1번만 확인 (문서 2개 읽기)
+   · 받은 날짜는 cashLog.r40 에 최근 7개만 보관 → 중복 지급 없음 */
+const READ40_MIN=40, READ40_CASH=1, READ40_START='2026-12-02';
+let _r40Busy=false, _r40PastDone=false;
+async function attMinutes(iso){
+  try{
+    if(!window._fb||!S||!S.meId)return 0;
+    const {db,roomId}=window._fb;
+    const snap=await db.collection('rooms').doc(roomId).collection('participants').doc(S.meId).collection('attendance').doc(iso).get();
+    return (snap.exists&&+snap.data().minutes)||0;
+  }catch(e){return 0;}
+}
+async function claimRead40(){
+  const m=S&&S.members&&S.members[S.meId]; if(!m||_r40Busy)return; ensureItems(m);
+  if(isNewbieMonth(m))return;   // 15일 이후 가입자의 가입 달: 캐시는 다음 달부터
+  _r40Busy=true;
+  try{
+    const t=todayISO(), got=Array.isArray(m.cashLog.r40)?m.cashLog.r40.slice():[], due=[];
+    const tr=todayRead(m);
+    if(t>=READ40_START&&tr&&tr.min>=READ40_MIN&&!got.includes(t))due.push(t);
+    if(!_r40PastDone){
+      _r40PastDone=true;
+      for(const k of [1,2]){
+        const d=new Date(t+'T00:00:00'); d.setDate(d.getDate()-k); const iso=ymdLocal(d);
+        if(iso<READ40_START||got.includes(iso))continue;
+        if(await attMinutes(iso)>=READ40_MIN)due.push(iso);
+      }
+    }
+    if(!due.length)return;
+    m.cashLog.r40=got.concat(due).sort().slice(-7);
+    m.cash=(m.cash||0)+READ40_CASH*due.length;
+    await save(); refreshHeader&&refreshHeader();
+    toast(due.length>1?`40분 넘게 읽은 날 보상 +${READ40_CASH*due.length}캐시 💰`:`오늘 ${READ40_MIN}분 넘게 읽었어요! +${READ40_CASH}캐시 💰`);
+  }catch(e){console.error(e);}
+  finally{_r40Busy=false;}
+}
 async function claimMeetCash(){ // 지난 독서모임 참석 명단에 있으면 1회 +2 (앱 열 때·일정 갱신 때 자동)
   const m=S&&S.members&&S.members[S.meId]; if(!m)return; ensureItems(m);
   const t=todayISO(); m.meetCash=m.meetCash||[];
@@ -2233,9 +2274,9 @@ function applyFeedSearch(v){
    rooms/{room}/meetups/{id} = {type, date:'YYYY-MM-DD', time:'HH:MM', bookTitle, bookAuthor, bookCover, note,
                                cap:8, attendees:[uid 순서=신청순], createdBy, createdAt}
    · 일정 등록/수정/삭제: 모임장 + 운영진(rooms/{room}.staff 배열)
-   · 참석: 누구나 · 정원 8명 선착순 · 취소하면 뒷사람이 자동으로 앞당겨짐
+   · 참석: 누구나 · 정원은 등록하는 운영진이 정함(기본 8명 · 2~30명) · 선착순 · 취소하면 뒷사람이 자동으로 앞당겨짐
    · 토론(지정·자유독서) 10회 이상 참여 → 회비 면제 대상 + 👑 토론왕 배지 */
-const MEET_CAP=8, DEBATE_GOAL=10;
+const MEET_CAP=8, MEET_CAP_MIN=2, MEET_CAP_MAX=30, DEBATE_GOAL=10;   // MEET_CAP = 등록할 때 기본 정원
 const MEET_TYPES={topic:'주제 토크 (주토)',free:'자유 독서 (자독)',assigned:'지정 독서 (지독)',off:'오프모임'};
 const MEET_SHORT={topic:'주토',free:'자독',assigned:'지독',off:'오프'};
 let meetY=null, meetM=null;
@@ -2330,7 +2371,7 @@ function meetCardHTML(){
   return `<div class="card mt-card">
     <div class="mt-head">
       <div class="mt-nav"><button id="mtPrev" aria-label="이전 달">‹</button><b>📅 ${meetM+1}월 독서모임</b><button id="mtNext" aria-label="다음 달">›</button></div>
-      ${isStaff()?`<button class="mt-add" id="mtAdd">+ 일정 등록</button>`:`<span style="font-size:12px;color:var(--soft)">월 2회 · 정원 ${MEET_CAP}명</span>`}
+      ${isStaff()?`<button class="mt-add" id="mtAdd">+ 일정 등록</button>`:`<span style="font-size:12px;color:var(--soft)">월 2회 · 선착순</span>`}
     </div>
     <div class="mt-dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
     <div class="mt-grid">${grid}</div>
@@ -2466,13 +2507,16 @@ function openMeetSheet(id){
   $('#msDel')&&($('#msDel').onclick=()=>confirmDialog({title:'일정 삭제',body:'이 모임 일정을 삭제할까요?<br>참석 신청 내역도 함께 사라져요',okText:'삭제',danger:true,
     onOk:async()=>{try{await meetCol().doc(id).delete();toast('일정을 삭제했어요');}catch(e){console.error(e);toast('삭제에 실패했어요');}}}));
 }
-let _mtType='assigned', _mtBook={t:'',a:'',c:''};
+let _mtType='assigned', _mtBook={t:'',a:'',c:''}, _mtCap=MEET_CAP;
 function openMeetForm(x){
   if(!isStaff())return;
   _mtType=x?x.type:(isAssignedMonth(todayISO().slice(0,7))?'assigned':'free');
   _mtBook={t:x&&x.bookTitle||'',a:x&&x.bookAuthor||'',c:x&&x.bookCover||''};
   const urlHint=`<div class="hint" style="margin-top:4px">꾸독 독서 모임 아카이빙의 이번 모임 페이지 → 공유 → 링크 복사. 비워두면 아카이빙 메인으로 연결돼요</div>`;
   const inp='width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#FCFBF8;padding:0 12px;font-size:14px;font-family:inherit';
+  const capBtn='width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:18px;font-weight:800;line-height:1;color:var(--ink);font-family:inherit;cursor:pointer';
+  const capMin=Math.max(MEET_CAP_MIN,x?(x.attendees||[]).length:0);
+  _mtCap=Math.min(MEET_CAP_MAX,Math.max(capMin,x?(x.cap||MEET_CAP):MEET_CAP));
   $('#sheet').innerHTML=`<h3>${x?'모임 일정 수정':'모임 일정 등록'}</h3>
     <div class="field"><label>모임 종류</label><div class="mt-seg" id="mfType">
       ${Object.keys(MEET_TYPES).map(k=>`<button data-t="${k}" class="${k===_mtType?'on':''}">${MEET_SHORT[k]}</button>`).join('')}</div></div>
@@ -2491,11 +2535,16 @@ function openMeetForm(x){
       <input id="mfUrl" type="url" inputmode="url" placeholder="https://app.notion.com/p/..." value="${esc2(x&&x.notionUrl||'')}" autocomplete="off" style="${inp}">${urlHint}</div>
     <div class="field"><label for="mfNote">발제문 · 안내 · 장소 <span style="font-weight:400">(선택)</span></label>
       <textarea id="mfNote" rows="3" maxlength="800" style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:#FCFBF8;resize:vertical;font-family:inherit">${x?escT(x.note||''):''}</textarea></div>
-    <div style="display:flex;justify-content:space-between;background:#F7F4EE;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;margin-bottom:12px"><span>정원</span><span style="color:var(--honey-d)">${MEET_CAP}명 · 선착순</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#F7F4EE;border-radius:12px;padding:8px 8px 8px 12px;font-size:13px;font-weight:800;margin-bottom:${x&&(x.attendees||[]).length?4:12}px"><span>정원 <span style="font-weight:600;color:var(--soft)">· 선착순</span></span>
+      <span style="display:flex;align-items:center;gap:6px"><button type="button" id="mfCapM" style="${capBtn}">−</button><b id="mfCap" style="min-width:42px;text-align:center;color:var(--honey-d);font-size:15px">${_mtCap}명</b><button type="button" id="mfCapP" style="${capBtn}">+</button></span></div>
+    ${x&&(x.attendees||[]).length?`<div class="hint" style="margin:0 4px 12px">지금 참석 ${(x.attendees||[]).length}명이라 그보다 적게는 못 줄여요 · 늘리면 대기자가 순서대로 자동 참석돼요</div>`:''}
     <button class="btn" id="mfSave">${x?'수정 완료':'일정 등록하기'}</button>
     <button class="btn ghost" id="mfCancel" style="margin-top:8px">취소</button>`;
   openOv();
   $('#mfCancel').onclick=closeOv;
+  const capSet=v=>{_mtCap=Math.min(MEET_CAP_MAX,Math.max(capMin,v));$('#mfCap').textContent=_mtCap+'명';
+    $('#mfCapM').style.opacity=_mtCap<=capMin?.35:1;$('#mfCapP').style.opacity=_mtCap>=MEET_CAP_MAX?.35:1;};
+  $('#mfCapM').onclick=()=>capSet(_mtCap-1); $('#mfCapP').onclick=()=>capSet(_mtCap+1); capSet(_mtCap);
   $('#mfType').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     _mtType=b.dataset.t;$('#mfType').querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));
     $('#mfBookWrap').style.display=_mtType==='assigned'?'':'none';
@@ -2522,13 +2571,30 @@ function openMeetForm(x){
     if(urlRaw&&!safeUrl(urlRaw)){toast('링크는 https:// 로 시작해야 해요');return;}
     const col=meetCol(); if(!col){toast('지금은 등록할 수 없어요');return;}
     const id=x?x.id:('mt'+Date.now().toString(36));
-    const data={id,type:_mtType,date,time,note:$('#mfNote').value.trim(),cap:MEET_CAP,
+    const data={id,type:_mtType,date,time,note:$('#mfNote').value.trim(),cap:_mtCap,
       bookTitle:_mtType==='assigned'?_mtBook.t:'',bookAuthor:_mtType==='assigned'?_mtBook.a:'',bookCover:_mtType==='assigned'?_mtBook.c:'',
       topic:_mtType==='topic'?topic:'',offTitle:_mtType==='off'?offTitle:'',notionUrl:_mtType==='off'?'':safeUrl(urlRaw)};
     if(!x){data.attendees=[];data.createdBy=S.meId;data.createdAt=Date.now();}
-    try{await col.doc(id).set(data,{merge:true});}catch(e){console.error(e);toast('저장에 실패했어요 (권한 확인)');return;}
+    let pro=0;
+    try{
+      if(!x)await col.doc(id).set(data,{merge:true});
+      else{   // 수정: 그 사이 참석자가 바뀌었을 수 있어 트랜잭션으로 · 정원이 늘면 대기자 순서대로 자동 참석
+        const ref=col.doc(id);
+        pro=await window._fb.db.runTransaction(async tx=>{
+          const snap=await tx.get(ref); const d=snap.exists?snap.data():{};
+          const a=(d.attendees||[]).slice(), w=(d.waitlist||[]).slice(); let n=0;
+          data.cap=Math.max(data.cap,a.length);   // 참석자보다 적게는 못 줄임
+          if((d.date||data.date)>=todayISO()){
+            while(w.length&&a.length<data.cap){const u=w.shift(); if(a.includes(u))continue; a.push(u); (data.promoted=data.promoted||{})[u]=Date.now(); n++;}   // set+merge라 점 경로 대신 중첩 객체로
+            if(n){data.attendees=a; data.waitlist=w;}
+          }
+          tx.set(ref,data,{merge:true});
+          return n;
+        });
+      }
+    }catch(e){console.error(e);toast('저장에 실패했어요 (권한 확인)');return;}
     closeOv(); meetY=+date.slice(0,4); meetM=+date.slice(5,7)-1;
-    toast(x?'일정을 수정했어요':'모임 일정을 등록했어요 📅');
+    toast(x?(pro?`일정을 수정했어요 · 대기 ${pro}명이 자동 참석했어요`:'일정을 수정했어요'):'모임 일정을 등록했어요 📅');
   };
 }
 /* 모임장 전용: 운영진 지정/해제 (방 문서 staff 배열) */
@@ -2764,7 +2830,7 @@ function openNomForm(ym,id){   // 운영진 전용: 후보 등록/수정
   };
 }
 
-/* 📚 지금 멤버들이 읽는 책 — 피드 탭 맨 위 (출첵으로 진도를 찍은 책만 · 최근 출첵 순) */
+/* 📚 지금 멤버들이 읽는 책 — (2026-12-01) 피드에서 홈 '오늘 출석한 멤버' 아래로 다시 옮김 · 아래 두 함수는 지금 안 씀 */
 let _feedReads=[];
 function feedReadsHTML(){
   const reads=[];
@@ -2798,7 +2864,6 @@ function renderFeed(){
     <b>✍️ 내 글 모아보기</b>
     <button id="fdMineExit">전체 피드 ${chevR()}</button>
   </div>`:''}
-  ${feedMineOnly||feedSavedOnly?'':feedReadsHTML()}
   <div class="fd-compose">
     <div class="fd-av">${avatarBust(meM)}</div>
     <div class="fd-cinput" id="fdCompose">오늘 읽은 문장을 공유해보세요</div>
@@ -2820,7 +2885,6 @@ function renderFeed(){
   </div>
   <div id="fdList">${feedListHTML(list)}</div>`;
   bindFeed();
-  bindFeedReads();
   // 백업해둔 댓글 입력값·커서·포커스 복원
   if(_keep){
     const inp=$('#fdList .fd-cinp[data-id="'+_keep.id+'"]');
@@ -3577,7 +3641,7 @@ function ciStepsHTML(min){
 function myTimeCardHTML(m){
   const v=minTotal(m);
   return `<div class="card mytime">
-    <div class="mytime-l"><div class="mq-t">⏱️ 내 누적 독서시간</div><div class="mq-s">디스코드에서 읽은 시간이 쌓여요 · 나만 보여요</div></div>
+    <div class="mytime-l"><div class="mq-t">⏱️ 내 누적 독서시간</div><div class="mq-s">디스코드에서 읽은 시간이 쌓여요 · 나만 보여요</div><div class="mq-g">${(()=>{const tr=todayRead(m),r40=(m.cashLog&&Array.isArray(m.cashLog.r40)&&m.cashLog.r40.includes(todayISO()));return r40?`🎁 오늘 ${READ40_MIN}분 달성 · +${READ40_CASH}캐시 받았어요`:`🎁 하루 ${READ40_MIN}분 넘게 읽으면 +${READ40_CASH}캐시${tr&&tr.min?` · 오늘 ${tr.min}분`:''}`;})()}</div></div>
     <div class="mytime-v">${v?fmtDur(v):'0분'}</div>
   </div>`;
 }
@@ -3978,7 +4042,7 @@ function renderHome(){
       : `<div class="card"><div class="home-empty">아직 공유된 문장이 없어요 ✨<br>피드 탭에서 첫 문장을 나눠보세요</div></div>`}
   </div>`;
 
-  $('#s-home').innerHTML=feeHomeHTML()+miniRoomHTML(members)+attHTML+monthStatusHTML(members)+drawHomeHTML()+`<div class="home-sec">${meetCardHTML()}</div>`+homeAlbumHTML()+voteCardHTML()+streakHTML+doneHTML+allBooksHTML; // (최근 피드 섹션 제거)
+  $('#s-home').innerHTML=feeHomeHTML()+miniRoomHTML(members)+attHTML+readsHTML+monthStatusHTML(members)+drawHomeHTML()+`<div class="home-sec">${meetCardHTML()}</div>`+homeAlbumHTML()+voteCardHTML()+streakHTML+doneHTML+allBooksHTML; // (최근 피드 섹션 제거)
 
   $('#hbAll')&&($('#hbAll').onclick=()=>openReadingAll(reads));
   $('#hbRow')&&$('#hbRow').querySelectorAll('.hb-card').forEach(c=>c.onclick=()=>{
@@ -4271,16 +4335,27 @@ function startFeeWatch(){
 }
 
 /* ---------- 🍀 월말 행운의 뽑기 ----------
-   · 매월 말일, 그 달 15일 이상 출석한 멤버 중 중복 없이 3명 추첨 (모임장·운영진이 상점 탭에서 직접)
-   · 경품: 1·2번째 ☕ 커피 쿠폰 1장씩 / 3번째 🪙 +10캐시
+   · 매월 말일, 그 달 15일 이상 출석한 멤버 중 중복 없이 2명 추첨 (모임장·운영진이 홈에서 직접)
+   · 경품(2026-12~): 1번째 🪙 +10캐시 / 2번째 📚 책 1권 (예전: ☕ 커피 쿠폰 2장 + 10캐시 — 지난 결과는 저장된 prizes로 그대로 보임)
+   · 지난달 당첨자는 이번 달엔 최대한 빼고 뽑음 (남은 사람이 없을 때만 다시 넣음)
+   · 📚 책은 운영진(모임장 포함) 제외 · 책 당첨자 → 본인 앱이 MY 탭에 '책 선물'을 넣어줌 → 직접 책 골라 교환 신청
    · rooms/{room}/draws/{YYYY-MM} = {ym, entrants, winners, prizes, drawnAt, drawnBy} (한 번만 저장)
    · 커피 당첨자 → giftOrders 에 '교환 대기중'으로 자동 등록 (MY 탭)
    · 캐시 당첨자 → 본인 앱이 결과를 받으면 +10캐시 자동 적립 (중복 지급 없음) + MY 탭에 '지급완료' 기록 */
-const DRAW_PRIZES=['coffee','coffee','cash10'];
+const DRAW_PRIZES=['cash10','book'];
 const DRAW_PRIZE_INFO={
   coffee:{label:'커피 쿠폰 1장',short:'커피 쿠폰',icon:'☕'},
-  cash10:{label:'+10 캐시',short:'+10캐시',icon:'🪙',cash:10}
+  cash10:{label:'+10 캐시',short:'+10캐시',icon:'🪙',cash:10},
+  book:{label:'책 1권',short:'책 선물',icon:'📚',gift:'book'}
 };
+/* 이번 추첨에서 이 경품을 받을 수 있는 사람: 📚 책은 운영진 제외 · 지난달 당첨자는 남은 사람이 있으면 뺌 */
+function drawPrevWinners(ym){const d=(S.draws||[]).find(x=>x.ym===ymAdd(ym,-1));return new Set((d&&d.winners)||[]);}
+function drawPool(left,prize,ym){
+  let pool=left;
+  if(prize==='book'){const ns=pool.filter(m=>!isStaffId(m.id)); if(ns.length)pool=ns;}
+  const prev=drawPrevWinners(ym), fresh=pool.filter(m=>!prev.has(m.id));
+  return fresh.length?fresh:pool;
+}
 const LD_COLORS=['#f6d2b8','#ece2bf','#d9e8d2','#f1d6cf','#f6e6c2','#d5e6e2','#e6dcf0','#f3dbe3'];
 function drawCol(){return window._fb?window._fb.db.collection('rooms').doc(window._fb.roomId).collection('draws'):null;}
 function drawEntrants(ym){return activeMembers().filter(m=>monthCount(m,ym)>=MONTH_GOAL);}
@@ -4288,7 +4363,7 @@ function rndInt(n){   // 암호학적 난수 + 거부 샘플링 → 모든 사�
   try{const lim=Math.floor(0x100000000/n)*n, a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
   catch(e){return Math.floor(Math.random()*n);}
 }
-function drawPrizes(d){return (d&&Array.isArray(d.prizes)&&d.prizes.length)?d.prizes:DRAW_PRIZES;}
+function drawPrizes(d){return (d&&Array.isArray(d.prizes)&&d.prizes.length)?d.prizes:d?['coffee','coffee','cash10']:DRAW_PRIZES;}   // prizes 없는 옛 결과 = 예전 경품 (책이 잘못 지급되지 않게)
 function prizeOf(d,uid){const i=(d.winners||[]).indexOf(uid);return i<0?null:(drawPrizes(d)[i]||'coffee');}
 function lastDayISO(ym){const y=+ym.slice(0,4),m=+ym.slice(5,7);return `${ym}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;}
 function canDrawYm(ym){const t=todayISO();return ym<t.slice(0,7)||(ym===t.slice(0,7)&&t>=lastDayISO(ym));}
@@ -4314,7 +4389,7 @@ function ldBallHTML(m,i,R,x,y,hidden){
   const fs=R>=26?11:R>=21?10:9;
   return `<div class="ld-ball${hidden?' out':''}" data-uid="${m.id}" style="width:${R*2}px;height:${R*2}px;left:${x-R}px;top:${y-R}px;font-size:${fs}px;--c:${LD_COLORS[i%LD_COLORS.length]}">${escT(m.name)}</div>`;
 }
-function ldIcon(prize){return prize==='cash10'?'<i class="ld-coin">C</i>':'<i class="ld-cup"></i>';}
+function ldIcon(prize){return prize==='cash10'?'<i class="ld-coin">C</i>':prize==='book'?'<i class="ld-bk">📚</i>':'<i class="ld-cup"></i>';}
 
 function openDrawSheet(){
   const staff=isStaff();   // 보기는 모두 · 추첨·발표는 모임장 + 운영진
@@ -4323,16 +4398,16 @@ function openDrawSheet(){
   const done=(S.draws||[]).find(d=>d.ym===ym);
   const ents=done?done.entrants.map(id=>S.members[id]).filter(Boolean):drawEntrants(ym);
   if(!_drState||_drState.ym!==ym)_drState={ym,winners:done?done.winners.slice():[],busy:false,layout:ldLayout(ents.length)};
-  const st=_drState, need=Math.min(DRAW_PRIZES.length,ents.length), L=st.layout;
-  const prizes=done?drawPrizes(done):DRAW_PRIZES;
+  const st=_drState, L=st.layout;
+  const prizes=done?drawPrizes(done):DRAW_PRIZES, need=done?done.winners.length:Math.min(prizes.length,ents.length);
   const ready=canDrawYm(ym), full=st.winners.length>=need;
   const balls=ents.map((m,i)=>ldBallHTML(m,i,L.R,L.pts[i].x,L.pts[i].y,st.winners.includes(m.id))).join('');
-  const slots=[0,1,2].map(k=>{
+  const slots=prizes.map((_,k)=>{
     const uid=st.winners[k], m=S.members[uid], i=ents.findIndex(x=>x.id===uid), p=prizes[k]||'coffee';
     return `<div class="ld-reward ${m?'landed':''}" data-slot="${k}">
       <div class="ld-icon">${m?`<div class="ld-ball ld-mini" style="--c:${LD_COLORS[i%LD_COLORS.length]}">${escT(m.name)}</div>`:ldIcon(p)}</div>
       <b>${DRAW_PRIZE_INFO[p].label}</b>
-      <span class="ld-winner ${m?'won':''}">${m?escT(m.name)+' 님 당첨':['첫 번째 행운','두 번째 행운','세 번째 행운'][k]}</span></div>`;
+      <span class="ld-winner ${m?'won':''}">${m?escT(m.name)+' 님 당첨':k===prizes.length-1&&k>0?'마지막 행운':['첫 번째 행운','두 번째 행운','세 번째 행운'][k]}</span></div>`;
   }).join('');
   const btnTxt=done?'완료<small>DONE</small>':!ents.length?'없음<small>EMPTY</small>':!ready?'말일<small>WAIT</small>':!staff?'대기<small>WAIT</small>':full?'완료<small>DONE</small>':st.busy?'두근<small>DRAWING</small>':`뽑기<small>${st.winners.length?`${st.winners.length+1} / ${need}`:'PUSH'}</small>`;
   const btnOff=!staff||done||!ents.length||!ready||full||st.busy;
@@ -4347,7 +4422,7 @@ function openDrawSheet(){
       <div class="ld-date"><i></i>${+ym.slice(0,4)}년 ${mon}월 행운의 뽑기</div>
       <button class="ld-nav" id="drNext" aria-label="다음 달" ${ym>=t.slice(0,7)?'disabled':''}>›</button></div>
     <h3 class="ld-h" style="margin-top:16px!important">열심히 읽은 당신! 받아라!</h3>
-    <div class="ld-sub">${mon}월 ${MONTH_GOAL}일 이상 출석 · ${ents.length}명 자동 응모 · 중복 없이 ${need||3}명</div>
+    <div class="ld-sub">${mon}월 ${MONTH_GOAL}일 이상 출석 · ${ents.length}명 자동 응모 · 중복 없이 ${need||prizes.length}명</div>
     <div class="ld-stage" id="ldStage"><div class="ld-machine" id="ldMachine">
       <div class="ld-cap">KKUDOK</div>
       <div class="ld-globe" id="ldGlobe">${balls}</div>
@@ -4355,10 +4430,11 @@ function openDrawSheet(){
       <div class="ld-shadow"></div>
     </div></div>
     <div class="ld-status" id="ldStatus">${status}</div>
-    <div class="ld-rewards"><div class="ld-rhead">이달의 행운 추첨<small>총 ${need||3}명 · 중복 당첨 없이</small></div>
-      <div class="ld-grid">${slots}</div></div>
+    <div class="ld-rewards"><div class="ld-rhead">이달의 행운 추첨<small>총 ${need||prizes.length}명 · 중복 당첨 없이</small></div>
+      <div class="ld-grid" style="--n:${prizes.length}">${slots}</div></div>
+    ${done?'':`<div class="ld-rule">🔁 지난달 당첨자는 이번엔 뒤로 · 📚 책은 운영진 제외</div>`}
     ${staff&&!done&&full&&ents.length?`<button class="btn" id="drSave" style="margin-top:14px">🎉 결과 저장하고 발표하기</button>`:''}
-    <p class="ld-note">결과는 한 번만 저장돼요 · 커피 쿠폰은 당첨자 MY 탭에 '교환 대기중'으로,<br>10캐시는 당첨자 앱에 자동으로 들어가요</p>
+    <p class="ld-note">결과는 한 번만 저장돼요 · 📚 책은 당첨자 MY 탭에 들어가 직접 책을 골라 신청하고,<br>10캐시는 당첨자 앱에 자동으로 들어가요</p>
   </div><button class="btn ghost" id="drX" style="margin-top:10px">닫기</button>`;
   openOv();
   ldFit();
@@ -4468,7 +4544,7 @@ async function ldDrawOne(ents,need,prizes){
   mc.classList.add('intense');
   await ldMix(gen); if(gen!==_ldGen){st.busy=false;return;}
   mc.classList.remove('intense');
-  const left=ents.filter(m=>!st.winners.includes(m.id)), pick=left[rndInt(left.length)].id, k=st.winners.length;
+  const k=st.winners.length, left=drawPool(ents.filter(m=>!st.winners.includes(m.id)),prizes[k],st.ym), pick=left[rndInt(left.length)].id;
   await ldDeliver(pick,k,gen); if(gen!==_ldGen){st.busy=false;return;}
   st.winners.push(pick);
   const p=prizes[k]||'coffee';
@@ -4497,18 +4573,25 @@ async function saveDraw(ym,entrants,winners){
     toast(`${mon}월 행운의 뽑기 결과를 발표했어요 🎉`); closeOv();
   }catch(e){console.error(e);toast('저장에 실패했어요 (이미 추첨했거나 권한 확인)');}
 }
-/* 캐시 당첨자: 결과를 받으면 +10캐시 자동 적립 (달마다 한 번만) */
+/* 당첨자 본인 앱: 🪙 캐시 → +10 자동 적립 / 📚 책 → MY 탭에 책 선물 추가 (달마다 한 번만) */
 async function claimDrawCash(){
   const m=me(); if(!m||!Array.isArray(S.draws))return;
   m.drawCash=m.drawCash||{}; let got=0, changed=false;
+  let book=0;
   S.draws.forEach(d=>{
     const p=prizeOf(d,S.meId); if(!p)return; const info=DRAW_PRIZE_INFO[p];
+    if(info&&info.gift==='book'&&!m.drawCash[d.ym]){   // 📚 책 당첨 → MY 탭 '내 선물'에 넣어줌 (직접 책 골라 교환 신청)
+      const g=GIFTS.find(x=>x.id==='book')||{}, dt=isoLocal(new Date(d.drawnAt||Date.now()));
+      m.drawCash[d.ym]=Date.now(); changed=true; book++;
+      myGifts(m).push({oid:'drawbook_'+d.ym+'_'+S.meId,gid:'book',name:`${+d.ym.slice(5,7)}월 행운의 뽑기 · ${g.name||'책 선물'}`,icon:'📚',cost:0,boughtAt:dt,status:'owned',source:'draw'});
+      return;
+    }
     if(!info||!info.cash||m.drawCash[d.ym])return;
     m.drawCash[d.ym]=Date.now(); m.cash=(m.cash||0)+info.cash; got+=info.cash; changed=true;
     const dt=isoLocal(new Date(d.drawnAt||Date.now()));
     myGifts(m).push({oid:'drawcash_'+d.ym,gid:'cash10',name:`${+d.ym.slice(5,7)}월 행운의 뽑기 +${info.cash}캐시`,icon:'🪙',cost:0,boughtAt:dt,reqDate:dt,sentDate:todayISO(),status:'sent',source:'draw'});
   });
-  if(changed){await save();refreshHeader();toast(`🍀 행운의 뽑기 당첨! +${got}캐시가 들어왔어요 💰`);}
+  if(changed){await save();refreshHeader();toast(book?'🍀 행운의 뽑기 당첨! 상점 → MY 탭에서 받고 싶은 책을 골라주세요 📚':`🍀 행운의 뽑기 당첨! +${got}캐시가 들어왔어요 💰`);}
 }
 /* 홈 맨 위 🍀 행운의 뽑기 — 모든 멤버에게 보임 (추첨 버튼은 운영진만)
    · 추첨 후 48시간: 당첨자 카드 / 그 외: 이번 달 응모 현황(응모 인원·내 출석 진행·말일까지 D-day) */
@@ -4520,7 +4603,7 @@ function drawNowHTML(){
   const dd=done?'추첨 완료':left<=0?'오늘 추첨':`추첨 D-${left}`;
   return `<div class="home-sec"><div class="dr-now" id="drHome">
     <div class="hd"><b>🍀 ${mon}월 행운의 뽑기</b><span class="dd">${dd}</span></div>
-    <div class="sub">${MONTH_GOAL}일 이상 출석하면 자동 응모 · 지금 ${n}명 응모 중 · 말일에 3명 추첨</div>
+    <div class="sub">${MONTH_GOAL}일 이상 출석하면 자동 응모 · 지금 ${n}명 응모 중 · 말일에 📚 책 1명 · 🪙 10캐시 1명</div>
     <div class="bar"><i style="width:${Math.min(100,c/MONTH_GOAL*100).toFixed(0)}%"></i></div>
     <div class="me">${inn?'🎉 응모 완료!':`나 ${c}일`}<span>${inn?`${c}일 출석`:`${MONTH_GOAL-c}일 더 출석하면 응모`}</span></div>
     ${isStaff()&&!done?`<button class="go" id="drHomeGo">${left<=0?'🎰 지금 추첨하기':'추첨 화면 보기'} <small style="opacity:.6;font-weight:600">· 운영진</small></button>`:''}
@@ -4541,7 +4624,7 @@ function drawHomeHTML(){
   return `<div class="home-sec"><div class="dr-home" id="drHome">
     <div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:16px;font-weight:900">🍀 ${mon}월 행운의 뽑기 당첨자</b><span style="font-size:11.5px;color:#CFC8BC">${mdLabel(isoLocal(new Date(d.drawnAt)))} 추첨</span></div>
     <div class="dr-wins">${wins}</div>
-    <div style="font-size:12px;color:${meWon?'#FCEBD8':'#CFC8BC'};text-align:center">${meWon?(myPrize&&myPrize.cash?`🎉 축하해요! +${myPrize.cash}캐시가 자동으로 들어왔어요`:'🎉 축하해요! 상점 → MY 탭에서 확인해요'):`${MONTH_GOAL}일 이상 출석한 ${d.entrants.length}명 중 추첨 · 커피 쿠폰은 월말에 발송돼요`}</div>
+    <div style="font-size:12px;color:${meWon?'#FCEBD8':'#CFC8BC'};text-align:center">${meWon?(myPrize&&myPrize.cash?`🎉 축하해요! +${myPrize.cash}캐시가 자동으로 들어왔어요`:myPrize&&myPrize.gift==='book'?'🎉 축하해요! 상점 → MY 탭에서 받고 싶은 책을 골라주세요':'🎉 축하해요! 상점 → MY 탭에서 확인해요'):`${MONTH_GOAL}일 이상 출석한 ${d.entrants.length}명 중 추첨${drawPrizes(d).includes('coffee')?' · 커피 쿠폰은 월말에 발송돼요':''}`}</div>
   </div></div>`;
 }
 
@@ -6764,6 +6847,7 @@ function subscribeRealtime(){
         if(mm.id===S.meId&&DRESS_BASE&&S.members[mm.id]){ DRESS_BASE=lookOf(mm); applyLook(mm,lookOf(S.members[mm.id])); }   // 저장 안 한 꾸미기 유지(서버 모습=새 기준)
         S.members[mm.id]=mm; }catch(e){}
     });
+    if(qs.docChanges().some(ch=>ch.doc.id===S.meId))claimRead40();   // ⏱️ 40분 이상 읽으면 +1
     rerender();
   }, e=>console.warn('participants snapshot',e));
 
