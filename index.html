@@ -688,6 +688,7 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 .dsv-x{background:transparent;color:#C9C3BA}
 .dsv-ok{background:var(--honey);color:#fff;padding:9px 20px!important}
 .dtool{display:flex;justify-content:flex-end;gap:6px;margin:0 2px 8px}
+.dtool .tb .coin{display:inline-grid;vertical-align:-3px;margin-right:4px;width:15px;height:15px;border-radius:50%;background:linear-gradient(145deg,#FFD874,#F5A623);color:#fff;font-size:9px;font-weight:900;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .dtool .tb{padding:5px 11px;border-radius:30px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:800;color:var(--soft);cursor:pointer}
 .dtool .tb.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .dtool .tb.has{border-color:var(--honey);color:var(--honey-d)}
@@ -5741,7 +5742,7 @@ function renderDress(){
       <div class="gsub" style="text-align:center">🎂생일까지 ${30-ageProg(m)}일</div>
     </div>
   </div>
-  <div class="dtool" id="dtool">${DTOOLS.map(([k,l])=>`<div class="tb ${k===dressSlot?'on':''}" data-s="${k}">${l}</div>`).join('')}<div class="tb cartb2" id="cartTb">🛒 장바구니</div></div>
+  <div class="dtool" id="dtool">${DTOOLS.map(([k,l])=>`<div class="tb ${k===dressSlot?'on':''}" data-s="${k}">${k==='gift'?'<span class="coin">C</span>':''}${l}</div>`).join('')}<div class="tb cartb2" id="cartTb">🛒 장바구니</div></div>
   <div class="dcat fixed" id="dcat">${DCATS2.map(([k,l])=>`<div class="c ${k===dressSlot?'on':''}" data-s="${k}">${l}</div>`).join('')}</div>
   <div id="dsub"></div>
   <div class="items" id="items"></div>
