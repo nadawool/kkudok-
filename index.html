@@ -3527,7 +3527,7 @@ function monthQuotaCardHTML(m){
   const title=pre?`월 ${MONTH_GOAL}일 필수 출석`:`${q.mon}월 필수 출석`;
   const t=todayISO(), days=[...new Set((m.reads||[]).filter(r=>r.slice(0,7)===q.ym&&r<=t))].sort();
   let stamps='';for(let i=0;i<MONTH_GOAL;i++){const d=days[i];
-    if(d){stamps+=`<div class="mqs on${d===t?' today':''}">${+d.slice(8,10)}</div>`;}
+    if(d){stamps+=`<div class="mqs on${d===t?' today':''}">${i+1}</div>`;}   // 출석 순서대로 1~15
     else stamps+=i===MONTH_GOAL-1&&!pre?`<div class="mqs rw">+${MQ_REWARD}</div>`:'<div class="mqs e"></div>';}
   const stk=streakDays(m), bonus=Math.max(0,q.got-MONTH_GOAL);
   const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD} · 이후 출석마다 +${MQ_BONUS}캐시`;
