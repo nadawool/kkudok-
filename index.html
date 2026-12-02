@@ -3610,21 +3610,17 @@ function renderCheckin(){
       <div class="rg"><i style="width:${pct}%"></i></div>
       <div class="chk">✓</div>
     </div>`;
-  }).join('')+`<div class="rbook add" id="ciAdd"><div class="plus">+</div><span>책장에서<br>등록</span></div>`;
+  }).join('');
 
   $('#s-checkin').innerHTML=`
   ${monthQuotaCardHTML(m)}
   ${myTimeCardHTML(m)}
-  <div class="ci-head"><b>읽고 있는 책</b><small>탭해서 골라요 · 책 등록은 책장에서</small></div>
+  <div class="hs-head"><b>읽고 있는 책${infoI('오늘 읽은 책을 눌러서 고른 뒤 진도를 올려요\n새 책은 오른쪽 + 책 등록으로 추가해요')}</b><button class="hs-tag" id="ciAdd">+ 책 등록</button></div>
   ${reading.length
     ?`<div class="rbooks" id="rbooks">${slider}</div>`
     :`<div class="ci-empty">아직 읽고 있는 책이 없어요 📖<br>아래 버튼으로 책을 등록해보세요<br><br><button class="btn" id="ciAdd2" style="max-width:220px;margin:0 auto">책 등록하러 가기</button></div>`}
   ${sel?`
   <div class="card" style="margin-top:14px">
-    <div class="ci-sel">
-      <div class="cv" style="${sel.cover?`background-image:url(${cleanCov(sel.cover)})`:''}"></div>
-      <div class="meta"><b>${esc(sel.title)}</b><small>${isEbook(sel)?`${Math.round(sel.cur||0)}% 까지 읽음`:`${sel.cur||0} / ${sel.pages||'–'}p 까지 읽음`}</small></div>
-    </div>
     <div class="ci-lbl">${isEbook(sel)?'오늘 읽어서 도달한 진도':'오늘 읽어서 도달한 페이지'}</div>
     <div class="pstep">
       <button id="pMinus">−</button>
