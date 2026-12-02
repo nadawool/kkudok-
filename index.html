@@ -3530,7 +3530,7 @@ function monthQuotaCardHTML(m){
     if(d){stamps+=`<div class="mqs on${d===t?' today':''}">${i+1}</div>`;}   // 출석 순서대로 1~15
     else stamps+=i===MONTH_GOAL-1&&!pre?`<div class="mqs rw">+${MQ_REWARD}</div>`:'<div class="mqs e"></div>';}
   const stk=streakDays(m), bonus=Math.max(0,q.got-MONTH_GOAL);
-  const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 출석마다 +${MQ_BONUS}캐시 · 출석만 최대 35캐시`;
+  const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 출석마다 +${MQ_BONUS}캐시`;
   const warn=(q.state==='warn'||q.state==='hard')?`<div class="mq-warn">${q.head}</div>`:pre?`<div class="mq-warn" style="color:var(--soft)">${q.head}</div>`:'';
   return `<div class="card mq">
     <div class="mq-head"><b>${pre?title:`${q.mon}월 출석`}</b><span>${q.got} / ${MONTH_GOAL}일</span></div>
