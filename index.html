@@ -3777,7 +3777,7 @@ function miniRoomHTML(members){
   return gs.map(g=>{
     const anim=_mrShownRooms.has(g.key)?'':' mr-in'; _mrShownRooms.add(g.key);
     const list=g.list.map(m=>{const tr=todayRead(m);return {m,base:tr?tr.min:0,since:readSinceMs(m)};});
-    const my=me(), mine=!!(my&&my.discordReading&&roomKeyOf(my)===g.key), left=photosLeft(g.key), hl=photoHalf()==='am'?'오전':'오후';
+    const my=me(), mine=!!(my&&my.discordReading&&roomKeyOf(my)===g.key)||canShootAnyRoom(), left=photosLeft(g.key), hl=photoHalf()==='am'?'오전':'오후';
     const btn=!mine?`<span class="hs-count">${g.list.length}명</span>`
       :left>0?`<button class="mr-shot" data-room="${escT(g.key)}">📸 사진 찍기 <small>${hl} ${left}/${PHOTO_PER_HALF}</small></button>`
       :`<span class="mr-shot off">${hl} 사진 다 찍었어요</span>`;
@@ -3799,11 +3799,14 @@ function mugSVG(i){const c=MUG_COLORS[i%MUG_COLORS.length];
     <ellipse cx="12.2" cy="8.8" rx="2.6" ry=".8" fill="#C89B6D"/></svg>`;}
 const TB_BOOK=`<svg class="tb-book" viewBox="0 0 26 12" aria-hidden="true"><path d="M2 3.5 L13 1.5 L24 3.5 L24 10 L13 8.5 L2 10Z" fill="#fff" stroke="#3A2E2A" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 1.5 L13 8.5" stroke="#3A2E2A" stroke-width="1.1"/><path d="M2 10 L13 8.5 L24 10 L24 11.2 L13 9.8 L2 11.2Z" fill="#E07B2C" stroke="#3A2E2A" stroke-width="1"/></svg>`;
 let _shooting=false;
+/* 운영진(모임장 포함)은 디스코드 독서방에 없어도 어느 방이든 사진을 찍을 수 있음 · 사진엔 방에 있는 사람만 나옴 · 장수 제한은 똑같이 */
+function canShootAnyRoom(){return isStaff();}
 async function takeRoomPhoto(rk){
   if(_shooting)return;
   rk=String(rk||'');
   const col=photoCol(), my=me();
-  if(!col||!my||!my.discordReading||roomKeyOf(my)!==rk){toast('그 독서방에 있을 때만 찍을 수 있어요');return;}
+  const inRoom=!!(my&&my.discordReading&&roomKeyOf(my)===rk);
+  if(!col||!my||!(inRoom||canShootAnyRoom())){toast('그 독서방에 있을 때만 찍을 수 있어요');return;}
   const date=todayISO(), half=photoHalf(), sfx=rk?'_'+rk:'';
   const used=new Set((S.photosToday||[]).map(p=>p.id));
   const slot=Array.from({length:PHOTO_PER_HALF},(_,i)=>i+1).find(n=>!used.has(`${date}_${half}${n}${sfx}`));
@@ -3811,7 +3814,9 @@ async function takeRoomPhoto(rk){
   const rd=activeMembers().filter(m=>m.discordReading&&roomKeyOf(m)===rk).sort((a,b)=>(readSinceMs(a)||9e15)-(readSinceMs(b)||9e15));
   const seats=rd.map(m=>{const tr=todayRead(m), l=(m.id===S.meId&&DRESS_BASE)?DRESS_BASE:lookOf(m);
     return {id:m.id,name:m.name||'',gender:m.gender||'',char:m.char||'',items:l.items,min:liveMin(tr?tr.min:0,readSinceMs(m))};});
-  const id=`${date}_${half}${slot}${sfx}`, ref=col.doc(id), data={date,half,at:Date.now(),by:S.meId,seats,room:rk,roomName:my.readingRoomName||'',theme:roomTheme(my.readingRoomName)};
+  if(!rd.length){toast('지금 그 독서방에 아무도 없어요');return;}
+  const rName=(rd[0]&&rd[0].readingRoomName)||(inRoom?my.readingRoomName:'')||'';
+  const id=`${date}_${half}${slot}${sfx}`, ref=col.doc(id), data={date,half,at:Date.now(),by:S.meId,seats,room:rk,roomName:rName,theme:roomTheme(rName)};
   _shooting=true;
   const room=document.querySelector(`.mroom[data-room="${CSS.escape(rk)}"]`); if(room){const f=document.createElement('div');f.className='mr-flash';room.appendChild(f);setTimeout(()=>f.remove(),700);}
   try{
