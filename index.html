@@ -981,7 +981,7 @@ body.dragx,body.dragx *{cursor:grabbing!important}
   padding:11px 18px;border-radius:30px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50}
 .toast.on{opacity:1;bottom:114px}
 /* ---------- HOME ---------- */
-.home-sec{margin-bottom:18px}
+.home-sec{margin-bottom:18px;isolation:isolate}   /* 안의 캐릭터 z-index가 하단 탭 위로 못 올라오게 */
 .hs-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 9px}
 .hs-head b{font-size:16px;font-weight:900;letter-spacing:-.3px}
 .hs-count{font-size:13px;font-weight:800;color:var(--soft)}
