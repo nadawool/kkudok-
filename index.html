@@ -4210,7 +4210,7 @@ function renderHome(){
     const ids=el.dataset.uids.split(',').filter(Boolean); if(!ids.length)return;
     if(ids.length===1){openMemberProfile(ids[0]);return;}
     const d=+el.dataset.day;
-    $('#sheet').innerHTML=`<div class="sec-t" style="font-size:15px;color:var(--ink)">${d>=MONTH_GOAL?'🏁 완주한 멤버':`${d}일 출석`} · ${ids.length}명</div>
+    $('#sheet').innerHTML=`<div class="sec-t" style="font-size:15px;color:var(--ink)">${d>=MONTH_GOAL?'완주한 멤버':`${d}일 출석`} · ${ids.length}명</div>
       ${ids.slice().reverse().map(id=>{const m=S.members[id];return m?`<div class="rb-li" data-uid="${id}"><div class="rb-mini" style="width:34px;height:34px">${avatarTiny(m)}</div><b>${escT(m.name)}</b>${id===S.meId?'<span>나</span>':''}</div>`:'';}).join('')}`;
     openOv();
     $('#sheet').querySelectorAll('.rb-li').forEach(li=>li.onclick=()=>{closeOv();setTimeout(()=>openMemberProfile(li.dataset.uid),250);});
@@ -4282,9 +4282,8 @@ function mountainHTML(rows){
   return `<div class="card rc-card mtn-card">
     <div class="mtn" style="height:${H}px">
       <svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px" aria-hidden="true">
-        <defs><linearGradient id="mtnG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FBF6EE"/><stop offset=".55" stop-color="#FAD9B6"/><stop offset="1" stop-color="#F2994A"/></linearGradient></defs>
+        <defs><linearGradient id="mtnG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FBF6EE"/><stop offset=".5" stop-color="#F7C08A"/><stop offset="1" stop-color="#E07B2C"/></linearGradient></defs>
         <path d="M0 ${H} L50 ${TOP-6} L100 ${H} Z" fill="url(#mtnG)"/>
-        <path d="M50 ${TOP-6} L40 ${TOP+30} L44 ${TOP+25} L47 ${TOP+33} L50 ${TOP+26} L53 ${TOP+33} L56 ${TOP+25} L60 ${TOP+30} Z" fill="#fff"/>
         ${lines}
       </svg>
       <svg class="mtn-flag" viewBox="0 0 30 42" aria-hidden="true"><line x1="1" y1="1" x2="1" y2="42" stroke="#232220" stroke-width="2"/><rect x="2" y="2" width="24" height="16" fill="#fff" stroke="#232220" stroke-width="1"/><rect x="2" y="2" width="4" height="4" fill="#232220"/><rect x="10" y="2" width="4" height="4" fill="#232220"/><rect x="18" y="2" width="4" height="4" fill="#232220"/><rect x="6" y="6" width="4" height="4" fill="#232220"/><rect x="14" y="6" width="4" height="4" fill="#232220"/><rect x="22" y="6" width="4" height="4" fill="#232220"/><rect x="2" y="10" width="4" height="4" fill="#232220"/><rect x="10" y="10" width="4" height="4" fill="#232220"/><rect x="18" y="10" width="4" height="4" fill="#232220"/><rect x="6" y="14" width="4" height="4" fill="#232220"/><rect x="14" y="14" width="4" height="4" fill="#232220"/><rect x="22" y="14" width="4" height="4" fill="#232220"/></svg>
