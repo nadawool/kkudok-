@@ -167,6 +167,27 @@ input{font-family:inherit}
 .mq-g{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:var(--honey-d);background:var(--honey-s);padding:3px 9px;border-radius:20px}
 .mq-n small{font-size:16px;font-weight:700;color:var(--soft);letter-spacing:0}
 .mq-row{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
+/* 📮 월 출석 도장 (2026-12-02~) — 출석한 날짜가 비스듬히 찍힘 · 15번째 칸 = +20 보상 */
+.mq-stamps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px 8px;margin:14px 0 12px}
+.mqs{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;box-sizing:border-box}
+.mqs.e{border:1.5px dashed #D9D2C6}
+.mqs.on{border:2px solid var(--honey-d);color:var(--honey-d);background:rgba(252,235,216,.35)}
+.mqs.rw{background:var(--honey-s);color:#A0521A;font-size:12px}
+.mqs.today{animation:mqsPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mqsPop{0%{transform:scale(1.6) rotate(var(--r));opacity:0}100%{transform:scale(1) rotate(var(--r));opacity:1}}
+.mq-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:12px;color:var(--soft)}
+.mq-foot .stk{color:#B5501F;font-weight:700;white-space:nowrap}
+/* 🔥 연속 출석 팝업 */
+.stkp{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 4px}
+.stkp .fl{font-size:30px;line-height:1}
+.stkp h3{margin:8px 0 14px;font-size:20px;font-weight:900}
+.stkp .dots{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;width:100%;max-width:300px}
+.stkp .dots i{aspect-ratio:1;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800}
+.stkp .dots .on{background:#D85A30}
+.stkp .dots .e{border:1.5px dashed #D3CEC5}
+.stkp .dots .rw{background:var(--honey-s);color:#854F0B}
+.stkp p{margin:12px 0 0;font-size:14px;color:#6B665E}
+.stkp .chip{margin-top:14px;background:var(--honey-s);color:#633806;font-weight:800;font-size:15px;border-radius:12px;padding:7px 18px}
 .mq-row i{display:flex;justify-content:center}
 .mqa{display:inline-block;line-height:1;font-style:normal}
 .mqa.off{filter:grayscale(1);opacity:.3}
@@ -3470,7 +3491,7 @@ function grantMonthBonus(m){
   if(q.state==='pre'||q.got<=MONTH_GOAL)return false;
   return earnDaily(m,'mqBonus',MQ_BONUS);
 }
-function openMonthDoneSheet(ym){
+function openMonthDoneSheet(ym,after){
   const mo=+ym.slice(5);
   $('#sheet').innerHTML=`<div class="mqw">
     <div class="mqw-medal">${MQ_MEDAL}<b>${mo}월 완주</b></div>
@@ -3480,19 +3501,40 @@ function openMonthDoneSheet(ym){
     <button class="btn" id="mqwOk" style="margin-top:8px">배지 받기</button>
   </div>`;
   openOv();
-  $('#mqwOk').onclick=closeOv;
+  $('#mqwOk').onclick=()=>{closeOv();if(after)setTimeout(after,280);};
+}
+/* 🔥 출첵할 때마다 뜨는 연속 출석 팝업 — 7칸 중 채운 만큼 · 7·14·21…일째엔 +1 캐시 */
+function openStreakSheet(n,got){
+  if(!n)return;
+  const pay=!isNewbieMonth(me()), k=n%STREAK_STEP||STREAK_STEP, full=k===STREAK_STEP, left=STREAK_STEP-k;
+  let dots='';for(let i=1;i<=STREAK_STEP;i++)dots+=i<=k?'<i class="on"></i>':(i===STREAK_STEP&&pay?`<i class="rw">+${STREAK_CASH}</i>`:'<i class="e"></i>');
+  $('#sheet').innerHTML=`<div class="stkp">
+    <div class="fl">🔥</div>
+    <h3>${full?`연속 ${n}일 달성`:`연속 ${n}일째`}</h3>
+    <div class="dots">${dots}</div>
+    ${full&&got?`<div class="chip">+${STREAK_CASH} 캐시</div>`:`<p>${full?'꾸준히 읽었네요':pay?`${left}일만 더 오면 +${STREAK_CASH}캐시`:`${left}일만 더 오면 7일 연속`}</p>`}
+    <button class="btn" id="stkOk" style="margin-top:18px">확인</button>
+  </div>`;
+  openOv();
+  $('#stkOk').onclick=closeOv;
 }
 function monthQuotaCardHTML(m){
   const q=monthQuota(m), pre=q.state==='pre';
   const title=pre?`월 ${MONTH_GOAL}일 필수 출석`:`${q.mon}월 필수 출석`;
-  let apples='';for(let i=0;i<MONTH_GOAL;i++)apples+=`<i>${i<q.got?MQ_APPLE_ON:MQ_APPLE_OFF}</i>`;
+  const t=todayISO(), days=[...new Set((m.reads||[]).filter(r=>r.slice(0,7)===q.ym&&r<=t))].sort();
+  let stamps='';for(let i=0;i<MONTH_GOAL;i++){const d=days[i];
+    if(d){const n=+d.slice(8,10),r=((n*37)%22)-12;stamps+=`<div class="mqs on${d===t?' today':''}" style="--r:${r}deg;transform:rotate(${r}deg)">${n}</div>`;}
+    else stamps+=i===MONTH_GOAL-1&&!pre?`<div class="mqs rw">+${MQ_REWARD}</div>`:'<div class="mqs e"></div>';}
+  const stk=streakDays(m), bonus=Math.max(0,q.got-MONTH_GOAL);
+  const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD} · 이후 출석마다 +${MQ_BONUS}캐시`;
   return `<div class="card mq">
     <div class="mq-top">
-      <div><div class="mq-t">${title}</div><div class="mq-s">평일·주말 상관없이 ${MONTH_GOAL}일</div>${MQ_REWARD>0?`<div class="mq-g">${q.state==='done'?`🎁 +${MQ_REWARD}캐시 받았어요 · 출석마다 보너스 +${MQ_BONUS}`:`🎁 ${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 매일 +${MQ_BONUS}`}</div>`:''}</div>
+      <div><div class="mq-t">${title}</div><div class="mq-s">평일·주말 상관없이 ${MONTH_GOAL}일</div></div>
       <div class="mq-n">${q.got}<small> / ${MONTH_GOAL}일</small></div>
     </div>
-    <div class="mq-row">${apples}</div>
+    <div class="mq-stamps">${stamps}</div>
     <div class="mq-box mq-${q.state}"><b>${q.head}</b><div>${q.sub}</div></div>
+    <div class="mq-foot"><span>${footL}</span>${stk>0?`<span class="stk">🔥 연속 ${stk}일</span>`:''}</div>
   </div>`;
 }
 function isWeekendToday(){const d=new Date().getDay();return d===0||d===6;} // 0=일,6=토
@@ -3625,8 +3667,9 @@ function renderCheckin(){
     await save();
     if(justDone)checkinBookId=null; // 완독 → 읽는 책 목록에서 빠짐
     renderCheckin();
-    if(mqWon)openMonthDoneSheet(mqWon);
-    const extra=[stk?`${stk}일 연속 +${STREAK_CASH}`:'',bkCash?`완독 +${BOOKDONE_CASH}`:''].filter(Boolean).join(' · ');
+    const sN=streakDays(me()), showStk=()=>openStreakSheet(sN,!!stk);
+    if(mqWon)openMonthDoneSheet(mqWon,showStk); else showStk();
+    const extra=[bkCash?`완독 +${BOOKDONE_CASH}`:''].filter(Boolean).join(' · ');
     if(mqBonus&&!mqWon&&!birthday){toast(`출석 완료! 🍎 완주 보너스 +${MQ_BONUS}캐시 🔥${extra?' · '+extra:''}`);return;}
     if(birthday)toast(`🎉 생일 축하해요! 한 살 더 자랐어요${bdCash?` · 생일 선물 +${BIRTHDAY_CASH}캐시 🎁`:''}`);
     else if(justDone)toast(`완독했어요! 책장에 꽂혔어요 📚${extra?' · '+extra+'캐시 💰':''}`);
