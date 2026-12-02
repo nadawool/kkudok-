@@ -110,12 +110,12 @@ input{font-family:inherit}
 .ci-head small{font-size:11px;color:var(--soft)}
 .rbooks{display:flex;gap:11px;overflow-x:auto;padding:12px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .rbooks::-webkit-scrollbar{display:none}
-.rbook{flex:0 0 128px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
-.rbook.on{border-color:var(--honey);box-shadow:0 6px 18px rgba(242,153,74,.22)}
-.rbook .rc{width:100%;aspect-ratio:3/4.2;border-radius:2px 4px 4px 2px;background:#F0EADF center/cover no-repeat;margin-bottom:8px;position:relative;box-shadow:0 3px 8px rgba(70,45,18,.20),0 1px 2px rgba(0,0,0,.12)}
+.rbook{flex:0 0 152px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:11px;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
+.rbook.on{border-color:var(--honey);box-shadow:0 0 0 1px var(--honey)}
+.rbook .rc{width:100%;aspect-ratio:3/4.2;border-radius:2px 4px 4px 2px;background:#F0EADF center/cover no-repeat;margin-bottom:10px;position:relative;box-shadow:0 3px 8px rgba(70,45,18,.20),0 1px 2px rgba(0,0,0,.12)}
 .rbook .rc::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.24) 0%,rgba(0,0,0,.03) 5%,rgba(255,255,255,.22) 13%,rgba(255,255,255,0) 32%,rgba(0,0,0,0) 88%,rgba(0,0,0,.10) 100%)}
 .rbook .rt{font-size:13px;font-weight:700;line-height:1.3;height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rbook .rp{font-size:12px;font-weight:700;color:var(--honey-d);margin:5px 0 6px}
+.rbook .rp{font-size:11px;font-weight:700;color:var(--honey-d);margin:5px 0 6px}
 .rbook .rp .pc{color:var(--soft);font-weight:700;margin-left:3px}
 .rg{height:6px;background:#F0EADF;border-radius:30px;overflow:hidden}
 .rg i{display:block;height:100%;background:linear-gradient(90deg,var(--honey),#F7B36A);border-radius:30px;transition:width .4s}
@@ -135,9 +135,9 @@ input{font-family:inherit}
 .pstep button{width:54px;height:54px;border-radius:50%;border:none;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.08);font-size:24px;color:var(--honey-d);cursor:pointer;flex:none;display:grid;place-items:center;user-select:none}
 .pstep button:active{background:#F7F1E8}
 .pstep .pin{display:flex;align-items:baseline;gap:2px;min-width:96px;justify-content:center}
-.pstep .pin input{width:82px;border:none;background:transparent;text-align:right;font-size:26px;font-weight:700;color:var(--ink);outline:none;font-family:inherit}
+.pstep .pin input{width:82px;border:none;background:transparent;text-align:right;font-size:18px;font-weight:700;color:var(--ink);outline:none;font-family:inherit}
 .pstep .pin span{font-size:17px;font-weight:700;color:var(--soft)}
-.cibtn{width:100%;border:none;border-radius:16px;background:linear-gradient(90deg,var(--honey),var(--honey-d));color:#fff;font-size:17px;font-weight:700;padding:16px;cursor:pointer;box-shadow:0 6px 18px rgba(242,153,74,.32)}
+.cibtn{width:100%;border:none;border-radius:16px;background:linear-gradient(90deg,var(--honey),var(--honey-d));color:#fff;font-size:15px;font-weight:700;padding:15px;cursor:pointer;box-shadow:0 6px 18px rgba(242,153,74,.32)}
 .cibtn:active{filter:brightness(.96)}
 .cibtn.done{background:#F1ECE3;color:#6B665E;box-shadow:none}   /* 완료 상태 = 차분한 회색 */
 .cistat{text-align:center;font-size:13px;font-weight:700;color:var(--soft);margin-top:12px}
@@ -200,7 +200,7 @@ input{font-family:inherit}
 .mq-hard{background:#EFEBE4;color:#5F5A52}
 .mq-pre{background:#F4F0E8;color:#6B665E}
 .mytime{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
-.mytime-v{flex:none;font-weight:700;font-size:20px;letter-spacing:-.5px;color:var(--ink)}
+.mytime-v{flex:none;font-weight:700;font-size:18px;letter-spacing:-.5px;color:var(--ink)}
 /* 완주 배지 (mqb-) */
 .mqb-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}
 .mqb{display:flex;flex-direction:column;align-items:center;gap:5px}
