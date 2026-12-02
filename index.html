@@ -272,8 +272,8 @@ button.hs-tag{cursor:pointer}
 .mtn-card{padding:12px 14px 10px}
 .mtn{position:relative}
 .mtn svg{position:absolute;left:0;top:0;width:100%}
-.mtn svg.mtn-flag{position:absolute;left:50%;top:6px;width:30px;height:42px;margin-left:-1px}   /* .mtn svg(width:100%)보다 우선 — 깃대가 정상 꼭짓점에 오게 */
-.mtn-top{position:absolute;left:50%;top:8px;margin-left:32px;font-size:11px;font-weight:600;color:var(--honey-d);white-space:nowrap}
+.mtn svg.mtn-flag{position:absolute;left:50%;top:8px;width:30px;height:42px;margin-left:-1px}   /* .mtn svg(width:100%)보다 우선 — 깃대가 정상 꼭짓점에 오게 */
+.mtn-top{position:absolute;left:50%;top:12px;margin-left:31px;font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
 .mtn-row{position:absolute;left:30px;right:30px;display:flex;justify-content:center;align-items:center}
 .mtn-row .rc-av{position:relative;left:auto;bottom:auto;flex:0 0 26px;width:26px;height:26px}
 .mtn-row .rc-more{position:relative;left:auto;width:auto;margin-left:6px;background:#fff;border-radius:10px;padding:2px 6px;box-shadow:0 1px 3px rgba(60,45,30,.15);color:var(--honey-d)}
@@ -4284,10 +4284,10 @@ function mountainHTML(rows){
       <svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px" aria-hidden="true">
         <defs><linearGradient id="mtnG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FBF6EE"/><stop offset=".55" stop-color="#FAD9B6"/><stop offset="1" stop-color="#F2994A"/></linearGradient></defs>
         <path d="M0 ${H} L50 ${TOP-6} L100 ${H} Z" fill="url(#mtnG)"/>
-        <path d="M50 ${TOP-6} L40 ${TOP+30} L45 ${TOP+25} L48.5 ${TOP+33} L53 ${TOP+25} L57 ${TOP+33} L60 ${TOP+30} Z" fill="#fff"/>
+        <path d="M50 ${TOP-6} L40 ${TOP+30} L44 ${TOP+25} L47 ${TOP+33} L50 ${TOP+26} L53 ${TOP+33} L56 ${TOP+25} L60 ${TOP+30} Z" fill="#fff"/>
         ${lines}
       </svg>
-      <svg class="mtn-flag" viewBox="0 0 30 42" aria-hidden="true"><line x1="1" y1="2" x2="1" y2="42" stroke="#232220" stroke-width="2"/><path d="M1 2 L28 10 L1 18 Z" fill="#F2994A"/></svg>
+      <svg class="mtn-flag" viewBox="0 0 30 42" aria-hidden="true"><line x1="1" y1="1" x2="1" y2="42" stroke="#232220" stroke-width="2"/><rect x="2" y="2" width="24" height="16" fill="#fff" stroke="#232220" stroke-width="1"/><rect x="2" y="2" width="4" height="4" fill="#232220"/><rect x="10" y="2" width="4" height="4" fill="#232220"/><rect x="18" y="2" width="4" height="4" fill="#232220"/><rect x="6" y="6" width="4" height="4" fill="#232220"/><rect x="14" y="6" width="4" height="4" fill="#232220"/><rect x="22" y="6" width="4" height="4" fill="#232220"/><rect x="2" y="10" width="4" height="4" fill="#232220"/><rect x="10" y="10" width="4" height="4" fill="#232220"/><rect x="18" y="10" width="4" height="4" fill="#232220"/><rect x="6" y="14" width="4" height="4" fill="#232220"/><rect x="14" y="14" width="4" height="4" fill="#232220"/><rect x="22" y="14" width="4" height="4" fill="#232220"/></svg>
       <span class="mtn-top">${G}일 정상</span>
       ${top.length?rowHTML(top,TOP+14,G):''}
       ${body}
