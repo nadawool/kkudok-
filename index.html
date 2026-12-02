@@ -3670,7 +3670,7 @@ function renderCheckin(){
       <div class="pin"><input id="pInput" type="number" inputmode="numeric" value="${sel.cur||0}"><span>${isEbook(sel)?'%':'p'}</span></div>
       <button id="pPlus">+</button>
     </div>
-    <button class="cibtn ${readToday?'done':''}" id="ciSave">${readToday?'🍎 오늘 출석 완료':'🍎 저장하고 출석체크'}</button>
+    <button class="cibtn ${readToday?'done':''}" id="ciSave">${readToday?'오늘 출석 완료':'저장하고 출석체크'}</button>
     <div class="cistat ${readToday?'ok':''}" id="ciCond">${readToday?'오늘 출석했어요 · 진도를 갱신할 수 있어요':'조건 확인 중…'}</div>
   </div>`:''}
   <div class="card">
