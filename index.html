@@ -853,7 +853,7 @@ body.dragx,body.dragx *{cursor:grabbing!important}
   background:var(--honey-s);color:var(--honey-d);font-size:12px;font-weight:700;line-height:1.4;
   padding:8px 12px;border-radius:12px;margin:-4px 0 12px;text-align:center}
 .fd-cashtip b{font-weight:700}
-.fd-sorts{display:flex;gap:7px}
+.fd-sorts{display:flex;gap:7px;align-items:center}
 .fd-bm{border:none;background:#F4EFE6;color:var(--soft);font-size:13px;font-weight:700;padding:6px 13px;border-radius:30px;cursor:pointer;white-space:nowrap;flex:none}
 .fd-bm.on{background:var(--honey-s);color:var(--honey-d)}
 .fd-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px 16px;margin-bottom:14px;box-shadow:var(--shadow);transition:box-shadow .3s,border-color .3s}
@@ -984,6 +984,9 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 .home-sec{margin-bottom:18px;isolation:isolate}   /* 안의 캐릭터 z-index가 하단 탭 위로 못 올라오게 */
 .hs-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 9px}
 .hs-head b{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.ib{width:17px;height:17px;border-radius:50%;border:1px solid #CFC9BF;background:none;color:#9B978F;font:italic 700 11px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:5px;vertical-align:2px;cursor:pointer;flex:none;line-height:1}
+.ib-pop{position:absolute;z-index:60;background:#232220;color:#fff;font-size:12px;line-height:1.6;border-radius:10px;padding:10px 12px;white-space:pre-line;box-sizing:border-box;word-break:keep-all}
+.ib-pop::before{content:"";position:absolute;top:-5px;left:calc(var(--ax) - 5px);width:10px;height:10px;background:#232220;transform:rotate(45deg)}
 .hs-count{font-size:13px;font-weight:700;color:var(--soft)}
 .hs-all{font-size:12px;font-weight:700;color:var(--soft);cursor:pointer;display:inline-flex;align-items:center;gap:2px;padding:3px 4px;border-radius:8px}
 .hs-all:active{background:#F4EFE6}
@@ -1285,7 +1288,7 @@ body.dragx,body.dragx *{cursor:grabbing!important}
   <div class="hd">
     <img id="logo" alt="꾸독">
     <div class="t">꾸독<small>함께 꾸준히, 독서 모임</small></div>
-    <button class="guidebtn" id="guideBtn" aria-label="꾸독 가이드">📖</button>
+    <button class="guidebtn" id="guideBtn" aria-label="꾸독 가이드"><span style="font:italic 700 15px Georgia,serif;color:#6B665E">i</span></button>
     <div class="hdcash" id="hdCashWrap"><span class="coin">C</span><b id="hdCash">0</b></div>
     <button class="bell" id="bellBtn" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bdg" id="bellBadge" hidden>0</span></button>
   </div>
@@ -2235,6 +2238,27 @@ const TABMETA=[
 function _ph(emo,t,desc){return `<div style="text-align:center;padding:78px 24px;color:var(--soft)"><div style="font-size:52px;margin-bottom:14px">${emo}</div><div style="font-size:17px;font-weight:700;color:var(--ink);margin-bottom:8px">${t}</div><div style="font-size:13px;line-height:1.65">${desc}<br>곧 만나요!</div></div>`;}
 /* 본문/이름/댓글용 풀 이스케이프(자르지 않음) */
 function escT(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+/* ⓘ 설명 버튼 — 누르면 말풍선 · 바깥 누르면 닫힘 (줄바꿈은 \n) */
+function infoI(text){return `<button type="button" class="ib" data-tip="${escT(text).replace(/"/g,'&quot;')}" aria-label="설명 보기">i</button>`;}
+(function(){
+  let pop=null,cur=null;
+  const close=()=>{if(pop){pop.remove();pop=null;cur=null;}};
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('.ib');
+    if(!b){if(pop&&!e.target.closest('.ib-pop'))close();return;}
+    e.stopPropagation();e.preventDefault();
+    if(cur===b){close();return;}
+    close();cur=b;
+    pop=document.createElement('div');pop.className='ib-pop';pop.textContent=b.dataset.tip;
+    document.body.appendChild(pop);
+    const r=b.getBoundingClientRect(),w=Math.min(260,innerWidth-24);
+    pop.style.width=w+'px';
+    const left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2));
+    pop.style.left=left+'px';pop.style.top=(r.bottom+scrollY+8)+'px';
+    pop.style.setProperty('--ax',(r.left+r.width/2-left)+'px');
+  },true);
+  window.addEventListener('scroll',close,{passive:true});
+})();
 function timeAgo(ts){
   if(!ts)return '';
   const s=Math.floor((Date.now()-ts)/1000);
@@ -2415,7 +2439,7 @@ function meetCardHTML(){
     <div class="mt-list">${rows||`<div class="mt-empty">이번 달 모임 일정이 아직 없어요</div>`}</div>
     <div class="mt-me ${king?'king':''}">${king
       ?`👑 <span><b>토론왕</b> · 모임 ${dc}회 참여 · 회비 면제 대상이에요</span>`
-      :`🗣️ <span>나의 모임 참여 <b>${dc}/${DEBATE_GOAL}회</b> · ${DEBATE_GOAL}회 채우면 회비 면제 + 👑 토론왕 배지</span>`}</div>
+      :`🗣️ <span>나의 모임 참여 <b>${dc}/${DEBATE_GOAL}회</b>${infoI(`${DEBATE_GOAL}회 채우면 회비 면제 + 👑 토론왕 배지`)}</span>`}</div>
   </div>`;
 }
 function bindMeetCard(){
@@ -2718,8 +2742,8 @@ function voteCardHTML(){
   if(ph==='open'){
     const dleft=VOTE_LAST_DAY-(+t.slice(8,10));
     return `<div class="home-sec"><div class="card bn-card">
-      <div class="bn-head"><b>📚 ${mon}월 지정도서 투표</b><span class="bn-dday">${dleft>0?`D-${dleft}`:'오늘 마감'}</span></div>
-      <div class="bn-sub">${mon}월 ${VOTE_LAST_DAY}일까지 투표 · ${VOTE_LAST_DAY+1}일에 가장 많이 받은 책으로 자동 선정 · 1인 ${VOTE_MAX}표${used?' · <b>투표 완료</b>':''}</div>
+      <div class="bn-head"><b>📚 ${mon}월 지정도서 투표${infoI(`${mon}월 ${VOTE_LAST_DAY}일까지 투표해요\n${VOTE_LAST_DAY+1}일에 가장 많이 받은 책으로 자동 선정 · 1인 ${VOTE_MAX}표`)}</b><span class="bn-dday">${dleft>0?`D-${dleft}`:'오늘 마감'}</span></div>
+      ${used?'<div class="bn-sub"><b>투표 완료</b></div>':''}
       ${list.length?`<div class="bn-list">${list.map(n=>nomRowHTML(n,ph,used,max,false)).join('')}</div>`
         :`<div class="mt-empty">운영진이 후보를 준비하고 있어요</div>`}
       ${addBtn}
@@ -2907,7 +2931,6 @@ function renderFeed(){
     <button class="fd-plus" id="fdPlus">+</button>
   </div>
   <!-- 캐시 적립 안내: 출첵·댓글·좋아요는 각각 하루 1번 +1캐시 (글 작성은 출첵 조건이라 캐시 없음) -->
-  <div class="fd-cashtip">🎁 문장 공유 +1 · 책 추천 +1 · 좋아요 +1 · 하루 1번씩 💰</div>
   <div class="fd-search">
     <span class="fd-search-ic">🔍</span>
     <input id="fdSearch" class="fd-search-inp" type="text" placeholder="작성자·글·책 검색" value="${escT(feedSearch).replace(/"/g,'&quot;')}" autocomplete="off">
@@ -2917,6 +2940,7 @@ function renderFeed(){
     <div class="fd-sorts">
       <div class="chip ${!feedSavedOnly&&feedSort==='recent'?'on':''}" data-sort="recent">최신순</div>
       <div class="chip ${!feedSavedOnly&&feedSort==='popular'?'on':''}" data-sort="popular">인기순</div>
+      ${infoI('캐시 받는 법 (각각 하루 1번)\n문장 공유 +1 · 책 추천 +1 · 좋아요 +1')}
     </div>
     <button class="fd-bm ${feedSavedOnly?'on':''}" id="fdBm" title="저장한 글">${feedSavedOnly?ribbonIcon(true)+' 저장한 글':ribbonIcon(false)}</button>
   </div>
@@ -3708,7 +3732,7 @@ function ciStepsHTML(min){
 function myTimeCardHTML(m){
   const v=minTotal(m);
   return `<div class="card mytime">
-    <div class="mytime-l"><div class="mq-t">⏱️ 내 누적 독서시간</div><div class="mq-s">디스코드에서 읽은 시간이 쌓여요 · 나만 보여요</div></div>
+    <div class="mytime-l"><div class="mq-t">⏱️ 내 누적 독서시간${infoI('디스코드에서 읽은 시간이 쌓여요 · 나만 보여요')}</div></div>
     <div class="mytime-v">${v?fmtDur(v):'0분'}</div>
   </div>`;
 }
@@ -4020,7 +4044,7 @@ function renderHome(){
   const att=members.filter(here);          // 헤더 카운트용
   const ordered=attendOrder(members);
   const attHTML=`<div class="home-sec">
-    <div class="hs-head"><b>오늘 출석한 멤버</b><span class="hs-count">${att.length} / ${total}명</span></div>
+    <div class="hs-head"><b>오늘 출석한 멤버${infoI(`📖 = 지금 디스코드에서 읽는 중\n막대 = 이번 달 출석(${MONTH_GOAL}일 기준)\n🍎 = 오늘 출석`)}</b><span class="hs-count">${att.length} / ${total}명</span></div>
     <div class="card att-card"><div class="att-row">
       ${ordered.map(m=>`<div class="att-m ${here(m)?'':'gone'} ${m.discordReading?'reading':''}" data-uid="${m.id}">
         <div class="att-avwrap">
@@ -4034,7 +4058,6 @@ function renderHome(){
         <div class="att-gauge ${monthCount(m,curYm)>=MONTH_GOAL?'done':''}"><i style="width:${Math.round(Math.min(1,monthCount(m,curYm)/MONTH_GOAL)*100)}%"></i></div>
       </div>`).join('')}
     </div></div>
-    <div class="gsub" style="margin:8px 6px 0">📖 = 지금 읽는 중 · 막대 = 이번 달 출석(${MONTH_GOAL}일) · 🍎 = 오늘 출석</div>
   </div>`;
 
   // 2) 지금 멤버들이 읽는 책 — '출첵으로 진도를 찍은 책'만, 가장 최근에 출첵한 순.
@@ -4066,7 +4089,7 @@ function renderHome(){
   const abRows=withRanks(members.map(m=>({m,v:doneBooks(m).length})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v));
   const abMax=Math.max(1,...abRows.map(r=>r.v));
   const allBooksHTML=`<div class="home-sec">
-    <div class="hs-head"><b>📚 누적 읽은 책 랭킹</b><span class="hs-count">지금까지 완독 · 2권 이상</span></div>
+    <div class="hs-head"><b>📚 누적 읽은 책 랭킹${infoI('지금까지 완독한 책 수 · 2권 이상만 보여요')}</b></div>
     <div class="card">
       ${abRows.length?abRows.map(r=>rankRow(r,abMax,'권','bookcnt')).join('')
         :`<div class="home-empty">아직 2권 이상 완독한 멤버가 없어요<br>책장에 책을 꽂아보세요 📚</div>`}
@@ -4088,7 +4111,7 @@ function renderHome(){
   const dnRows=withRanks(members.map(m=>({m,v:yearDone(m,year)})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v)).slice(0,10);
   const dnMax=Math.max(1,...dnRows.map(r=>r.v));
   const doneHTML=`<div class="home-sec">
-    <div class="hs-head"><b>🏆 올해 완독 랭킹 top10</b><span class="hs-count">${year}년 · 2권 이상</span></div>
+    <div class="hs-head"><b>🏆 올해 완독 랭킹 top10${infoI(`${year}년에 완독한 책 수 · 2권 이상만 보여요`)}</b></div>
     <div class="card">
       ${dnRows.length?dnRows.map(r=>rankRow(r,dnMax,'권','done')).join('')
         :`<div class="home-empty">올해 2권 이상 완독한 멤버가 아직 없어요<br>첫 주인공이 되어보세요 📚</div>`}
@@ -4710,10 +4733,10 @@ function drawNowHTML(){
   const left=daysBetween(t,lastDayISO(ym));
   const dd=done?'추첨 완료':left<=0?'오늘 추첨':`추첨 D-${left}`;
   return `<div class="home-sec"><div class="dr-now" id="drHome">
-    <div class="hd"><b>🍀 ${mon}월 행운의 뽑기</b><span class="dd">${dd}</span></div>
-    <div class="sub">${MONTH_GOAL}일 이상 출석하면 자동 응모 · 지금 ${n}명 응모 중 · 말일에 📚 책 · 🪙 50캐시 · 🪙 10캐시 3명</div>
+    <div class="hd"><b>🍀 ${mon}월 행운의 뽑기${infoI(`${MONTH_GOAL}일 이상 출석하면 자동 응모돼요\n말일에 3명 추첨 · 책 1권 · 50캐시 · 10캐시`)}</b><span class="dd">${dd}</span></div>
+    <div style="height:10px"></div>
     <div class="bar"><i style="width:${Math.min(100,c/MONTH_GOAL*100).toFixed(0)}%"></i></div>
-    <div class="me">${inn?'🎉 응모 완료!':`나 ${c}일`}<span>${inn?`${c}일 출석`:`${MONTH_GOAL-c}일 더 출석하면 응모`}</span></div>
+    <div class="me">${inn?'🎉 응모 완료!':`나 ${c}일`} · 응모 ${n}명<span>${inn?`${c}일 출석`:`${MONTH_GOAL-c}일 더 출석하면 응모`}</span></div>
     ${isStaff()&&!done?`<button class="go" id="drHomeGo">${left<=0?'🎰 지금 추첨하기':'추첨 화면 보기'} <small style="opacity:.6;font-weight:700">· 운영진</small></button>`:''}
   </div></div>`;
 }
