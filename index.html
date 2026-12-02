@@ -139,9 +139,9 @@ input{font-family:inherit}
 .pstep .pin span{font-size:17px;font-weight:700;color:var(--soft)}
 .cibtn{width:100%;border:none;border-radius:16px;background:linear-gradient(90deg,var(--honey),var(--honey-d));color:#fff;font-size:17px;font-weight:700;padding:16px;cursor:pointer;box-shadow:0 6px 18px rgba(242,153,74,.32)}
 .cibtn:active{filter:brightness(.96)}
-.cibtn.done{background:var(--moss);box-shadow:0 6px 18px rgba(95,161,126,.32)}
+.cibtn.done{background:#F1ECE3;color:#6B665E;box-shadow:none}   /* 완료 상태 = 차분한 회색 */
 .cistat{text-align:center;font-size:13px;font-weight:700;color:var(--soft);margin-top:12px}
-.cistat.ok{color:var(--moss)}
+.cistat.ok{color:var(--soft);font-weight:400}
 .cisteps{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
 .cistep{display:flex;gap:10px;align-items:flex-start;background:#FCFBF8;border:1.5px solid var(--line);border-radius:13px;padding:10px 12px;
   font-size:13px;font-weight:700;line-height:1.5;color:var(--soft)}
@@ -200,7 +200,7 @@ input{font-family:inherit}
 .mq-hard{background:#EFEBE4;color:#5F5A52}
 .mq-pre{background:#F4F0E8;color:#6B665E}
 .mytime{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
-.mytime-v{flex:none;font-weight:700;font-size:22px;letter-spacing:-.5px;color:#4E5DB0}
+.mytime-v{flex:none;font-weight:700;font-size:20px;letter-spacing:-.5px;color:var(--ink)}
 /* 완주 배지 (mqb-) */
 .mqb-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}
 .mqb{display:flex;flex-direction:column;align-items:center;gap:5px}
@@ -1199,23 +1199,10 @@ svg.ic{display:inline-block;vertical-align:-0.2em;flex:none}
 .rk-nm{font-size:13px;font-weight:700;line-height:1.2;display:flex;align-items:baseline;gap:5px}
 .rk-nm .rk-age{font-size:11px;font-weight:400;color:var(--soft)}
 .rk-track{height:8px;background:#F2EDE4;border-radius:30px;overflow:hidden;margin-top:5px}
-.rk-track i{display:block;height:100%;border-radius:30px;min-width:6px;background:linear-gradient(90deg,var(--honey),#F7B36A);transition:width .5s}
+.rk-track i{display:block;height:100%;border-radius:30px;min-width:6px;background:var(--honey);transition:width .5s}
 /* 랭킹별 막대 색 (연속=주황 · 누적시간=보라 · 완독=초록) · 개인 강조 없음 */
-.rk-row.streak .rk-track i{background:linear-gradient(90deg,var(--honey),#F7B36A)}
-.rk-row.time .rk-track i{background:linear-gradient(90deg,#7E8BD9,#A6B2ED)}
-.rk-row.done .rk-track i{background:linear-gradient(90deg,var(--moss),#88c4a4)}
+/* 랭킹 막대·숫자 색은 모두 주황 한 가지 (2026-12-02 디자인 정리) */
 .rk-val{flex:none;text-align:right;font-size:13px;font-weight:700;color:var(--honey-d);min-width:38px}
-.rk-row.time .rk-val{color:#4E5DB0}
-.rk-row.done .rk-val{color:#3a7a59}
-.rk-row.top.time .rk-rank{color:#4E5DB0}
-.rk-row.top.done .rk-rank{color:#3a7a59}
-.rk-row.days .rk-track i{background:linear-gradient(90deg,#4A90D9,#7FB3E8)}
-.rk-row.days .rk-val{color:#2F72B8}
-.rk-row.top.days .rk-rank{color:#2F72B8}
-/* 누적 읽은 책 = 갈색(책등 느낌) */
-.rk-row.bookcnt .rk-track i{background:linear-gradient(90deg,#B5764A,#D9A579)}
-.rk-row.bookcnt .rk-val{color:#96603A}
-.rk-row.top.bookcnt .rk-rank{color:#96603A}
 .rk-div{height:1px;background:var(--line);margin:1px 4px}
 /* 최근 피드 */
 .rf-card{padding:6px 4px}
