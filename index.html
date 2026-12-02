@@ -153,7 +153,7 @@ input{font-family:inherit}
 .cistep.now .n{background:var(--honey);color:#fff}
 .cistep.done .n{background:var(--moss);color:#fff}
 .cistep.done .sub{color:var(--moss)}
-.cinote{text-align:center;font-size:11px;font-weight:600;color:var(--soft);line-height:1.5;margin-top:2px}
+.cinote{text-align:center;font-size:11px;font-weight:400;color:var(--soft);line-height:1.5;margin-top:10px}
 /* streak */
 /* ---- 월 필수 출석 카드 (mq-) ---- */
 .mq{display:flex;flex-direction:column;gap:14px;padding:18px 16px 16px}
@@ -1302,6 +1302,18 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .hd .bell svg{width:16px;height:16px;stroke-width:1.7}
 .hd .guidebtn{color:var(--ink)}
 .rk-val{font-weight:700}
+
+/* 출첵 단계 = 한 카드 + 동그라미 체크 (A안) */
+.cisteps{background:#fff;border:1px solid var(--line);border-radius:16px;padding:2px 14px;margin-top:14px;display:block;text-align:left}
+.cirow{display:flex;gap:10px;align-items:flex-start;padding:12px 0}
+.cirow+.cirow{border-top:1px solid #F1ECE3}
+.cirow .ck{width:22px;height:22px;border-radius:50%;border:1.5px solid #D3CEC5;box-sizing:border-box;flex:none;display:grid;place-items:center;color:#fff}
+.cirow .ck.on{background:var(--honey-d);border-color:var(--honey-d)}
+.cirow .tx{flex:1;min-width:0}
+.cirow .ln{display:flex;align-items:center;font-size:14px;color:var(--ink);line-height:22px}
+.cirow.done .ln span{color:var(--soft);text-decoration:line-through}
+.cirow .sub{font-size:12px;font-weight:600;color:var(--honey-d);margin-top:1px}
+.cirow.done .sub{color:var(--soft);font-weight:400}
 </style>
 
 </head>
@@ -3763,15 +3775,14 @@ function renderCheckin(){
 function ciStepsHTML(min){
   min=Math.max(0,Math.floor(min||0));
   const dOK=min>=DISCORD_GOAL;
+  const ck=on=>`<span class="ck ${on?'on':''}">${on?IC('check',13):''}</span>`;
   return `<div class="cisteps">
-    <div class="cistep ${dOK?'done':'now'}"><span class="n">${dOK?'✓':'1'}</span>
-      <div>디스코드 ${DISCORD_GOAL}분 읽고 종료하기${infoI(`디스코드 독서방에서 ${DISCORD_GOAL}분 이상 읽은 뒤\n종료(나가기) 버튼을 눌러야 시간이 잡혀요`)}
-      <span class="sub">${dOK?`오늘 ${min}분`:`오늘 ${min} / ${DISCORD_GOAL}분`}</span></div></div>
-    <div class="cistep ${dOK?'now':''}"><span class="n">2</span>
-      <div>2p 이상 진도 올리고 출첵하기${infoI('읽은 페이지를 2p 이상 올리고\n출첵 버튼을 누르면 출석 완료예요')}</div></div>
-    <div class="cinote">${isFreeDay()?`오늘은 ${freeDayLabel()}이라 24시간 아무 때나 디스코드 시간이 들어가요`
-      :`평일 정규시간은 오전 7–9시 · 오후 9–11시예요<br>디스코드 시간 체크는 오전 6:30–9:30 · 오후 8:30–12:00에 돼요`}</div>
-  </div>`;
+    <div class="cirow ${dOK?'done':''}">${ck(dOK)}<div class="tx"><div class="ln"><span>디스코드 ${DISCORD_GOAL}분 읽고 종료하기</span>${infoI(`디스코드 독서방에서 ${DISCORD_GOAL}분 이상 읽은 뒤\n종료(나가기) 버튼을 눌러야 시간이 잡혀요`)}</div>
+      <div class="sub">${dOK?`오늘 ${min}분`:`오늘 ${min} / ${DISCORD_GOAL}분`}</div></div></div>
+    <div class="cirow">${ck(false)}<div class="tx"><div class="ln"><span>2p 이상 진도 올리고 출첵하기</span>${infoI('읽은 페이지를 2p 이상 올리고\n출첵 버튼을 누르면 출석 완료예요')}</div></div></div>
+  </div>
+  <div class="cinote">${isFreeDay()?`오늘은 ${freeDayLabel()}이라 24시간 아무 때나 디스코드 시간이 들어가요`
+      :`평일 정규시간은 오전 7–9시 · 오후 9–11시예요<br>디스코드 시간 체크는 오전 6:30–9:30 · 오후 8:30–12:00에 돼요`}</div>`;
 }
 /* ⏱️ 내 누적 독서시간 (출첵 탭 · 본인만 보임 — 다른 멤버 시간은 안 보여줌) */
 function myTimeCardHTML(m){
