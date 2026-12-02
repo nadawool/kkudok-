@@ -997,7 +997,7 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 .home-sec{margin-bottom:34px;isolation:isolate}   /* 안의 캐릭터 z-index가 하단 탭 위로 못 올라오게 */
 .hs-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 9px}
 .hs-head b{font-size:17px;font-weight:600;letter-spacing:-.3px;display:inline-flex;align-items:center}
-svg.ic{display:inline-block;vertical-align:-0.2em;flex:none}
+svg.ico{display:inline-block;vertical-align:-0.2em;flex:none;stroke-width:1.6}
 .btn.fav svg[fill="currentColor"]{color:var(--honey-d)}
 .ib{width:17px;height:17px;border-radius:50%;border:1px solid #CFC9BF;background:none;color:#9B978F;font:700 11px 'Pretendard Variable',Pretendard,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:5px;vertical-align:middle;cursor:pointer;flex:none;line-height:1}
 .ib-pop{position:absolute;z-index:60;background:#232220;color:#fff;font-size:12px;line-height:1.6;border-radius:10px;padding:10px 12px;white-space:pre-line;box-sizing:border-box;word-break:keep-all}
@@ -1164,10 +1164,10 @@ svg.ic{display:inline-block;vertical-align:-0.2em;flex:none}
 .nti{display:flex;gap:11px;align-items:flex-start;padding:11px 6px;border-bottom:1px solid var(--line);cursor:pointer}
 .nti:last-child{border-bottom:0}
 .nti:active{background:#F7F4EE}
-.nti .ic{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:17px}
-.nti .ic.post{background:var(--honey-s)}
+.nti .ic{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:17px;background:#F7F4EE;color:var(--ink)}
+.nti .ic.post{background:#F7F4EE}
 .nti .ic.done{background:var(--moss-s)}
-.nti .ic.comment{background:#F6E1E1}
+.nti .ic.comment{background:#F7F4EE}
 .nti .body{flex:1;min-width:0}
 .nti .tt{font-size:13px;font-weight:600;line-height:1.4}
 .nti .tt b{color:var(--honey-d)}
@@ -1337,7 +1337,7 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .mq-ok{background:#F7F4EE;color:var(--sub)}
 .dw-saved{background:#F7F4EE;color:var(--sub)}
 .gtag.done{background:#F1ECE3;color:var(--sub)}
-.nti .ic.done{background:var(--honey-s)}
+.nti .ic.done{background:#F7F4EE}
 .bars .b.cur i,.hbar.meBar .track i{background:var(--honey)}
 
 /* 버튼 글씨 굵게 */
@@ -2340,7 +2340,7 @@ const IC_P={
 };
 /* 선물·상품 아이콘(데이터에 저장된 이모지) → 선 아이콘 / C 동전 */
 function giftIc(icon,sz){sz=sz||22;return icon==='🪙'?`<span class="coin" style="display:inline-grid;place-items:center;width:${sz}px;height:${sz}px;border-radius:50%;background:#F2B33D;color:#fff;font-size:${Math.round(sz*.55)}px;font-weight:600">C</span>`:icon==='📚'?IC('book',sz):IC('gift',sz);}
-function IC(n,sz,fill){return `<svg class="ic" width="${sz||16}" height="${sz||16}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC_P[n]||''}</svg>`;}
+function IC(n,sz,fill){return `<svg class="ico" width="${sz||16}" height="${sz||16}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC_P[n]||''}</svg>`;}
 /* ⓘ 설명 버튼 — 누르면 말풍선 · 바깥 누르면 닫힘 (줄바꿈은 \n) */
 function infoI(text){return `<button type="button" class="ib" data-tip="${escT(text).replace(/"/g,'&quot;')}" aria-label="설명 보기">i</button>`;}
 (function(){
@@ -6877,7 +6877,7 @@ function notifEvents(){
   (S.draws||[]).forEach(d=>{
     const won=(d.winners||[]).includes(S.meId);
     const pz=won?(DRAW_PRIZE_INFO[prizeOf(d,S.meId)]||DRAW_PRIZE_INFO.coffee):null;
-    ev.push({id:'dr_'+d.ym,type:'draw',name:won?'축하해요':'행운의 뽑기',text:won?`${+d.ym.slice(5,7)}월 행운의 뽑기에 당첨됐어요 ${pz.icon} ${pz.short}`:`${+d.ym.slice(5,7)}월 행운의 뽑기 결과가 나왔어요`,ts:d.drawnAt||0});
+    ev.push({id:'dr_'+d.ym,type:'draw',name:won?'축하해요':'행운의 뽑기',text:won?`${+d.ym.slice(5,7)}월 행운의 뽑기에 당첨됐어요 · ${pz.short}`:`${+d.ym.slice(5,7)}월 행운의 뽑기 결과가 나왔어요`,ts:d.drawnAt||0});
   });
   // 7) 지정도서 투표 시작 / 선정 결과
   (function(){
