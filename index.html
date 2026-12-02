@@ -108,18 +108,18 @@ input{font-family:inherit}
 .ci-head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 10px}
 .ci-head b{font-size:17px;font-weight:700}
 .ci-head small{font-size:11px;color:var(--soft)}
-.rbooks{display:flex;gap:11px;overflow-x:auto;padding:12px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rbooks{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .rbooks::-webkit-scrollbar{display:none}
-.rbook{flex:0 0 152px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:11px;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
+.rbook{flex:0 0 92px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
 .rbook.on{border-color:var(--honey);box-shadow:0 0 0 1px var(--honey)}
-.rbook .rc{width:100%;aspect-ratio:3/4.2;border-radius:2px 4px 4px 2px;background:#F0EADF center/cover no-repeat;margin-bottom:10px;position:relative;box-shadow:0 3px 8px rgba(70,45,18,.20),0 1px 2px rgba(0,0,0,.12)}
+.rbook .rc{width:100%;aspect-ratio:3/4.2;border-radius:2px 4px 4px 2px;background:#F0EADF center/cover no-repeat;margin-bottom:6px;position:relative;box-shadow:0 3px 8px rgba(70,45,18,.20),0 1px 2px rgba(0,0,0,.12)}
 .rbook .rc::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.24) 0%,rgba(0,0,0,.03) 5%,rgba(255,255,255,.22) 13%,rgba(255,255,255,0) 32%,rgba(0,0,0,0) 88%,rgba(0,0,0,.10) 100%)}
-.rbook .rt{font-size:13px;font-weight:700;line-height:1.3;height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rbook .rp{font-size:11px;font-weight:700;color:var(--honey-d);margin:5px 0 6px}
+.rbook .rt{font-size:11px;font-weight:700;line-height:1.3;height:29px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rbook .rp{font-size:11px;font-weight:700;color:var(--honey-d);margin:3px 0 4px}
 .rbook .rp .pc{color:var(--soft);font-weight:700;margin-left:3px}
-.rg{height:6px;background:#F0EADF;border-radius:30px;overflow:hidden}
+.rg{height:4px;background:#F0EADF;border-radius:30px;overflow:hidden}
 .rg i{display:block;height:100%;background:linear-gradient(90deg,var(--honey),#F7B36A);border-radius:30px;transition:width .4s}
-.rbook .chk{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:var(--honey);color:#fff;display:none;place-items:center;font-size:13px;box-shadow:0 2px 6px rgba(242,153,74,.45);z-index:5}
+.rbook .chk{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:var(--honey);color:#fff;display:none;place-items:center;font-size:11px;box-shadow:0 2px 6px rgba(242,153,74,.45);z-index:5}
 .rbook.on .chk{display:grid}
 .rbook.add{display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed;color:var(--soft);background:#FCFAF6;min-height:200px}
 .rbook.add .plus{font-size:30px;line-height:1;margin-bottom:6px;color:var(--honey)}
@@ -985,10 +985,10 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 /* ---------- HOME ---------- */
 .home-sec{margin-bottom:18px;isolation:isolate}   /* 안의 캐릭터 z-index가 하단 탭 위로 못 올라오게 */
 .hs-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 9px}
-.hs-head b{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.hs-head b{font-size:17px;font-weight:700;letter-spacing:-.3px;display:inline-flex;align-items:center}
 svg.ic{display:inline-block;vertical-align:-0.2em;flex:none}
 .btn.fav svg[fill="currentColor"]{color:var(--honey-d)}
-.ib{width:17px;height:17px;border-radius:50%;border:1px solid #CFC9BF;background:none;color:#9B978F;font:italic 700 11px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:5px;vertical-align:2px;cursor:pointer;flex:none;line-height:1}
+.ib{width:17px;height:17px;border-radius:50%;border:1px solid #CFC9BF;background:none;color:#9B978F;font:italic 700 11px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:5px;vertical-align:middle;cursor:pointer;flex:none;line-height:1}
 .ib-pop{position:absolute;z-index:60;background:#232220;color:#fff;font-size:12px;line-height:1.6;border-radius:10px;padding:10px 12px;white-space:pre-line;box-sizing:border-box;word-break:keep-all}
 .ib-pop::before{content:"";position:absolute;top:-5px;left:calc(var(--ax) - 5px);width:10px;height:10px;background:#232220;transform:rotate(45deg)}
 .hs-count{font-size:13px;font-weight:700;color:var(--soft)}
@@ -3556,7 +3556,7 @@ function monthQuotaCardHTML(m){
   const title=pre?`월 ${MONTH_GOAL}일 필수 출석`:`${q.mon}월 필수 출석`;
   const t=todayISO(), days=[...new Set((m.reads||[]).filter(r=>r.slice(0,7)===q.ym&&r<=t))].sort();
   let stamps='';for(let i=0;i<MONTH_GOAL;i++){const d=days[i];
-    if(d){stamps+=`<div class="mqs on${d===t?' today':''}">${i+1}</div>`;}   // 출석 순서대로 1~15
+    if(d){stamps+=`<div class="mqs on${d===t&&window._stampPop?' today':''}">${i+1}</div>`;}   // 출석 순서대로 1~15
     else stamps+=i===MONTH_GOAL-1&&!pre?`<div class="mqs rw">+${MQ_REWARD}</div>`:'<div class="mqs e"></div>';}
   const stk=streakDays(m), bonus=Math.max(0,q.got-MONTH_GOAL);
   const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 출석마다 +${MQ_BONUS}캐시`;
@@ -3692,7 +3692,7 @@ function renderCheckin(){
     const bkCash=justDone&&grantBookDone(me(),b);   // 완독 +1
     await save();
     if(justDone)checkinBookId=null; // 완독 → 읽는 책 목록에서 빠짐
-    renderCheckin();
+    window._stampPop=true; renderCheckin(); window._stampPop=false;   // 도장 톡 애니메이션은 출첵 직후 한 번만
     const sN=streakDays(me()), showStk=()=>openStreakSheet(sN,!!stk);
     if(mqWon)openMonthDoneSheet(mqWon,showStk); else showStk();
     const extra=[bkCash?`완독 +${BOOKDONE_CASH}`:''].filter(Boolean).join(' · ');
