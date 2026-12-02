@@ -18,7 +18,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @media (pointer:coarse){input,textarea,select{font-size:16px!important}}
 
 :root{
-  --bg:#FBFAF7; --card:#FFFFFF; --ink:#232220; --sub:#6B665E; --soft:#9B978F; --line:#EFE9DF;
+  --bg:#FBFAF7; --card:#FFFFFF; --ink:#232220; --sub:#5F5A53; --soft:#86827A; --line:#EFE9DF;
   --honey:#F2994A; --honey-d:#E07B2C; --honey-s:#FCEBD8;
   --moss:#5FA17E; --moss-s:#E2F0E8;
   --wood:#CFA374; --wood-d:#A87C4F;
@@ -1289,13 +1289,15 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .cistep .sub{font-weight:500}
 /* 하단 탭 · 상단 아이콘: 진한 선 아이콘 한 가지 톤 */
 .tabs{background:#fff}
-.tab{color:#8E8A83;font-weight:500}
-.tab svg{width:24px;height:24px}
-.tab.on{color:var(--ink)}
-.tab.on svg{stroke-width:2.4}
+.tab{color:var(--ink);font-weight:400}
+.tab svg{width:24px;height:24px;stroke-width:1.5}
+.tab.on{font-weight:600}
+.tab.on svg{stroke-width:2.1;animation:tabPop .38s cubic-bezier(.3,1.7,.5,1)}
+@keyframes tabPop{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .hd .bell,.hd .guidebtn{background:none;border:none;width:32px;height:32px}
-.hd .bell svg{width:23px;height:23px;stroke-width:1.9}
-.hd .guidebtn span{font-size:19px!important;color:var(--ink)!important}
+.hd .bell svg{width:23px;height:23px;stroke-width:1.5}
+.hd .guidebtn span{font-size:19px!important;color:var(--ink)!important;font-weight:400!important}
+.rk-val{font-weight:700}
 </style>
 
 </head>
