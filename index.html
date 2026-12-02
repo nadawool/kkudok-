@@ -217,6 +217,10 @@ input{font-family:inherit}
 .bn-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bn-head b{font-size:15px;font-weight:700}
 .bn-dday{font-size:12px;font-weight:700;color:#fff;background:#ea321f;padding:4px 10px;border-radius:20px}
+/* 섹션 제목 오른쪽 상태 태그 — 기본(회색) · hot(마감 임박·동점 등) */
+.hs-tag{font-size:11px;font-weight:700;color:#6B665E;background:#F1ECE3;padding:4px 10px;border-radius:20px;white-space:nowrap;border:none;font-family:inherit;line-height:1.3}
+.hs-tag.hot{color:#A0521A;background:#FCEBD8}
+button.hs-tag{cursor:pointer}
 .bn-dday.done{background:#232220;color:#FCEBD8}
 .bn-sub{font-size:12px;color:var(--soft);line-height:1.5;margin-top:-4px}
 .bn-sub b{color:var(--honey-d)}
@@ -331,9 +335,9 @@ input{font-family:inherit}
 .mt-card{display:flex;flex-direction:column;gap:12px}
 .mt-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mt-head b{font-size:15px;font-weight:700}
-.mt-nav{display:flex;align-items:center;gap:2px}
+.mt-nav{display:flex;align-items:center;gap:0;margin-left:-8px}
 .mt-nav button{border:none;background:none;font-size:17px;color:var(--soft);width:30px;height:30px;cursor:pointer;font-family:inherit}
-.mt-add{border:none;background:#232220;color:#fff;font-size:12px;font-weight:700;padding:6px 10px;border-radius:20px;cursor:pointer;font-family:inherit}
+.mt-add{border:none;background:#F1ECE3;color:#6B665E;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;cursor:pointer;font-family:inherit;line-height:1.3}
 .mt-dow,.mt-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
 .mt-dow span{font-size:11px;font-weight:700;color:var(--soft)}
 .mt-d{display:flex;flex-direction:column;align-items:center;gap:1px;height:38px}
@@ -2429,11 +2433,11 @@ function meetCardHTML(){
       ${meetBtnHTML(x)}</div>`;
   }).join('');
   const dc=debateCount(S.meId), king=dc>=DEBATE_GOAL;
-  return `<div class="card mt-card">
-    <div class="mt-head">
-      <div class="mt-nav"><button id="mtPrev" aria-label="이전 달">‹</button><b>📅 ${meetM+1}월 독서모임</b><button id="mtNext" aria-label="다음 달">›</button></div>
-      ${isStaff()?`<button class="mt-add" id="mtAdd">+ 일정 등록</button>`:`<span style="font-size:12px;color:var(--soft)">월 2회 · 선착순</span>`}
+  return `<div class="hs-head">
+      <div class="mt-nav"><button id="mtPrev" aria-label="이전 달">‹</button><b>${meetM+1}월 독서모임</b><button id="mtNext" aria-label="다음 달">›</button></div>
+      ${isStaff()?`<button class="mt-add" id="mtAdd">+ 일정 등록</button>`:`<span class="hs-count">월 2회 · 선착순</span>`}
     </div>
+    <div class="card mt-card">
     <div class="mt-dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
     <div class="mt-grid">${grid}</div>
     <div class="mt-list">${rows||`<div class="mt-empty">이번 달 모임 일정이 아직 없어요</div>`}</div>
@@ -2731,8 +2735,7 @@ function voteCardHTML(){
     ?`<button class="btn ${list.length?'ghost':''}" id="bnAdd">+ 후보 도서 등록 <span style="font-weight:700;opacity:.7">(${list.length}/${NOM_MAX})</span></button>`:'';
   if(ph==='before'){   // 자유독서 달 → 다음 달 후보 준비
     if(!staff)return `<div class="home-sec"><div class="bn-mini">📚 이번 달은 <b>자유독서</b> · 다음 지정도서 투표는 <b>${mon}월 1~${VOTE_LAST_DAY}일</b>${list.length?` · 후보 ${list.length}권 준비됐어요`:''}</div></div>`;
-    return `<div class="home-sec"><div class="card bn-card">
-      <div class="bn-head"><b>📚 ${mon}월 지정도서 후보</b><span class="bn-dday done">운영진만 보여요</span></div>
+    return `<div class="home-sec"><div class="hs-head"><b>${mon}월 지정도서 후보</b><span class="hs-tag">운영진만 보여요</span></div><div class="card bn-card">
       <div class="bn-sub">${mon}월 1~${VOTE_LAST_DAY}일 투표 전에 후보를 올려주세요 · <b>3~4권</b>이 적당해요</div>
       ${list.length?`<div class="bn-list">${list.map(n=>nomRowHTML(n,ph,0,max,false)).join('')}</div>`
         :`<div class="mt-empty">아직 등록한 후보가 없어요</div>`}
@@ -2741,8 +2744,7 @@ function voteCardHTML(){
   }
   if(ph==='open'){
     const dleft=VOTE_LAST_DAY-(+t.slice(8,10));
-    return `<div class="home-sec"><div class="card bn-card">
-      <div class="bn-head"><b>📚 ${mon}월 지정도서 투표${infoI(`${mon}월 ${VOTE_LAST_DAY}일까지 투표해요\n${VOTE_LAST_DAY+1}일에 가장 많이 받은 책으로 자동 선정 · 1인 ${VOTE_MAX}표`)}</b><span class="bn-dday">${dleft>0?`D-${dleft}`:'오늘 마감'}</span></div>
+    return `<div class="home-sec"><div class="hs-head"><b>${mon}월 지정도서 투표${infoI(`${mon}월 ${VOTE_LAST_DAY}일까지 투표해요\n${VOTE_LAST_DAY+1}일에 가장 많이 받은 책으로 자동 선정 · 1인 ${VOTE_MAX}표`)}</b><span class="hs-tag hot">${dleft>0?`D-${dleft}`:'오늘 마감'}</span></div><div class="card bn-card">
       ${used?'<div class="bn-sub"><b>투표 완료</b></div>':''}
       ${list.length?`<div class="bn-list">${list.map(n=>nomRowHTML(n,ph,used,max,false)).join('')}</div>`
         :`<div class="mt-empty">운영진이 후보를 준비하고 있어요</div>`}
@@ -2753,8 +2755,7 @@ function voteCardHTML(){
   const w=voteWinner(ym);
   if(w){
     const others=list.length-1;
-    return `<div class="home-sec"><div class="card bn-card">
-      <div class="bn-head"><b>📚 ${mon}월 지정도서</b><span class="bn-dday done">선정 완료</span></div>
+    return `<div class="home-sec"><div class="hs-head"><b>${mon}월 지정도서</b><span class="hs-tag">선정 완료</span></div><div class="card bn-card">
       <div class="bn-list">${nomRowHTML(w,ph,used,max,true)}</div>
       ${others>0?`<div class="bn-others" id="bnOthers">다른 후보 ${others}권 보기 ›</div>`:''}
       <div class="bn-sub" style="margin-top:8px">${mon}월 말 지정독서 모임에서 함께 이야기해요</div>
@@ -2762,14 +2763,12 @@ function voteCardHTML(){
   }
   if(list.length){   // 동점 → 운영진이 확정
     const tied=voteTiedList(ym);
-    return `<div class="home-sec"><div class="card bn-card">
-      <div class="bn-head"><b>📚 ${mon}월 지정도서</b><span class="bn-dday">동점</span></div>
+    return `<div class="home-sec"><div class="hs-head"><b>${mon}월 지정도서</b><span class="hs-tag hot">동점</span></div><div class="card bn-card">
       <div class="bn-sub">${tied.length}권이 ${nomVotes(tied[0])}표로 동점이에요 · 운영진이 이 중에서 정해요</div>
       <div class="bn-list">${tied.map(n=>nomRowHTML(n,ph,used,max,false,staff)).join('')}</div>
     </div></div>`;
   }
-  return `<div class="home-sec"><div class="card bn-card">
-    <div class="bn-head"><b>📚 ${mon}월 지정도서</b></div>
+  return `<div class="home-sec"><div class="hs-head"><b>${mon}월 지정도서</b></div><div class="card bn-card">
     <div class="mt-empty">후보가 없어서 운영진이 지정도서를 정해요</div>
   </div></div>`;
 }
@@ -3556,8 +3555,8 @@ function monthQuotaCardHTML(m){
   const stk=streakDays(m), bonus=Math.max(0,q.got-MONTH_GOAL);
   const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 출석마다 +${MQ_BONUS}캐시`;
   const warn=(q.state==='warn'||q.state==='hard')?`<div class="mq-warn">${q.head}</div>`:pre?`<div class="mq-warn" style="color:var(--soft)">${q.head}</div>`:'';
-  return `<div class="card mq">
-    <div class="mq-head"><b>${pre?title:`${q.mon}월 출석`}</b><span>${q.got} / ${MONTH_GOAL}일</span></div>
+  return `<div class="hs-head"><b>${pre?title:`${q.mon}월 출석`}</b><span class="hs-count">${q.got} / ${MONTH_GOAL}일</span></div>
+  <div class="card mq">
     <div class="mq-stamps">${stamps}</div>${warn}
     <div class="mq-foot"><span>${footL}</span>${stk>0?`<span class="stk">${FLAME_SVG(14)} 연속 ${stk}일</span>`:''}</div>
   </div>`;
@@ -3732,7 +3731,7 @@ function ciStepsHTML(min){
 function myTimeCardHTML(m){
   const v=minTotal(m);
   return `<div class="card mytime">
-    <div class="mytime-l"><div class="mq-t">⏱️ 내 누적 독서시간${infoI('디스코드에서 읽은 시간이 쌓여요 · 나만 보여요')}</div></div>
+    <div class="mytime-l"><div class="mq-t">내 누적 독서시간${infoI('디스코드에서 읽은 시간이 쌓여요 · 나만 보여요')}</div></div>
     <div class="mytime-v">${v?fmtDur(v):'0분'}</div>
   </div>`;
 }
@@ -3850,7 +3849,7 @@ function miniRoomHTML(members){
       :left>0?`<button class="mr-shot" data-room="${escT(g.key)}">📸 사진 찍기 <small>${hl} ${left}/${PHOTO_PER_HALF}</small></button>`
       :`<span class="mr-shot off">${hl} 사진 다 찍었어요</span>`;
     return `<div class="home-sec">
-      <div class="hs-head"><b>📖 ${g.name?escT(g.name):'지금 같이 읽는 중'}</b>${btn}</div>
+      <div class="hs-head"><b>${g.name?escT(g.name):'지금 같이 읽는 중'}</b>${btn}</div>
       ${mrSceneHTML(list,{live:true,cls:anim,theme:roomTheme(g.name)}).replace('<div class="mroom',`<div data-room="${escT(g.key)}" class="mroom`)}</div>`;
   }).join('');
 }
@@ -3931,7 +3930,7 @@ function renderAlbum(){
       return `<div class="alb-mh"><b>${g.label}</b></div>
         <div class="alb-cols">${cols.map(c=>`<div class="alb-col">${c.map(polHTML).join('')}</div>`).join('')}</div>`;}).join('')
       +(_alb&&_alb.more?`<button class="alb-more" id="albMore">이전 사진 더 보기</button>`:'');
-  $('#s-feed').innerHTML=`<div class="alb-top"><b>📸 독서방 앨범</b><button id="albBack">피드로 ${chevR().replace('<svg','<svg style="width:12px;height:12px;vertical-align:-1px"')}</button></div>${body}`;
+  $('#s-feed').innerHTML=`<div class="alb-top"><b>독서방 앨범</b><button id="albBack">피드로 ${chevR().replace('<svg','<svg style="width:12px;height:12px;vertical-align:-1px"')}</button></div>${body}`;
   $('#albBack').onclick=()=>{albumMode=false;renderFeed();window.scrollTo&&$('.scroll')&&($('.scroll').scrollTop=0);};
   $('#albMore')&&($('#albMore').onclick=()=>{_albLimit+=ALB_PAGE;loadAlbum();});
   $('#s-feed').querySelectorAll('.pol[data-pid]').forEach(el=>el.onclick=()=>openPhoto(el.dataset.pid));
@@ -4019,7 +4018,7 @@ function homeAlbumHTML(){
   const pager=(pages>1||more)?`<div class="alb-pager">${_albPage>0?`<button class="alb-pg arr" data-pg="${_albPage-1}">‹</button>`:''}${nums.join('')}${(_albPage<pages-1||more)?`<button class="alb-pg arr" data-pg="${_albPage+1}">›</button>`:''}</div>`:'';
   const nToday=(S.photosToday||[]).filter(p=>p.date===todayISO()).length;
   return `<div class="home-sec" id="hAlb">
-    <div class="hs-head"><b>📸 독서방 앨범</b>${nToday?`<span class="hs-count">오늘 ${nToday}장</span>`:''}</div>
+    <div class="hs-head"><b>독서방 앨범</b>${nToday?`<span class="hs-count">오늘 ${nToday}장</span>`:''}</div>
     <div class="alb-cols">${cols.map(c=>`<div class="alb-col">${c.map(polHTML).join('')}</div>`).join('')}</div>${pager}</div>`;
 }
 function bindHomeAlbum(){
@@ -4078,7 +4077,7 @@ function renderHome(){
   const stRows=withRanks(members.map(m=>({m,v:streak(m)})).filter(r=>r.v>1).sort((a,b)=>b.v-a.v));
   const stMax=Math.max(1,...stRows.map(r=>r.v));
   const streakHTML=`<div class="home-sec">
-    <div class="hs-head"><b>🔥 연속 독서 랭킹</b></div>
+    <div class="hs-head"><b>연속 독서 랭킹</b></div>
     <div class="card">
       ${stRows.length?stRows.map(r=>rankRow(r,stMax,'일','streak')).join('')
         :`<div class="home-empty">아직 연속 독서 중인 멤버가 없어요<br>오늘 출첵으로 첫 불씨를 켜보세요 🔥</div>`}
@@ -4089,7 +4088,7 @@ function renderHome(){
   const abRows=withRanks(members.map(m=>({m,v:doneBooks(m).length})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v));
   const abMax=Math.max(1,...abRows.map(r=>r.v));
   const allBooksHTML=`<div class="home-sec">
-    <div class="hs-head"><b>📚 누적 읽은 책 랭킹${infoI('지금까지 완독한 책 수 · 2권 이상만 보여요')}</b></div>
+    <div class="hs-head"><b>누적 읽은 책 랭킹${infoI('지금까지 완독한 책 수 · 2권 이상만 보여요')}</b></div>
     <div class="card">
       ${abRows.length?abRows.map(r=>rankRow(r,abMax,'권','bookcnt')).join('')
         :`<div class="home-empty">아직 2권 이상 완독한 멤버가 없어요<br>책장에 책을 꽂아보세요 📚</div>`}
@@ -4100,7 +4099,7 @@ function renderHome(){
   const tmRows=withRanks(members.map(m=>({m,v:minTotal(m)})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v)).slice(0,15);
   const tmMax=Math.max(1,...tmRows.map(r=>r.v));
   const timeHTML=`<div class="home-sec">
-    <div class="hs-head"><b>⏱️ 누적 독서시간 랭킹</b><span class="hs-count">지금까지 읽은 시간</span></div>
+    <div class="hs-head"><b>누적 독서시간 랭킹</b><span class="hs-count">지금까지 읽은 시간</span></div>
     <div class="card">
       ${tmRows.length?tmRows.map(r=>rankRow(r,tmMax,'','time',fmtDur(r.v))).join('')
         :`<div class="home-empty">아직 읽은 시간이 없어요<br>디스코드 음성방에서 함께 읽어보세요 📖</div>`}
@@ -4111,7 +4110,7 @@ function renderHome(){
   const dnRows=withRanks(members.map(m=>({m,v:yearDone(m,year)})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v)).slice(0,10);
   const dnMax=Math.max(1,...dnRows.map(r=>r.v));
   const doneHTML=`<div class="home-sec">
-    <div class="hs-head"><b>🏆 올해 완독 랭킹 top10${infoI(`${year}년에 완독한 책 수 · 2권 이상만 보여요`)}</b></div>
+    <div class="hs-head"><b>올해 완독 랭킹 top10${infoI(`${year}년에 완독한 책 수 · 2권 이상만 보여요`)}</b></div>
     <div class="card">
       ${dnRows.length?dnRows.map(r=>rankRow(r,dnMax,'권','done')).join('')
         :`<div class="home-empty">올해 2권 이상 완독한 멤버가 아직 없어요<br>첫 주인공이 되어보세요 📚</div>`}
@@ -4732,9 +4731,7 @@ function drawNowHTML(){
   const n=drawEntrants(ym).length, m=me(), c=m?monthCount(m,ym):0, inn=c>=MONTH_GOAL;
   const left=daysBetween(t,lastDayISO(ym));
   const dd=done?'추첨 완료':left<=0?'오늘 추첨':`추첨 D-${left}`;
-  return `<div class="home-sec"><div class="dr-now" id="drHome">
-    <div class="hd"><b>🍀 ${mon}월 행운의 뽑기${infoI(`${MONTH_GOAL}일 이상 출석하면 자동 응모돼요\n말일에 3명 추첨 · 책 1권 · 50캐시 · 10캐시`)}</b><span class="dd">${dd}</span></div>
-    <div style="height:10px"></div>
+  return `<div class="home-sec"><div class="hs-head"><b>${mon}월 행운의 뽑기${infoI(`${MONTH_GOAL}일 이상 출석하면 자동 응모돼요\n말일에 3명 추첨 · 책 1권 · 50캐시 · 10캐시`)}</b><span class="hs-tag${done||left<=3?' hot':''}">${dd}</span></div><div class="dr-now" id="drHome">
     <div class="bar"><i style="width:${Math.min(100,c/MONTH_GOAL*100).toFixed(0)}%"></i></div>
     <div class="me">${inn?'🎉 응모 완료!':`나 ${c}일`} · 응모 ${n}명<span>${inn?`${c}일 출석`:`${MONTH_GOAL-c}일 더 출석하면 응모`}</span></div>
     ${isStaff()&&!done?`<button class="go" id="drHomeGo">${left<=0?'🎰 지금 추첨하기':'추첨 화면 보기'} <small style="opacity:.6;font-weight:700">· 운영진</small></button>`:''}
