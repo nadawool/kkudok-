@@ -170,11 +170,11 @@ input{font-family:inherit}
 /* 📮 월 출석 도장 (2026-12-02~) — 출석한 날짜가 비스듬히 찍힘 · 15번째 칸 = +20 보상 */
 .mq-head{display:flex;justify-content:space-between;align-items:baseline}
 .mq-head b{font-size:16px;font-weight:700;color:var(--ink)}.mq-head span{font-size:16px;color:#6B665E}
-.mq-stamps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 9px;margin:0}
-.mqs{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:12px;font-weight:500}
-.mqs.e{border:1.5px dashed #D3D0CA}
-.mqs.on{border:1.5px solid #D85A30;color:#993C1D;transform:rotate(-12deg)}
-.mqs.rw{background:#FAEEDA;color:#854F0B;font-size:12px}
+.mq-stamps{display:grid;grid-template-columns:repeat(8,30px);justify-content:space-between;row-gap:10px;margin:0}
+.mqs{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:11px;font-weight:500}
+.mqs.e{border:1.2px dashed #D3D0CA}
+.mqs.on{border:1.3px solid #D85A30;color:#993C1D;transform:rotate(-12deg)}
+.mqs.rw{background:#FAEEDA;color:#854F0B;font-size:10px;letter-spacing:-.3px}
 .mqs.today{animation:mqsPop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mqsPop{0%{transform:scale(1.6) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:1}}
 .mq-warn{font-size:12px;color:#A0521A;margin-top:-6px}
@@ -3507,12 +3507,13 @@ function openMonthDoneSheet(ym,after){
   $('#mqwOk').onclick=()=>{closeOv();if(after)setTimeout(after,280);};
 }
 /* 🔥 출첵할 때마다 뜨는 연속 출석 팝업 — 7칸 중 채운 만큼 · 7·14·21…일째엔 +1 캐시 */
+const FLAME_SVG=(sz,c)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.15em"><path d="M12 10.941c2.333-3.308.167-7.823-1-8.941 0 3.395-2.235 5.299-3.667 6.706-1.43 1.408-2.333 3.621-2.333 5.588 0 3.704 3.134 6.706 7 6.706s7-3.002 7-6.706c0-1.712-1.232-4.403-2.333-5.588-2.084 3.353-3.257 3.353-4.667 2.235"/></svg>`;
 function openStreakSheet(n,got){
   if(!n)return;
   const pay=!isNewbieMonth(me()), k=n%STREAK_STEP||STREAK_STEP, full=k===STREAK_STEP, left=STREAK_STEP-k;
   let dots='';for(let i=1;i<=STREAK_STEP;i++)dots+=i<=k?'<i class="on"></i>':(i===STREAK_STEP&&pay?`<i class="rw">+${STREAK_CASH}</i>`:'<i class="e"></i>');
   $('#sheet').innerHTML=`<div class="stkp">
-    <div class="fl">🔥</div>
+    <div class="fl">${FLAME_SVG(32,'#D85A30')}</div>
     <h3>${full?`연속 ${n}일 달성`:`연속 ${n}일째`}</h3>
     <div class="dots">${dots}</div>
     ${full&&got?`<div class="chip">+${STREAK_CASH} 캐시</div>`:`<p>${full?'꾸준히 읽었네요':pay?`${left}일만 더 오면 +${STREAK_CASH}캐시`:`${left}일만 더 오면 7일 연속`}</p>`}
@@ -3534,7 +3535,7 @@ function monthQuotaCardHTML(m){
   return `<div class="card mq">
     <div class="mq-head"><b>${pre?title:`${q.mon}월 출석`}</b><span>${q.got} / ${MONTH_GOAL}일</span></div>
     <div class="mq-stamps">${stamps}</div>${warn}
-    <div class="mq-foot"><span>${footL}</span>${stk>0?`<span class="stk">🔥 연속 ${stk}일</span>`:''}</div>
+    <div class="mq-foot"><span>${footL}</span>${stk>0?`<span class="stk">${FLAME_SVG(14)} 연속 ${stk}일</span>`:''}</div>
   </div>`;
 }
 function isWeekendToday(){const d=new Date().getDay();return d===0||d===6;} // 0=일,6=토
