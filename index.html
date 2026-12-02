@@ -23,7 +23,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   --moss:#5FA17E; --moss-s:#E2F0E8;
   --wood:#CFA374; --wood-d:#A87C4F;
   --red:#E24B4A;
-  --shadow:0 6px 22px rgba(60,45,30,.10);
+  --shadow:none;   /* 2026-12-03 그림자 제거 — 얇은 테두리만 */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#EDE7DC;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -1314,6 +1314,31 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .cirow.done .ln span{color:var(--soft);text-decoration:line-through}
 .cirow .sub{font-size:12px;font-weight:600;color:var(--honey-d);margin-top:1px}
 .cirow.done .sub{color:var(--soft);font-weight:400}
+
+/* ===== 디자인 정리 5 (2026-12-03) — 버튼 3종 · 안내 박스 1종 · 모서리 · 남은 초록 ===== */
+/* 버튼: 주요(주황) / 보조(베이지) / 위험(빨강 테두리) — 모서리 12 · 그림자 없음 */
+.btn{border-radius:12px;padding:13px;box-shadow:none}
+.btn.ghost,.btn.wait,.dr-now .go,.mt-write a,.gf-admin{background:#F1ECE3;color:var(--ink);box-shadow:none}
+.btn.wait.on{background:#E8E1D5;color:var(--ink)}
+.cibtn{background:var(--honey);border-radius:12px;box-shadow:none}
+.cartbar button{background:var(--honey);color:#fff;border-radius:12px;box-shadow:none}
+.dr-now .go{font-size:14px;padding:11px}
+.readbtn,.readbtn.done{box-shadow:none}
+.readbtn.done{background:#F1ECE3;color:var(--sub)}
+/* 안내 박스: 연한 베이지 한 가지 */
+.bn-mini,.mt-me,.fee-note{background:#F7F4EE;border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub);line-height:1.5}
+.mt-me.king{background:var(--honey-s);color:#7A4416}
+.viewbar{background:var(--honey-s);color:#7A4416}
+.viewbar button{border-color:#F0D3B4;color:#7A4416}
+/* 카드·시트 모서리 */
+.card,.dr-now,.fee-line{border-radius:20px;box-shadow:none}
+.dr-now{border:1px solid var(--line)}
+/* 남은 초록 → 앱 톤 */
+.mq-ok{background:#F7F4EE;color:var(--sub)}
+.dw-saved{background:#F7F4EE;color:var(--sub)}
+.gtag.done{background:#F1ECE3;color:var(--sub)}
+.nti .ic.done{background:var(--honey-s)}
+.bars .b.cur i,.hbar.meBar .track i{background:var(--honey)}
 </style>
 
 </head>
@@ -1904,7 +1929,7 @@ function markSocial(kind){
   const m=me(); ensureItems(m); const t=todayISO();
   m.cashLog[kind+'Done']=t;
   if(kind!=='like'||isNewbieMonth(m))return true;   // 15일 이후 가입자의 가입 달: 캐시는 다음 달부터
-  if(earnDaily(m,'social',1))toast('좋아요! +1캐시 💰');
+  if(earnDaily(m,'social',1))toast('좋아요! +1캐시');
   return true;
 }
 /* 글쓰기(하나로 합침): 오늘 문장 공유 또는 책 추천 → +1캐시 (하루 1번) */
@@ -1996,7 +2021,7 @@ async function claimRead40(){
     m.cashLog.r40=got.concat(due).sort().slice(-7);
     m.cash=(m.cash||0)+READ40_CASH*due.length;
     await save(); refreshHeader&&refreshHeader();
-    toast(due.length>1?`40분 넘게 읽은 날 보상 +${READ40_CASH*due.length}캐시 💰`:`오늘 ${READ40_MIN}분 넘게 읽었어요! +${READ40_CASH}캐시 💰`);
+    toast(due.length>1?`40분 넘게 읽은 날 보상 +${READ40_CASH*due.length}캐시`:`오늘 ${READ40_MIN}분 넘게 읽었어요! +${READ40_CASH}캐시`);
   }catch(e){console.error(e);}
   finally{_r40Busy=false;}
 }
@@ -2006,7 +2031,7 @@ async function claimMeetCash(){ // 지난 독서모임 참석 명단에 있으�
   const due=(S.meets||[]).filter(x=>x.date&&x.date>=CASH_V2_START&&x.date<t&&(x.attendees||[]).includes(S.meId)&&!m.meetCash.includes(x.id));
   if(!due.length)return;
   due.forEach(x=>{m.meetCash.push(x.id); m.cash=(m.cash||0)+MEET_CASH;});
-  await save(); refreshHeader&&refreshHeader(); toast(`독서모임 참여 보상 +${MEET_CASH*due.length}캐시 💰`);
+  await save(); refreshHeader&&refreshHeader(); toast(`독서모임 참여 보상 +${MEET_CASH*due.length}캐시`);
 }
 /* 🖼️ 아바타 합성 캐시 (모바일 사파리 버벅임·먹통 대책)
    예전: 아바타 1개 = 700x1000 PNG 7~10장을 겹쳐 그림 + 머리에 SVG 필터 → 홈 탭에 아바타가 수십 개라
@@ -2290,6 +2315,8 @@ const IC_P={
   bell:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
   check:'<path d="M5 12l5 5l10-10"/>',
   vote:'<path d="M9 11l3 3l8-8"/><path d="M20 12v6a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2h9"/>',
+  star:'<path d="M12 17.75l-6.172 3.245l1.179-6.873l-5-4.867l6.9-1l3.086-6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>',
+  eyeoff:'<path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1-4.681 1.327c-3.6 0-6.6-2-9-6c1.272-2.12 2.712-3.678 4.32-4.674m2.86-1.146a9.055 9.055 0 0 1 1.82-.18c3.6 0 6.6 2 9 6c-.666 1.11-1.379 2.067-2.138 2.87"/><path d="M3 3l18 18"/>',
   gear:'<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   card:'<path d="M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3z"/><path d="M3 10h18M7 15h.01M11 15h2"/>',
@@ -2539,7 +2566,7 @@ async function joinMeet(id){
         openOv(); $('#mjClose').onclick=closeOv; return;
       }
     }
-    toast(r==='ok'?'참석 신청 완료! 모임에서 만나요 📚':r==='full'?'정원이 다 찼어요 · 대기 신청을 해주세요':r==='already'?'이미 참석 신청했어요':'신청할 수 없는 모임이에요');
+    toast(r==='ok'?'참석 신청 완료! 모임에서 만나요':r==='full'?'정원이 다 찼어요 · 대기 신청을 해주세요':r==='already'?'이미 참석 신청했어요':'신청할 수 없는 모임이에요');
   }catch(e){console.error(e);toast(fbErrMsg(e,'참석 신청'));}
 }
 async function waitMeet(id,on){   // 대기 신청 / 대기 취소
@@ -2678,7 +2705,7 @@ function openMeetForm(x){
   const fillWinner=()=>{   // 지정독서: 그 달 투표 선정 도서가 있으면 자동으로 채움
     if(_mtType!=='assigned'||(_mtBook.t||'').trim())return;
     const d=$('#mfDate').value, w=d&&voteWinner(d.slice(0,7)); if(!w)return;
-    _mtBook={t:w.title,a:w.author||'',c:w.cover||''}; bi.value=w.title; toast('투표로 선정된 책을 불러왔어요 🏆');
+    _mtBook={t:w.title,a:w.author||'',c:w.cover||''}; bi.value=w.title; toast('투표로 선정된 책을 불러왔어요');
   };
   $('#mfDate').onchange=fillWinner;
   bi.oninput=()=>{clearTimeout(_searchT);const q=bi.value.trim();_mtBook={t:q,a:'',c:''};
@@ -2717,7 +2744,7 @@ function openMeetForm(x){
       }
     }catch(e){console.error(e);toast('저장에 실패했어요 (권한 확인)');return;}
     closeOv(); meetY=+date.slice(0,4); meetM=+date.slice(5,7)-1;
-    toast(x?(pro?`일정을 수정했어요 · 대기 ${pro}명이 자동 참석했어요`:'일정을 수정했어요'):'모임 일정을 등록했어요 📅');
+    toast(x?(pro?`일정을 수정했어요 · 대기 ${pro}명이 자동 참석했어요`:'일정을 수정했어요'):'모임 일정을 등록했어요');
   };
 }
 /* 모임장 전용: 운영진 지정/해제 (방 문서 staff 배열) */
@@ -2727,7 +2754,7 @@ async function toggleStaff(id){
   try{
     await rd.set({staff:on?firebase.firestore.FieldValue.arrayRemove(id):firebase.firestore.FieldValue.arrayUnion(id)},{merge:true});
     S.staff=on?(S.staff||[]).filter(x=>x!==id):(S.staff||[]).concat([id]);
-    toast(on?'운영진에서 해제했어요':'운영진으로 지정했어요 ⭐');
+    toast(on?'운영진에서 해제했어요':'운영진으로 지정했어요');
     openManageSheet();
   }catch(e){console.error(e);toast('변경에 실패했어요 (권한 확인)');}
 }
@@ -2851,10 +2878,10 @@ async function castVote(id,on){
       const b=window._fb.db.batch();
       if(prev)b.update(col.doc(prev.id),{voters:FV.arrayRemove(S.meId)});
       b.update(col.doc(id),{voters:FV.arrayUnion(S.meId)});
-      await b.commit(); toast('투표를 이 책으로 바꿨어요 🗳️'); return;
+      await b.commit(); toast('투표를 이 책으로 바꿨어요'); return;
     }
     await col.doc(id).update({voters:on?FV.arrayUnion(S.meId):FV.arrayRemove(S.meId)});
-    toast(on?'투표했어요 🗳️':'투표를 취소했어요');
+    toast(on?'투표했어요':'투표를 취소했어요');
   }catch(e){console.error(e);toast('투표에 실패했어요');}
 }
 function pickNom(id){
@@ -2864,7 +2891,7 @@ function pickNom(id){
       const b=window._fb.db.batch();
       nomsOf(n.ym).forEach(x=>{if(x.picked&&x.id!==id)b.update(col.doc(x.id),{picked:false});});
       b.update(col.doc(id),{picked:true});
-      await b.commit(); toast('지정도서를 확정했어요 🏆');
+      await b.commit(); toast('지정도서를 확정했어요');
     }catch(e){console.error(e);toast('확정에 실패했어요 (권한 확인)');}
   }});
 }
@@ -2943,7 +2970,7 @@ function openNomForm(ym,id){   // 운영진 전용: 후보 등록/수정
     try{
       if(ex){ if(normBk(ex.title)!==normBk(title))data.voters=[]; await col.doc(ex.id).update(data); }
       else{ data.createdAt=Date.now(); data.voters=[]; await col.doc(`${ym}_c${Date.now().toString(36)}`).set(data); }
-      closeOv(); toast(ex?'후보를 수정했어요':'후보를 등록했어요 📚');
+      closeOv(); toast(ex?'후보를 수정했어요':'후보를 등록했어요');
     }catch(e){console.error(e);toast('저장에 실패했어요 (권한 확인)');}
   };
 }
@@ -3268,7 +3295,7 @@ async function submitRec(){
   S.posts=S.posts||[]; S.posts.push(post);
   try{await window.storage.set('post:'+post.id,JSON.stringify(post),true);}catch(e){}
   const got=markWrite('rec'); if(got)await save();
-  _recBookId=null; closeOv(); toast(got?`책을 추천했어요 📚 +${got}캐시 💰`:'책을 추천했어요 📚');
+  _recBookId=null; closeOv(); toast(got?`책을 추천했어요 +${got}캐시`:'책을 추천했어요');
   feedSavedOnly=false; feedSort='recent'; renderFeed();
 }
 // 추천글 수정 — 책·별점은 원본 그대로 두고 '추천 한마디'만 고침
@@ -3299,7 +3326,7 @@ function openRecEditSheet(p){
     const msg=$('#recEditMsg').value.trim();
     closeOv();
     await _mutatePost(p.id,x=>{x.text=msg;x.editedAt=Date.now();});
-    toast('추천 한마디를 수정했어요 ✏️');
+    toast('추천 한마디를 수정했어요');
   };
   setTimeout(()=>$('#recEditMsg').focus(),250);
 }
@@ -3351,7 +3378,7 @@ async function submitPost(){
     const ba=_composeBookA, bc=_composeCover;
     _editPostId=null; closeOv();
     await _mutatePost(id,p=>{p.text=text;p.bookTitle=bookT;p.bookAuthor=ba;p.bookCover=bc;p.editedAt=Date.now();});
-    toast('문장을 수정했어요 ✏️');
+    toast('문장을 수정했어요');
     return;
   }
   const post={id:'p'+Date.now(),authorId:S.meId,text,bookTitle:bookT,bookAuthor:_composeBookA,bookCover:_composeCover,createdAt:Date.now(),likes:[],saves:[],comments:[]};
@@ -3359,7 +3386,7 @@ async function submitPost(){
   try{await window.storage.set('post:'+post.id,JSON.stringify(post),true);}catch(e){}
   // 글쓰기 캐시: 문장 공유·책 추천 합쳐서 하루 1번 +1
   const got=markWrite('quote'); if(got)await save();
-  closeOv();toast(got?'문장을 공유했어요 ✨ +1캐시 💰':'문장을 공유했어요 ✨');feedSavedOnly=false;feedSort='recent';renderFeed();
+  closeOv();toast(got?'문장을 공유했어요 +1캐시':'문장을 공유했어요');feedSavedOnly=false;feedSort='recent';renderFeed();
 }
 function renderTabs(){
   $('#tabs').innerHTML=TABMETA.map(([k,l,d])=>
@@ -3752,11 +3779,11 @@ function renderCheckin(){
     const sN=streakDays(me()), showStk=()=>openStreakSheet(sN,!!stk);
     if(mqWon)openMonthDoneSheet(mqWon,showStk); else showStk();
     const extra=[bkCash?`완독 +${BOOKDONE_CASH}`:''].filter(Boolean).join(' · ');
-    if(mqBonus&&!mqWon&&!birthday){toast(`출석 완료! 🍎 완주 보너스 +${MQ_BONUS}캐시 🔥${extra?' · '+extra:''}`);return;}
-    if(birthday)toast(`🎉 생일 축하해요! 한 살 더 자랐어요${bdCash?` · 생일 선물 +${BIRTHDAY_CASH}캐시 🎁`:''}`);
-    else if(justDone)toast(`완독했어요! 책장에 꽂혔어요 📚${extra?' · '+extra+'캐시 💰':''}`);
-    else if(extra)toast(`출석 완료! 🍎 ${extra}캐시 🔥`);
-    else toast(gotCheckin?'출석 완료! +1캐시 💰🍎':'출석 완료! 🍎');
+    if(mqBonus&&!mqWon&&!birthday){toast(`출석 완료! 완주 보너스 +${MQ_BONUS}캐시${extra?' · '+extra:''}`);return;}
+    if(birthday)toast(` 생일 축하해요! 한 살 더 자랐어요${bdCash?` · 생일 선물 +${BIRTHDAY_CASH}캐시`:''}`);
+    else if(justDone)toast(`완독했어요! 책장에 꽂혔어요${extra?' · '+extra+'캐시':''}`);
+    else if(extra)toast(`출석 완료! ${extra}캐시`);
+    else toast(gotCheckin?'출석 완료! +1캐시':'출석 완료!');
   });
   // 출첵 조건 안내 (평일·주말 동일: 디스코드 정규시간 10분)
   if($('#ciCond')&&!readToday){
@@ -3945,7 +3972,7 @@ async function takeRoomPhoto(rk){
   const room=document.querySelector(`.mroom[data-room="${CSS.escape(rk)}"]`); if(room){const f=document.createElement('div');f.className='mr-flash';room.appendChild(f);setTimeout(()=>f.remove(),700);}
   try{
     await window._fb.db.runTransaction(async t=>{const d=await t.get(ref);if(d.exists)throw new Error('taken');t.set(ref,data);});
-    toast('📸 앨범에 저장했어요');
+    toast(' 앨범에 저장했어요');
   }catch(e){toast(String(e&&e.message)==='taken'?'방금 다른 멤버가 찍었어요 · 다시 눌러보세요':'사진을 저장하지 못했어요');console.warn('photo',e);}
   _shooting=false;
 }
@@ -4756,7 +4783,7 @@ async function saveDraw(ym,entrants,winners){
         memo:`${mon}월 행운의 뽑기 당첨`,boughtAt:t,reqDate:t,reqAt:now,status:'requested',source:'draw'});
     });
     await b.commit();
-    toast(`${mon}월 행운의 뽑기 결과를 발표했어요 🎉`); closeOv();
+    toast(`${mon}월 행운의 뽑기 결과를 발표했어요`); closeOv();
   }catch(e){console.error(e);toast('저장에 실패했어요 (이미 추첨했거나 권한 확인)');}
 }
 /* 당첨자 본인 앱: 🪙 캐시 → +10 자동 적립 / 📚 책 → MY 탭에 책 선물 추가 (달마다 한 번만) */
@@ -4777,7 +4804,7 @@ async function claimDrawCash(){
     const dt=isoLocal(new Date(d.drawnAt||Date.now()));
     myGifts(m).push({oid:'drawcash_'+d.ym,gid:p,name:`${+d.ym.slice(5,7)}월 행운의 뽑기 +${info.cash}캐시`,icon:'🪙',cost:0,boughtAt:dt,reqDate:dt,sentDate:todayISO(),status:'sent',source:'draw'});
   });
-  if(changed){await save();refreshHeader();toast(book?'🍀 행운의 뽑기 당첨! 상점 → MY 탭에서 받고 싶은 책을 골라주세요 📚':`🍀 행운의 뽑기 당첨! +${got}캐시가 들어왔어요 💰`);}
+  if(changed){await save();refreshHeader();toast(book?' 행운의 뽑기 당첨! 상점 → MY 탭에서 받고 싶은 책을 골라주세요':` 행운의 뽑기 당첨! +${got}캐시가 들어왔어요`);}
 }
 /* 홈 맨 위 🍀 행운의 뽑기 — 모든 멤버에게 보임 (추첨 버튼은 운영진만)
    · 추첨 후 24시간: 당첨자 카드(상단 배너는 48시간) / 그 외: 이번 달 응모 현황(응모 인원·내 출석 진행·말일까지 D-day) */
@@ -4981,7 +5008,7 @@ async function toggleRead(iso){
   m.reads.push(iso);
   m.lastReadTs=Date.now();
   await save();renderCheckin();
-  toast('출석 완료! 🍎');
+  toast('출석 완료!');
 }
 
 /* ---------- SHELF ---------- */
@@ -5332,7 +5359,7 @@ function bindDelete(){
   const b=$('#bDelete');if(!b)return;let armed=false;
   b.onclick=async()=>{
     if(!armed){armed=true;b.textContent='한 번 더 누르면 삭제돼요';b.classList.add('armed');return;}
-    const m=me();m.books=m.books.filter(x=>x.id!==_editId);await save();closeOv();toast('책을 삭제했어요 🗑');
+    const m=me();m.books=m.books.filter(x=>x.id!==_editId);await save();closeOv();toast('책을 삭제했어요');
     ({home:renderHome,checkin:renderCheckin,feed:renderFeed,shelf:renderShelf,club:renderClub,stats:renderStats,dress:renderDress}[tab])();
   };
 }
@@ -5384,7 +5411,7 @@ async function searchBooks(q,opts){
     if(!v.pageCount&&v.isbn13&&$('#bPages')){
       const pi=$('#bPages'); pi.placeholder='쪽수 찾는 중…';
       fetch('/api/books?isbn='+encodeURIComponent(v.isbn13)).then(r=>r.json()).then(d=>{
-        if(d&&d.pages&&pi&&!pi.value){pi.value=d.pages;toast('전체 페이지를 찾았어요 📖');}
+        if(d&&d.pages&&pi&&!pi.value){pi.value=d.pages;toast('전체 페이지를 찾았어요');}
       }).catch(()=>{}).finally(()=>{if(pi)pi.placeholder='예: 312';});
     }
   });
@@ -5456,7 +5483,7 @@ async function saveBook(){
   else {_sb={id:'b'+Date.now(),title,author,start,end:endVal,cover:_cover,pages,type,cur:0,rating,review,status,own};m.books.push(_sb);}
   const _bk=endVal&&grantBookDone(m,_sb);   // 완독 +1 (책마다 1번)
   // (변경) 책 시작일/완독일은 더 이상 자동 출첵하지 않음 — 사과는 '저장하고 출석체크'로만 찍힘
-  await save();closeOv();toast(status==='want'?'읽고 싶은 책에 담았어요 📌':endVal?`완독 책이 책장에 꽂혔어요 📚${_bk?` +${BOOKDONE_CASH}캐시 💰`:''}`:'기록했어요');
+  await save();closeOv();toast(status==='want'?'읽고 싶은 책에 담았어요':endVal?`완독 책이 책장에 꽂혔어요${_bk?` +${BOOKDONE_CASH}캐시`:''}`:'기록했어요');
   ({home:renderHome,checkin:renderCheckin,feed:renderFeed,shelf:renderShelf,club:renderClub,stats:renderStats,dress:renderDress}[tab])();
 }
 /* 제목/저자 정규화: 공백·대소문자·괄호 안 부제 차이를 무시하고 같은 책으로 본다 */
@@ -5505,7 +5532,7 @@ async function addToWishlist(src){
     return;
   }
   me().books.push({id:'b'+Date.now(),title:src.title||'',author:src.author||'',start:'',end:'',cover:src.cover||'',pages:src.pages||0,type:src.type||'paper',cur:0,rating:0,review:'',status:'want',own:false});
-  await save(); closeOv(); toast('읽고 싶은 책에 담았어요 📌');
+  await save(); closeOv(); toast('읽고 싶은 책에 담았어요');
   ({home:renderHome,checkin:renderCheckin,feed:renderFeed,shelf:renderShelf,club:renderClub,stats:renderStats,dress:renderDress}[tab])();
 }
 function wishlistFromRec(p){
@@ -5553,7 +5580,7 @@ function openReviewSheet(book){
     });
     $('#rvSave').onclick=async()=>{
       book.rating=curRating;book.review=$('#reviewTxt').value.trim();
-      await save();closeOv();toast('후기를 저장했어요 ⭐');renderShelf();
+      await save();closeOv();toast('후기를 저장했어요');renderShelf();
     };
   }
 }
@@ -5600,24 +5627,24 @@ $('#backMe')&&($('#backMe').onclick=()=>{S.viewId=S.meId;go(tab);});
 /* ---------- member management (모임장 전용) ---------- */
 function openManageSheet(){
   $('#sheet').innerHTML=`<h3>멤버 관리</h3>
-    <div class="hint" style="text-align:center;margin:-6px 0 14px">⭐운영진 지정 · 🍎출첵 처리 · 💰캐시 지급 · 🎁아이템 잠금해제 · 🙈숨기기 · 내보내기 (모임장 전용)</div>
+    <div class="hint" style="text-align:center;margin:-6px 0 14px">별 = 운영진 지정 · 체크 = 출첵 처리 · C = 캐시 지급 · 선물 = 아이템 잠금해제 · 눈 = 숨기기 (모임장 전용)</div>
     <div class="mg-list">${activeMembers().map(m=>`
       <div class="row-m" data-id="${m.id}" style="cursor:default">
         <div class="av">${avatarTiny(m)}</div>
         <div><div class="nm">${m.name}${m.id===S.ownerId?'<span class="ownerbadge">모임장</span>':''}</div>
-          <div class="sub">${(S.staff||[]).includes(m.id)?'<b style="color:var(--honey-d)">⭐운영진</b> · ':''}${genderLabel(m)} · 💰${(m.cash||0).toLocaleString()}</div></div>
+          <div class="sub">${(S.staff||[]).includes(m.id)?'<b style="color:var(--honey-d)">운영진</b> · ':''}${genderLabel(m)} · ${(m.cash||0).toLocaleString()}캐시</div></div>
         <div class="mg-acts">
-          ${m.id!==S.ownerId?`<button class="mg-gift mgstaff" data-id="${m.id}" title="${(S.staff||[]).includes(m.id)?'운영진 해제':'운영진 지정'}" style="${(S.staff||[]).includes(m.id)?'background:var(--honey);color:#fff':'background:#F4EFE6;color:var(--soft)'}">⭐</button>`:''}
-          <button class="mg-gift mgcheck" data-id="${m.id}" title="출첵 처리">🍎</button>
-          <button class="mg-gift mgcash" data-id="${m.id}" title="캐시 지급">💰</button>
-          <button class="mg-gift mgitem" data-id="${m.id}" title="아이템 잠금해제">🎁</button>
-          ${m.id!==S.ownerId?`<button class="mg-gift mghide" data-id="${m.id}" title="숨기기" style="background:#F4EFE6">🙈</button>`:''}
+          ${m.id!==S.ownerId?`<button class="mg-gift mgstaff" data-id="${m.id}" title="${(S.staff||[]).includes(m.id)?'운영진 해제':'운영진 지정'}" style="${(S.staff||[]).includes(m.id)?'background:var(--honey);color:#fff':'background:#F4EFE6;color:var(--soft)'}">${IC('star',16,(S.staff||[]).includes(m.id))}</button>`:''}
+          <button class="mg-gift mgcheck" data-id="${m.id}" title="출첵 처리">${IC('check',16)}</button>
+          <button class="mg-gift mgcash" data-id="${m.id}" title="캐시 지급"><b style="font-size:13px">C</b></button>
+          <button class="mg-gift mgitem" data-id="${m.id}" title="아이템 잠금해제">${IC('gift',16)}</button>
+          ${m.id!==S.ownerId?`<button class="mg-gift mghide" data-id="${m.id}" title="숨기기" style="background:#F4EFE6">${IC('eyeoff',16)}</button>`:''}
           ${m.id!==S.ownerId?`<button class="kickbtn" data-id="${m.id}">내보내기</button>`:''}
         </div>
       </div>`).join('')}</div>
     ${(()=>{const hid=Object.values(S.members).filter(isHidden).sort((a,b)=>(b.hiddenAt||'').localeCompare(a.hiddenAt||''));
       if(!hid.length)return '';
-      return `<details class="mg-hid"><summary>🙈 숨긴 멤버 ${hid.length}명</summary>
+      return `<details class="mg-hid"><summary>숨긴 멤버 ${hid.length}명</summary>
         ${hid.map(m=>`<div class="row-m" style="cursor:default">
           <div class="av" style="opacity:.55">${avatarTiny(m)}</div>
           <div><div class="nm">${escT(m.name)}</div><div class="sub">${m.hiddenAt?mdLabel(m.hiddenAt)+' 숨김':'숨김'}</div></div>
@@ -5647,7 +5674,7 @@ function openManageSheet(){
 function setHidden(id,on){
   if(!isOwner()||id===S.ownerId)return;
   const m=S.members[id]; if(!m||!window._fb)return;
-  if(on&&(S.staff||[]).includes(id)){toast('운영진은 ⭐ 해제 후 숨길 수 있어요');return;}
+  if(on&&(S.staff||[]).includes(id)){toast('운영진은 해제 후 숨길 수 있어요');return;}
   const t=todayISO(), d=+t.slice(8,10), mon=+t.slice(5,7), nextMon=mon%12+1;
   const rule=d<=JOIN_CUTOFF_DAY
     ?`오늘(${mon}/${d}) 다시 열면 <b>${mon}월부터</b> 회비 ${won(d>=FEE_HALF_FROM?FEE_HALF:FEE_AMOUNT)} · 출석 ${MONTH_GOAL}일이 적용돼요`
@@ -5662,7 +5689,7 @@ function setHidden(id,on){
       try{
         await window._fb.db.collection('rooms').doc(window._fb.roomId).collection('participants').doc(id).update(up);
         Object.assign(m,up);
-        toast(on?`${m.name}님을 숨겼어요 🙈`:`${m.name}님을 다시 열었어요 👋`);
+        toast(on?`${m.name}님을 숨겼어요`:`${m.name}님을 다시 열었어요`);
       }catch(e){console.error(e);toast(fbErrMsg(e,on?'숨기기':'다시 열기'));return;}
       ({home:renderHome,checkin:renderCheckin,feed:renderFeed,shelf:renderShelf,club:renderClub,stats:renderStats,dress:renderDress}[tab])();
       openManageSheet();
@@ -5682,7 +5709,7 @@ async function ownerGiveCash(id){
   ensureItems(m); m.cash=Math.max(0,(m.cash||0)+n);
   await saveMember(m);
   if(id===S.meId)refreshHeader();
-  toast(`${m.name}님 캐시 ${n>0?'+':''}${n} → 보유 ${m.cash}💰`);
+  toast(`${m.name}님 캐시 ${n>0?'+':''}${n} → 보유 ${m.cash}`);
   openManageSheet();
 }
 async function ownerGiveItem(id){
@@ -5695,7 +5722,7 @@ async function ownerGiveItem(id){
   m.items.owned.push(iid);
   await saveMember(m);
   if(id===S.meId)refreshDressPreview&&refreshDressPreview();
-  toast(`${m.name}님에게 ${iid} 지급(잠금 해제) 🎁`);
+  toast(`${m.name}님에게 ${iid} 지급(잠금 해제)`);
   openManageSheet();
 }
 async function ownerCheckIn(id){
@@ -5717,7 +5744,7 @@ async function ownerCheckIn(id){
     m.reads.push(iso);
     if(iso===todayISO())m.lastReadTs=Date.now();
     await saveMember(m);
-    toast(`🍎 ${m.name}님 ${iso} 출첵 처리 완료`);
+    toast(` ${m.name}님 ${iso} 출첵 처리 완료`);
   }
   if(id===S.meId)refreshHeader();
   ({home:renderHome,checkin:renderCheckin,feed:renderFeed,shelf:renderShelf,club:renderClub,stats:renderStats,dress:renderDress}[tab])();
@@ -5815,7 +5842,7 @@ function refreshSaveBar(){
   el.innerHTML=dressSaveBarHTML();
   const tb=$('#tabs'); if(tb)el.style.setProperty('--tabsH',tb.offsetHeight+'px');   // 하단 탭 높이만큼 위로
   const ok=$('#dsvOk'), x=$('#dsvX');
-  if(ok)ok.onclick=async()=>{ await dressCommit(); toast('저장했어요 ✨'); refreshDressPreview(); };
+  if(ok)ok.onclick=async()=>{ await dressCommit(); toast('저장했어요'); refreshDressPreview(); };
   if(x)x.onclick=()=>{ dressRevert(); toast('저장 전으로 되돌렸어요'); refreshDressPreview(); };
 }
 /* 상점에서 저장 안 하고 다른 탭으로 갈 때 물어보기 */
@@ -5826,7 +5853,7 @@ function askDressLeave(next){
     <button class="btn ghost" id="dlDrop" style="margin-top:8px">저장 안 하고 이동</button>
     <button class="btn ghost" id="dlStay" style="margin-top:8px">계속 꾸미기</button>`;
   openOv();
-  $('#dlSave').onclick=async()=>{ closeOv(); await dressCommit(); toast('저장했어요 ✨'); go(next); };
+  $('#dlSave').onclick=async()=>{ closeOv(); await dressCommit(); toast('저장했어요'); go(next); };
   $('#dlDrop').onclick=()=>{ closeOv(); dressRevert(); go(next); };
   $('#dlStay').onclick=closeOv;
 }
@@ -5884,7 +5911,7 @@ function renderDress(){
   if(dressSlot==='new')dressSlot='cloth';                         // 신상 탭 삭제 (2026-12-01)
   $('#dcat').querySelectorAll('.c').forEach(c=>c.onclick=()=>{dressSlot=c.dataset.s;renderDress();});
   $('#dtool').querySelectorAll('.tb[data-s]').forEach(c=>c.onclick=()=>{dressSlot=c.dataset.s;renderDress();});
-  $('#cartTb').onclick=()=>{if(!cartList().length){toast('장바구니가 비었어요 · 아이템을 눌러 🛒 담기');refreshCartBar();return;}openCart();};
+  $('#cartTb').onclick=()=>{if(!cartList().length){toast('장바구니가 비었어요 · 아이템을 눌러 담기');refreshCartBar();return;}openCart();};
   $('#dressGear').onclick=openProfileSheet; // ⚙️ → 프로필 설정창 열기
   refreshSaveBar();
   drawItems();
@@ -6044,7 +6071,7 @@ async function openPhoneForOrder(oid){
   $('#gpOk').onclick=async()=>{
     const ph=normPhone($('#gfPhone').value); if(!ph){toast('휴대폰 번호를 정확히 적어주세요 (010으로 시작)');return;}
     try{await col.doc(oid).update({phone:ph});}catch(e){console.error(e);toast(fbErrMsg(e,'번호 저장'));return;}
-    await saveMyPhone(ph); it.hasPhone=true; await save(); closeOv(); drawItems(); toast('번호를 저장했어요 📱');
+    await saveMyPhone(ph); it.hasPhone=true; await save(); closeOv(); drawItems(); toast('번호를 저장했어요');
   };
 }
 function giftCol(){return window._fb?window._fb.db.collection('rooms').doc(window._fb.roomId).collection('giftOrders'):null;}
@@ -6061,7 +6088,7 @@ function buyGift(g){
       m.cash=(m.cash||0)-g.cost;
       myGifts(m).push({oid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),gid:g.id,name:g.name,icon:g.icon,cost:g.cost,boughtAt:todayISO(),status:'owned'});
       await save(); refreshDressPreview();
-      toast('구매 완료! MY 탭에서 교환 신청하세요 🎁');
+      toast('구매 완료! MY 탭에서 교환 신청하세요');
     }
   });
 }
@@ -6389,7 +6416,7 @@ function openTryOn(en){
       const setInner=()=>{ if(needInnerSw(pv))m.items.showInner=inner||null; };
       if(!locked){ dressBegin(); _equipEn(m,en); setInner(); closeOv(); toast(`${it.name} 입었어요 · 저장을 눌러야 저장돼요`); dressTouched(); return; }
       _equipEn(m,en); setInner(); if(inCart(it.id))cartSet(CART.filter(c=>c.id!==it.id)); await dressCommit(); closeOv();   // 구매는 바로 저장(지금 모습 포함)
-      toast(`${it.name} 구매 완료! 🎉`); refreshDressPreview();
+      toast(`${it.name} 구매 완료!`); refreshDressPreview();
     };
   };
   draw(); openOv();
@@ -6453,7 +6480,7 @@ function openCart(){
     if(needInnerSw(pv))m.items.showInner=inner||null; CART_INNER=null;
     const ids=buy.map(e=>e.it.id); cartSet(CART.filter(c=>!ids.includes(c.id)));                      // 벗음은 장바구니에 그대로
     await dressCommit(); closeOv();
-    toast(`${buy.length}개 구매 완료! 🎉`); refreshDressPreview();
+    toast(`${buy.length}개 구매 완료!`); refreshDressPreview();
   };
 }
 /* 잠긴 아이템 캐시 구매: 나이 안 돼도 캐시로 미리 해제 → owned에 넣어 영구 보유.
@@ -6472,7 +6499,7 @@ function tryBuyItem(it,equipFn){
       if(!m.items.owned.includes(it.id))m.items.owned.push(it.id);
       if(equipFn)equipFn();        // 구매하자마자 바로 착용
       await dressCommit();
-      toast(`${it.name} 해제 완료! 🎉`);
+      toast(`${it.name} 해제 완료!`);
       refreshDressPreview();
     }
   });
@@ -6596,7 +6623,7 @@ async function claimOwner(){
   S.ownerId=id;
   closeOv();refreshHeader();
   ({home:renderHome,checkin:renderCheckin,feed:renderFeed,shelf:renderShelf,club:renderClub,stats:renderStats,dress:renderDress}[tab])();
-  toast('모임장이 되었어요 👑');
+  toast('모임장이 되었어요');
 }
 function logout(){
   if(!confirm('로그아웃 할까요?'))return;
