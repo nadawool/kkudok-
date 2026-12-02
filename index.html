@@ -50,18 +50,14 @@ input{font-family:inherit}
 .ntc{display:none;align-items:center;gap:8px;margin:0 14px 6px;height:34px;padding:0 6px 0 12px;border-radius:12px;
   background:var(--honey-s);color:#7A4416;font-size:12px;font-weight:700;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ntc.on{display:flex}
-.ntc .ntc-ic{flex:none;font-size:15px}
+.ntc .ntc-ic{flex:none;font-size:15px;display:flex;color:var(--honey-d)}
+.ntc .ntc-tx{font-weight:400}
 .ntc .ntc-vp{flex:1;min-width:0;height:34px;position:relative;overflow:hidden}
 .ntc .ntc-tx{position:absolute;left:0;right:0;top:0;height:34px;line-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .35s ease,opacity .35s ease}
 .ntc .ntc-tx b{color:#5A2F0C;font-weight:700}
 .ntc .ntc-tx.out{transform:translateY(-100%);opacity:0}
 .ntc .ntc-tx.in{transform:translateY(100%);opacity:0}
 .ntc .ntc-n{flex:none;font-size:11px;font-weight:700;color:#B5773F;background:rgba(255,255,255,.65);border-radius:10px;padding:2px 7px}
-.ntc.k-gift{background:#FCE8EC;color:#8A3346}.ntc.k-gift .ntc-tx b{color:#6B1F31}.ntc.k-gift .ntc-n{color:#C0607A}
-.ntc.k-done{background:var(--moss-s);color:#2F6B4D}.ntc.k-done .ntc-tx b{color:#1F4F37}.ntc.k-done .ntc-n{color:#5FA17E}
-.ntc.k-fee{background:#EEE9F4;color:#5B4485}.ntc.k-fee .ntc-tx b{color:#3F2D63}.ntc.k-fee .ntc-n{color:#7A5EA8}
-.ntc.k-meet{background:#E9EEF7;color:#2F4E7A}.ntc.k-meet .ntc-tx b{color:#1D365A}.ntc.k-meet .ntc-n{color:#5C7DAA}
-.ntc.k-draw{background:#FFF1D6;color:#8A5A12}.ntc.k-draw .ntc-tx b{color:#6A410A}.ntc.k-draw .ntc-n{color:#C08A3A}
 /* viewing banner */
 .viewbar{display:none;align-items:center;gap:8px;margin:0 14px 6px;padding:9px 12px;border-radius:14px;
   background:var(--moss-s);color:#2f6b4d;font-size:13px;font-weight:700}
@@ -629,14 +625,15 @@ button.hs-tag{cursor:pointer}
 .bl .info .au{font-size:12px;color:var(--soft);margin:2px 0 6px}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
 .tag.read{background:var(--honey-s);color:var(--honey-d)}
-.tag.done{background:var(--moss-s);color:#3a7a59}
-.tag.want{background:#ECEAF6;color:#6B5BA6}
-.tag.ttag{background:#EEE9F4;color:#7A5EA8;margin-left:5px}
+.tag.done{background:#F1ECE3;color:#6B665E}
+.tag.want{background:#F1ECE3;color:#6B665E}
+.tag.ttag{background:#F1ECE3;color:#6B665E;margin-left:5px}
 /* 소장 여부 뱃지 */
-.tag.otag{background:#E7F0E9;color:#3F7A55;margin-left:5px}
-.tag.otag.no{background:#F2F0EC;color:#9A9287}
+.tag.otag{background:#F1ECE3;color:#6B665E;margin-left:5px}
+.tag.otag.no{background:#F1ECE3;color:#6B665E}
 .bl .dt{font-size:11px;color:var(--soft);margin-top:5px}
 .bl .acts{margin-left:auto;align-self:flex-start;display:flex;gap:4px}
+.bl .acts .more{border:none;background:none;color:var(--soft);padding:4px;cursor:pointer;display:flex}
 .bl .edit,.bl .del{color:#cabfae;font-size:17px;padding:2px 4px;line-height:1}
 .bl .edit:active,.bl .del:active{color:var(--honey-d)}
 /* stats */
@@ -848,7 +845,7 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 .fd-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 /* 피드 검색창 */
 .fd-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:9px 13px;margin-bottom:12px;box-shadow:var(--shadow)}
-.fd-search-ic{font-size:15px;flex:none;opacity:.55}
+.fd-search-ic{font-size:15px;flex:none;color:var(--soft);display:flex}
 .fd-search-inp{flex:1;border:none;outline:none;background:none;font-size:15px;color:var(--ink);min-width:0;padding:2px 0}
 .fd-search-inp::placeholder{color:var(--soft)}
 .fd-search-clr{flex:none;width:22px;height:22px;border:none;border-radius:50%;background:#F0EADF;color:var(--soft);font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -876,8 +873,8 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 .fd-quote.editable:active{background:#FBF1E2}
 .fd-recmsg.editable{cursor:pointer;border-radius:10px}
 .fd-recmsg.editable:active{background:#FBF1E2}
-.fd-booktag{display:inline-block;background:var(--moss-s);color:#2f6b4d;font-size:13px;font-weight:700;padding:5px 11px;border-radius:30px;margin-bottom:10px}
-.fd-booktag span{font-weight:500;color:#4f8a6c}
+.fd-booktag{display:inline-block;background:#F1ECE3;color:#5F5A52;font-size:13px;font-weight:700;padding:5px 11px;border-radius:30px;margin-bottom:10px}
+.fd-booktag span{font-weight:400;color:#8A847A}
 .fd-quote{background:#FCF7EF;border-left:4px solid var(--honey);border-radius:10px;padding:13px 15px;font-size:15px;line-height:1.7;color:#3a3733;white-space:pre-wrap;word-break:break-word}
 /* compose chooser */
 .cc-opts{display:flex;flex-direction:column;gap:11px;margin:4px 0 6px}
@@ -921,7 +918,8 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 .fd-acts{display:flex;align-items:center;gap:6px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
 .fd-acts button{border:none;background:none;font-size:13px;font-weight:700;color:var(--soft);cursor:pointer;padding:5px 7px;border-radius:10px}
 .fd-acts button:active{background:#F7F2EA}
-.fd-like.on{color:#e2495a}
+.fd-like.on{color:var(--honey-d)}
+.fd-acts button{display:inline-flex;align-items:center;gap:4px}
 .fd-save{margin-left:auto}
 .fd-save.on{color:var(--honey-d)}
 .fd-bm .ribbon,.fd-save .ribbon{vertical-align:-3px}
@@ -988,6 +986,8 @@ body.dragx,body.dragx *{cursor:grabbing!important}
 .home-sec{margin-bottom:18px;isolation:isolate}   /* 안의 캐릭터 z-index가 하단 탭 위로 못 올라오게 */
 .hs-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 9px}
 .hs-head b{font-size:17px;font-weight:700;letter-spacing:-.3px}
+svg.ic{display:inline-block;vertical-align:-0.2em;flex:none}
+.btn.fav svg[fill="currentColor"]{color:var(--honey-d)}
 .ib{width:17px;height:17px;border-radius:50%;border:1px solid #CFC9BF;background:none;color:#9B978F;font:italic 700 11px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:5px;vertical-align:2px;cursor:pointer;flex:none;line-height:1}
 .ib-pop{position:absolute;z-index:60;background:#232220;color:#fff;font-size:12px;line-height:1.6;border-radius:10px;padding:10px 12px;white-space:pre-line;box-sizing:border-box;word-break:keep-all}
 .ib-pop::before{content:"";position:absolute;top:-5px;left:calc(var(--ax) - 5px);width:10px;height:10px;background:#232220;transform:rotate(45deg)}
@@ -2242,6 +2242,25 @@ const TABMETA=[
 function _ph(emo,t,desc){return `<div style="text-align:center;padding:78px 24px;color:var(--soft)"><div style="font-size:52px;margin-bottom:14px">${emo}</div><div style="font-size:17px;font-weight:700;color:var(--ink);margin-bottom:8px">${t}</div><div style="font-size:13px;line-height:1.65">${desc}<br>곧 만나요!</div></div>`;}
 /* 본문/이름/댓글용 풀 이스케이프(자르지 않음) */
 function escT(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+/* ✏️ 선 아이콘 한 세트 (Tabler 계열 · 굵기 2) — IC('heart',16,true)=채운 하트 */
+const IC_P={
+  heart:'<path d="M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572"/>',
+  msg:'<path d="M3 20l1.3-3.9c-2.324-3.437-1.426-7.872 2.1-10.374c3.526-2.501 8.59-2.296 11.845.48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235-7.615 4.215-11.574 2.293l-4.7 1"/>',
+  search:'<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/>',
+  filter:'<path d="M4 4h16v2.172a2 2 0 0 1-.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48-4.928a2 2 0 0 1-.52-1.345v-2.227z"/>',
+  bag:'<path d="M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1-2.966 2.544h-6.852a3 3 0 0 1-2.965-2.544l-1.255-8.152a2 2 0 0 1 1.977-2.304z"/><path d="M9 11v-5a3 3 0 0 1 6 0v5"/>',
+  pencil:'<path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>',
+  dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  book:'<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13M12 6v13M21 6v13"/>',
+  confetti:'<path d="M4 5h2M5 4v2M11.5 4l-.5 2M18 5h2M19 4v2M15 9l-1 1M18 13l2-.5M18 19h2M19 18v2"/><path d="M14 16.518l-6.518-6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329l9.579-4.39z"/>',
+  gift:'<path d="M4 8h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-16a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  calendar:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2z"/><path d="M16 3v4M8 3v4M4 11h16"/>',
+  bell:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
+  check:'<path d="M5 12l5 5l10-10"/>',
+  vote:'<path d="M9 11l3 3l8-8"/><path d="M20 12v6a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2h9"/>',
+  megaphone:'<path d="M18 8a3 3 0 0 1 0 6"/><path d="M10 8v11a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-5"/><path d="M12 8h0l4.524-3.77a.9.9 0 0 1 1.476.692v12.156a.9.9 0 0 1-1.476.692l-4.524-3.77h-8a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h8"/>'
+};
+function IC(n,sz,fill){return `<svg class="ic" width="${sz||16}" height="${sz||16}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC_P[n]||''}</svg>`;}
 /* ⓘ 설명 버튼 — 누르면 말풍선 · 바깥 누르면 닫힘 (줄바꿈은 \n) */
 function infoI(text){return `<button type="button" class="ib" data-tip="${escT(text).replace(/"/g,'&quot;')}" aria-label="설명 보기">i</button>`;}
 (function(){
@@ -2931,7 +2950,7 @@ function renderFeed(){
   </div>
   <!-- 캐시 적립 안내: 출첵·댓글·좋아요는 각각 하루 1번 +1캐시 (글 작성은 출첵 조건이라 캐시 없음) -->
   <div class="fd-search">
-    <span class="fd-search-ic">🔍</span>
+    <span class="fd-search-ic">${IC('search',16)}</span>
     <input id="fdSearch" class="fd-search-inp" type="text" placeholder="작성자·글·책 검색" value="${escT(feedSearch).replace(/"/g,'&quot;')}" autocomplete="off">
     <button id="fdSearchClr" class="fd-search-clr" title="검색어 지우기" style="display:${feedSearch.trim()?'grid':'none'}">✕</button>
   </div>
@@ -2989,21 +3008,21 @@ function feedCard(p){
         </div>
         ${p.text?`<div class="fd-recmsg${canEdit?' editable':''}"${canEdit?` data-recedit="${p.id}"`:''}>${escT(p.text)}</div>`:''}
       </div>`
-    : `${p.bookTitle?`<div class="fd-booktag">📖 ${escT(p.bookTitle)}${p.bookAuthor?` <span>· ${escT(p.bookAuthor)}</span>`:''}</div>`:''}
+    : `${p.bookTitle?`<div class="fd-booktag">${IC('book',14)} ${escT(p.bookTitle)}${p.bookAuthor?` <span>· ${escT(p.bookAuthor)}</span>`:''}</div>`:''}
       <div class="fd-quote${canEdit?' editable':''}"${canEdit?` data-edit="${p.id}"`:''}>${escT(p.text)}</div>`;
   return `<div class="fd-card" data-id="${p.id}">
     <div class="fd-top">
       <div class="fc-av">${avatar}</div>
       <div class="fd-meta"><b>${escT(name)}</b><small>${timeAgo(p.createdAt)}${p.editedAt?' · 수정됨':''}</small></div>
       ${(canEdit||canDel)?`<div class="fd-topacts">
-        ${canEdit?`<button class="fd-edit" data-id="${p.id}" title="수정">✏️</button>`:''}
+        ${canEdit?`<button class="fd-edit" data-id="${p.id}" title="수정">${IC('pencil',16)}</button>`:''}
         ${canDel?`<button class="fd-del" data-id="${p.id}" title="삭제">✕</button>`:''}
       </div>`:''}
     </div>
     ${mid}
     <div class="fd-acts">
-      <button class="fd-like ${liked?'on':''}" data-id="${p.id}">${liked?'❤️':'🤍'} ${(p.likes||[]).length}</button>
-      <button class="fd-cmt" data-id="${p.id}">💬 ${cmts.length}</button>
+      <button class="fd-like ${liked?'on':''}" data-id="${p.id}">${IC('heart',17,liked)} ${(p.likes||[]).length}</button>
+      <button class="fd-cmt" data-id="${p.id}">${IC('msg',17)} ${cmts.length}</button>
       ${showWish
         ? `<button class="fd-wish ${haveBook?'on':''}" data-id="${p.id}">📌 ${haveBook?'담음':'담기'}</button>`
         : `<button class="fd-save ${saved?'on':''}" data-id="${p.id}">${saved?ribbonIcon(true)+' 저장됨':ribbonIcon(false)+' 저장'}</button>`}
@@ -3178,7 +3197,7 @@ function renderRecSheet(){
       </div>`
     :`<div class="hint" style="margin:-2px 4px 12px">추천할 책을 골라주세요 · 완독하고 별점 준 책만 보여요 · 최근 완독 순</div>`}
     ${showSearch?`<div class="fd-search" style="margin:0 0 10px">
-      <span class="fd-search-ic">🔍</span>
+      <span class="fd-search-ic">${IC('search',16)}</span>
       <input id="recSearch" class="fd-search-inp" type="text" placeholder="제목·저자 검색" value="${escT(_recQuery).replace(/"/g,'&quot;')}" autocomplete="off">
       <button id="recSearchClr" class="fd-search-clr" title="지우기" style="display:${_recQuery.trim()?'grid':'none'}">✕</button>
     </div>`:''}
@@ -3356,8 +3375,8 @@ function noticeItems(){
     (S.draws||[]).filter(d=>d&&d.drawnAt&&now-d.drawnAt<DRAW_NTC_MS&&(d.winners||[]).length)
       .sort((a,b)=>b.drawnAt-a.drawnAt).slice(0,1).forEach(d=>{
         const mon=+d.ym.slice(5,7), won=d.winners.includes(S.meId);
-        const names=d.winners.map(id=>{const m=S.members[id], pz=DRAW_PRIZE_INFO[prizeOf(d,id)]||{};return m?`${escT(m.name)} ${pz.icon||''}`:'';}).filter(Boolean).join(' · ');
-        out.push({k:'draw',ic:'🍀',go:'draw',ym:d.ym,html:won?`<b>${mon}월 행운의 뽑기</b> 당첨 축하해요! 🎉 · ${names}`:`<b>${mon}월 행운의 뽑기</b> 당첨 · ${names}`});
+        const names=d.winners.map(id=>{const m=S.members[id];return m?escT(m.name):'';}).filter(Boolean).join(' · ');
+        out.push({k:'draw',ic:'🍀',go:'draw',ym:d.ym,html:won?`<b>${mon}월 행운의 뽑기</b> 당첨 축하해요 · ${names}`:`<b>${mon}월 행운의 뽑기</b> 당첨 · ${names}`});
       });
   }catch(e){}
   try{   // 📅 모임 일정 (오늘 포함, 지나기 전까지)
@@ -3385,7 +3404,7 @@ function _ntcShow(i,anim){
   const vp=$('#ntcVp'), bar=$('#ntc'); if(!vp||!bar||!_ntcItems.length)return;
   const it=_ntcItems[i], many=_ntcItems.length>1;
   bar.className='ntc on k-'+it.k;
-  $('#ntcIc').textContent=it.ic;
+  $('#ntcIc').innerHTML=IC(({draw:'confetti',gift:'gift',fee:'bell',meet:'calendar',vote:'vote',done:'check'})[it.k]||'megaphone',16);
   $('#ntcN').textContent=many?`${i+1}/${_ntcItems.length}`:''; $('#ntcN').style.display=many?'':'none';
   const old=vp.querySelector('.ntc-tx:not(.out)');
   const nx=document.createElement('div'); nx.className='ntc-tx'+(anim?' in':''); nx.innerHTML=it.html; vp.appendChild(nx);
@@ -4130,7 +4149,7 @@ function renderHome(){
             <div class="rf-body">
               <div class="rf-nm">${escT(au?au.name:'알 수 없음')}</div>
               <div class="rf-txt">${escT(p.text)}</div>
-              <div class="rf-meta"><span>❤️ ${(p.likes||[]).length}</span><span>💬 ${(p.comments||[]).length}</span></div>
+              <div class="rf-meta"><span>${IC('heart',13)} ${(p.likes||[]).length}</span><span>${IC('msg',13)} ${(p.comments||[]).length}</span></div>
             </div>
           </div>`;}).join('')}</div>`
       : `<div class="card"><div class="home-empty">아직 공유된 문장이 없어요 ✨<br>피드 탭에서 첫 문장을 나눠보세요</div></div>`}
@@ -4952,7 +4971,7 @@ function renderShelf(){
     <button class="${shelfFilter==='done'?'on':''}" data-f="done">완독</button>
   </div>
   <div class="fd-search" style="margin-top:12px">
-    <span class="fd-search-ic">🔍</span>
+    <span class="fd-search-ic">${IC('search',16)}</span>
     <input id="shSearch" class="fd-search-inp" type="text" placeholder="책 제목·저자 검색" value="${escT(shelfQuery).replace(/"/g,'&quot;')}" autocomplete="off">
     <button id="shSearchClr" class="fd-search-clr" title="검색어 지우기" style="display:${shelfQuery.trim()?'grid':'none'}">✕</button>
   </div>
@@ -4963,7 +4982,7 @@ function renderShelf(){
         <option value="old"${shelfSort==='old'?' selected':''}>오래된순</option>
         <option value="title"${shelfSort==='title'?' selected':''}>이름순</option>
       </select>
-      <button class="fbtn ${fcnt?'on':''}" id="fltBtn">⚙️ 필터${fcnt?`<span class="fcnt">${fcnt}</span>`:''}</button>
+      <button class="fbtn ${fcnt?'on':''}" id="fltBtn">${IC('filter',14)} 필터${fcnt?`<span class="fcnt">${fcnt}</span>`:''}</button>
     </div>
     <div class="viewtog" id="vtog">
       <button class="vt ${shelfView==='list'?'on':''}" data-v="list" title="목록">☰</button>
@@ -5087,10 +5106,10 @@ function bookPct(b){
   if(isEbook(b))return Math.min(100,Math.max(0,Math.round(b.cur||0)));
   const pg=b.pages||0;return pg?Math.min(100,Math.round((b.cur||0)/pg*100)):0;
 }
-function typeBadge(b){return isEbook(b)?'📱 전자책':'📖 종이책';}
+function typeBadge(b){return isEbook(b)?'전자책':'종이책';}
 /* ---- 소장 여부 헬퍼 (b.own===true 일 때만 소장) ---- */
 function isOwned(b){return !!(b&&b.own===true);}
-function ownBadge(b){return isOwned(b)?'<span class="tag otag">📗 소장</span>':'<span class="tag otag no">🔖 미소장</span>';}
+function ownBadge(b){return isOwned(b)?'<span class="tag otag">소장</span>':'<span class="tag otag no">미소장</span>';}
 /* 정렬 기준 시각 — 완독책은 '완독일', 읽는 중은 '시작일',
    날짜가 아예 없으면(담아만 둔 책 등) 마지막 출첵/등록 시각으로 폴백.
    (예전엔 등록 순서로만 정렬해서, 2026년에 읽은 책이 아래에 박히는 문제가 있었음) */
@@ -5129,34 +5148,41 @@ function drawBookList(){
       <div class="cv">${b.cover?`<img src="${cleanCov(b.cover)}" onerror="this.style.display='none'">`:'📕'}</div>
       <div class="info">
         <b>${b.title}</b><div class="au">${b.author||'저자 미상'}</div>
-        ${isWant(b)?'<span class="tag want">📌 읽고 싶음</span>':`<span class="tag ${b.end?'done':'read'}">${b.end?'완독':'읽는 중'}</span>`}
+        ${isWant(b)?'<span class="tag want">읽고 싶음</span>':`<span class="tag ${b.end?'done':'read'}">${b.end?'완독':'읽는 중'}</span>`}
         <span class="tag ttag">${typeBadge(b)}</span>
         ${ownBadge(b)}
         <div class="dt">${b.start?'시작 '+fmt(b.start):''}${b.end?' · 완독 '+fmt(b.end):''}</div>
         ${b.end&&b.rating?`<div class="starline">${'★'.repeat(b.rating)}${'☆'.repeat(5-b.rating)}</div>`:''}
         ${b.review?`<div class="review">${esc2(b.review)}</div>`:''}
       </div>
-      ${isMe()?`<div class="acts"><button class="edit" data-id="${b.id}" title="제목·날짜 수정">✏️</button><button class="del" data-id="${b.id}">✕</button></div>`:''}
+      ${isMe()?`<div class="acts"><button class="more" data-id="${b.id}" aria-label="더보기">${IC('dots',18)}</button></div>`:''}
     </div>`).join('');
   $('#blist').querySelectorAll('.bl').forEach(row=>row.onclick=()=>{
     const bk=m.books.find(x=>x.id===row.dataset.id);if(!bk)return;
     if(isMe())openBookSheet(bk);
     else openReviewSheet(bk);
   });
-  if(isMe())$('#blist').querySelectorAll('.edit').forEach(x=>x.onclick=(e)=>{
+  /* ⋯ 더보기 → 수정 / 삭제 */
+  if(isMe())$('#blist').querySelectorAll('.more').forEach(x=>x.onclick=(e)=>{
     e.stopPropagation();
-    const bk=me().books.find(b=>b.id===x.dataset.id);if(bk)openBookSheet(bk);
+    const bk=me().books.find(b=>b.id===x.dataset.id);if(!bk)return;
+    $('#sheet').innerHTML=`<div class="sec-t" style="font-size:15px;color:var(--ink);margin-bottom:12px">${esc2(bk.title)}</div>
+      <button class="btn ghost" id="bmEdit">${IC('pencil',16)} 제목·날짜 수정</button>
+      <button class="btn danger" id="bmDel">삭제</button>`;
+    openOv();
+    $('#bmEdit').onclick=()=>{closeOv();setTimeout(()=>openBookSheet(bk),250);};
+    $('#bmDel').onclick=()=>{closeOv();setTimeout(()=>delBookAsk(bk.id),250);};
   });
-  if(isMe())$('#blist').querySelectorAll('.del').forEach(x=>x.onclick=(e)=>{
-    e.stopPropagation();
-    const bk=me().books.find(b=>b.id===x.dataset.id);
+  function delBookAsk(id){
+    const x={dataset:{id}};
+    const bk=me().books.find(b=>b.id===id);
     confirmDialog({
       title:'책을 삭제할까요?',
       body:(bk?`'${esc2(bk.title)}'`:'이 책')+' 기록이 책장에서 완전히 사라져요.',
       okText:'삭제', danger:true,
       onOk:async()=>{const m=me();m.books=m.books.filter(b=>b.id!==x.dataset.id);await save();renderShelf();toast('삭제했어요');}
     });
-  });
+  }
 }
 function drawGallery(list,m){
   $('#blist').innerHTML=`<div class="gallery">${list.map(b=>`
@@ -5853,7 +5879,7 @@ function tile(preview,zoom,label,eq,data,it,thumb){
       <div class="mini">${thumb&&it?itemThumb(it):avatarStack(preview,zoom)}</div>
       ${eq?'<div class="chk">✓</div>':''}
       ${it&&isNewItem(it)?'<span class="newb">NEW</span>':''}
-      ${it&&inCart(it.id)?'<span class="cartb">🛒</span>':''}
+      ${it&&inCart(it.id)?`<span class="cartb">${IC('bag',12)}</span>`:''}
     </div>
     <div class="inm">${escT(label)}</div>
     ${locked?`<div class="ptag"><span class="coin">C</span>${cost}</div>`:''}
@@ -6125,7 +6151,7 @@ function bgTileHTML(m,bg){
       ${bgThumbHTML(bg)}
       ${on?'<div class="chk">✓</div>':''}
       ${isNewItem(bg)?'<span class="newb">NEW</span>':''}
-      ${inCart(bg.id)?'<span class="cartb">🛒</span>':''}
+      ${inCart(bg.id)?`<span class="cartb">${IC('bag',12)}</span>`:''}
     </div>
     <div class="inm">${escT(bg.name||'')}</div>
     ${locked?`<div class="ptag"><span class="coin">C</span>${cost}</div>`:''}
@@ -6301,8 +6327,8 @@ function openTryOn(en){
       <div class="to-nm">${escT(it.name)}${isNewItem(it)?'<span class="newb">NEW</span>':''}</div>
       <div class="to-pr">${locked?`<span class="ptag"><span class="coin">C</span>${cost}</span><small>· 보유 ${have.toLocaleString()}캐시</small>`:'<small>보유 중인 아이템이에요</small>'}</div>
       <div class="to-btns">
-        <button class="btn ghost fav" id="toFav" aria-label="찜">${fav?'❤️':'🤍'}</button>
-        ${locked?`<button class="btn ghost cart" id="toCart">${inCart(it.id)?'🛒 담김 ✓':'🛒 담기'}</button>`:''}
+        <button class="btn ghost fav" id="toFav" aria-label="찜">${IC('heart',18,fav)}</button>
+        ${locked?`<button class="btn ghost cart" id="toCart">${inCart(it.id)?IC('check',16)+' 담김':IC('bag',16)+' 담기'}</button>`:''}
         <button class="btn ${locked&&have<cost?'ghost':''}" id="toGo">${!locked?'입기':have<cost?`${cost-have}캐시 부족`:`${cost}캐시 구매`}</button>
       </div>
       ${locked&&(cartLoad(),CART.length)?`<div class="hint" style="text-align:center;margin-top:8px">장바구니에 ${CART.length}개 · 여러 개를 한 번에 살 수 있어요</div>`:''}
@@ -6350,7 +6376,7 @@ function cartList(){ // 지금 살 수 있는 것만 (이미 샀거나 상점에
 function refreshCartBar(){ // 상점 오른쪽 위 '🛒 장바구니' 버튼에 담은 개수 표시
   const el=$('#cartTb'); if(!el)return;
   const n=cartList().length;
-  el.innerHTML=`🛒 장바구니${n?` <span class="cn">${n}</span>`:''}`;
+  el.innerHTML=`${IC('bag',13)} 장바구니${n?` <span class="cn">${n}</span>`:''}`;
   el.classList.toggle('has',n>0);
 }
 function openCart(){
@@ -6361,7 +6387,7 @@ function openCart(){
   const pv=JSON.parse(JSON.stringify(m)); list.forEach(e=>{if(!e.off)_equipEn(pv,e);});   // 벗은(off) 건 미리보기에서 빼기
   const inner=CART_INNER===null?!!m.items.showInner:CART_INNER; pv.items.showInner=inner||null;
   const parts=buy.map(e=>e.bg?(e.it.deco?'deco:'+e.it.id:'bg'):(e.slot||('acc:'+e.accKey))), dup=parts.length!==new Set(parts).size;
-  $('#sheet').innerHTML=`<h3>🛒 장바구니</h3>
+  $('#sheet').innerHTML=`<h3>장바구니</h3>
     <div class="to-av" style="background:${memberCardBg(pv,'#FBF8F3')}">${avatarHTML(pv,'',true)}</div>
     ${needInnerSw(pv)?innerSwHTML(inner):''}
     <div class="hint" style="text-align:center;margin:-4px 0 6px">아이템을 누르면 입었다 벗었다 해볼 수 있어요</div>
