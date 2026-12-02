@@ -994,7 +994,7 @@ body.dragx,body.dragx *{cursor:grabbing!important}
   padding:11px 18px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50}
 .toast.on{opacity:1;bottom:114px}
 /* ---------- HOME ---------- */
-.home-sec{margin-bottom:18px;isolation:isolate}   /* 안의 캐릭터 z-index가 하단 탭 위로 못 올라오게 */
+.home-sec{margin-bottom:34px;isolation:isolate}   /* 안의 캐릭터 z-index가 하단 탭 위로 못 올라오게 */
 .hs-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 9px}
 .hs-head b{font-size:17px;font-weight:600;letter-spacing:-.3px;display:inline-flex;align-items:center}
 svg.ic{display:inline-block;vertical-align:-0.2em;flex:none}
@@ -1002,8 +1002,8 @@ svg.ic{display:inline-block;vertical-align:-0.2em;flex:none}
 .ib{width:17px;height:17px;border-radius:50%;border:1px solid #CFC9BF;background:none;color:#9B978F;font:700 11px 'Pretendard Variable',Pretendard,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:5px;vertical-align:middle;cursor:pointer;flex:none;line-height:1}
 .ib-pop{position:absolute;z-index:60;background:#232220;color:#fff;font-size:12px;line-height:1.6;border-radius:10px;padding:10px 12px;white-space:pre-line;box-sizing:border-box;word-break:keep-all}
 .ib-pop::before{content:"";position:absolute;top:-5px;left:calc(var(--ax) - 5px);width:10px;height:10px;background:#232220;transform:rotate(45deg)}
-.hs-count{font-size:13px;font-weight:600;color:var(--soft)}
-.hs-all{font-size:12px;font-weight:600;color:var(--soft);cursor:pointer;display:inline-flex;align-items:center;gap:2px;padding:3px 4px;border-radius:8px}
+.hs-count{font-size:13px;font-weight:400;color:var(--soft)}
+.hs-all{font-size:13px;font-weight:400;color:var(--soft);cursor:pointer;display:inline-flex;align-items:center;gap:2px;padding:3px 4px;border-radius:8px}
 .hs-all:active{background:#F4EFE6}
 .hs-all svg{width:13px;height:13px}
 .home-empty{text-align:center;color:var(--soft);font-size:12px;line-height:1.7;padding:20px 8px}
@@ -1193,7 +1193,7 @@ svg.ic{display:inline-block;vertical-align:-0.2em;flex:none}
 .hb-prog .pc{color:var(--soft);font-weight:600;margin-left:3px}
 .hb-bar{height:6px;background:#F0EADF;border-radius:30px;overflow:hidden}
 .hb-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--honey),#F7B36A);border-radius:30px}
-.fd-reads{margin-bottom:12px}.fd-reads .hs-head{margin-bottom:6px}
+.fd-reads .hs-head{margin-bottom:9px}
 .fd-reads .hb-row{gap:8px}
 .fd-reads .hb-card{flex:0 0 92px;padding:7px;border-radius:14px}
 .fd-reads .hb-cover{margin-bottom:6px}
@@ -4226,7 +4226,7 @@ function monthStatusHTML(members){
   const doneN=rows.filter(r=>r.n>=MONTH_GOAL).length;
   const sub=ym<MQ_START?`${+MQ_START.slice(5)}월부터 월 ${MONTH_GOAL}일 필수`:`완주 ${doneN}명 · 남은 ${left}일`;
   return `<div class="home-sec">
-    <div class="hs-head"><b>${mon}월 출석 현황</b><span class="hs-count">${sub}</span></div>
+    <div class="hs-head"><b>${mon}월 완주 현황</b><span class="hs-count">${sub}</span></div>
     ${mountainHTML(rows)}
     <div class="card mqs-list" id="mqsList" style="padding:6px 14px;${_mqsOpen?'':'display:none'}">${rows.map(({m,n})=>`<div class="mqs-row ${n>=MONTH_GOAL?'done':''}">
       <div class="mqs-nm">${escT(m.name)}</div>
