@@ -169,7 +169,7 @@ input{font-family:inherit}
 .mq-row{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
 /* 📮 월 출석 도장 (2026-12-02~) — 출석한 날짜가 비스듬히 찍힘 · 15번째 칸 = +20 보상 */
 .mq-head{display:flex;justify-content:space-between;align-items:baseline}
-.mq-head b{font-size:16px;font-weight:700;color:var(--ink)}.mq-head span{font-size:16px;color:#6B665E}
+.mq-head b{font-size:16px;font-weight:700;color:var(--ink)}.mq-head span{font-size:13px;color:#6B665E}
 .mq-stamps{display:grid;grid-template-columns:repeat(8,30px);justify-content:space-between;row-gap:10px;margin:0}
 .mqs{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:11px;font-weight:500}
 .mqs.e{border:1.2px dashed #D3D0CA}
@@ -3530,7 +3530,7 @@ function monthQuotaCardHTML(m){
     if(d){stamps+=`<div class="mqs on${d===t?' today':''}">${i+1}</div>`;}   // 출석 순서대로 1~15
     else stamps+=i===MONTH_GOAL-1&&!pre?`<div class="mqs rw">+${MQ_REWARD}</div>`:'<div class="mqs e"></div>';}
   const stk=streakDays(m), bonus=Math.max(0,q.got-MONTH_GOAL);
-  const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD} · 이후 출석마다 +${MQ_BONUS}캐시`;
+  const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 출석마다 +${MQ_BONUS}캐시 · 출석만 최대 35캐시`;
   const warn=(q.state==='warn'||q.state==='hard')?`<div class="mq-warn">${q.head}</div>`:pre?`<div class="mq-warn" style="color:var(--soft)">${q.head}</div>`:'';
   return `<div class="card mq">
     <div class="mq-head"><b>${pre?title:`${q.mon}월 출석`}</b><span>${q.got} / ${MONTH_GOAL}일</span></div>
