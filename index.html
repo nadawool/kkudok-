@@ -1397,7 +1397,9 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .th-table .mr-nm{color:#9A5E2C!important;text-shadow:none}
 .th-table .mr-seat.empty .mr-nm{color:#C99A6C!important}
 .mr-dots i{background:#F0C690}
-.to-seg{margin:0 0 10px}
+.solo-pill{position:absolute;top:10px;left:10px;z-index:5;display:flex;background:rgba(255,255,255,.94);border-radius:20px;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.solo-pill button{border:0;background:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--sub);padding:6px 11px;border-radius:16px;white-space:nowrap;cursor:pointer}
+.solo-pill button.on{background:var(--ink);color:#fff}
 </style>
 
 </head>
@@ -1861,6 +1863,7 @@ function topHidden(m){
 /* '속 상의 보이기' 스위치 — 입어보기·장바구니 창에서만, 아우터가 상의를 덮는 경우에만 보임 */
 function needInnerSw(pv){const it=pv&&pv.items; if(!it)return false;
   const o=pItem('outer',it.outer), t=pItem('cloth_top',it.cloth_top); return !!(o&&t&&!isDress(t)&&!outerLayers(o));}
+function soloPillHTML(solo){return `<div class="solo-pill"><button data-solo="1" class="${solo?'on':''}">상의만</button><button data-solo="0" class="${solo?'':'on'}">아우터 같이</button></div>`;}
 function innerSwHTML(on){return `<div class="inner-sw sheet-sw ${on?'on':''}" id="innerSw"><div><b>속 상의 보이기</b><small>${on?'아우터 안에 입은 상의가 같이 보여요':'속 상의를 가려요'}</small></div><span class="tg"><i></i></span></div>`;}
 function pItemImg(m,slot){const it=pItem(slot,m.items&&m.items[slot]);return it?it.img:null;}
 function accType(k){return ACC_TYPES.find(t=>t.key===k);}
@@ -6450,8 +6453,7 @@ function openTryOn(en){
     pv=JSON.parse(JSON.stringify(m)); _equipEn(pv,en); if(solo)pv.items.outer=null;
     const fav=isFav(it.id); pv.items.showInner=inner||null;
     $('#sheet').innerHTML=`
-      <div class="to-av" style="background:${memberCardBg(pv,'#FBF8F3')}">${avatarHTML(pv,'',true)}</div>
-      ${canSolo?`<div class="seg to-seg"><button data-solo="1" class="${solo?'on':''}">상의만</button><button data-solo="0" class="${solo?'':'on'}">입은 아우터랑 같이</button></div>`:''}
+      <div class="to-av" style="background:${memberCardBg(pv,'#FBF8F3')}">${avatarHTML(pv,'',true)}${canSolo?soloPillHTML(solo):''}</div>
       ${needInnerSw(pv)?innerSwHTML(inner):''}
       <div class="to-nm">${escT(it.name)}${isNewItem(it)?'<span class="newb">NEW</span>':''}</div>
       <div class="to-pr">${locked?`<span class="ptag"><span class="coin">C</span>${cost}</span><small>· 보유 ${have.toLocaleString()}캐시</small>`:'<small>보유 중인 아이템이에요</small>'}</div>
@@ -6464,7 +6466,7 @@ function openTryOn(en){
       <button class="btn ghost" id="toX" style="margin-top:8px">닫기</button>`;
     $('#toX').onclick=closeOv;
     $('#innerSw')&&($('#innerSw').onclick=()=>{inner=!inner;draw();});
-    document.querySelectorAll('.to-seg button').forEach(b=>b.onclick=()=>{solo=b.dataset.solo==='1';draw();});
+    document.querySelectorAll('#sheet .solo-pill button').forEach(b=>b.onclick=()=>{solo=b.dataset.solo==='1';draw();});
     $('#toFav').onclick=async()=>{toggleFav(it.id);await save();draw();if(tab==='dress'&&dressSlot==='fav')drawItems();};
     $('#toCart')&&($('#toCart').onclick=()=>{
       if(inCart(it.id)){cartSet(CART.filter(c=>c.id!==it.id));toast('장바구니에서 뺐어요');}
@@ -6490,7 +6492,7 @@ function openTryOn(en){
 /* 🛒 장바구니 — 여러 아이템을 담아서 한 번에 구매
    · 이 기기에 저장(localStorage, 멤버별) → 앱을 다시 열어도 직접 빼거나 사기 전까지 그대로
    · CART = [{id, slot|accKey|bg, off}] · off=true면 장바구니 미리보기에서 벗은 상태 */
-let CART=[], _cartFor=null, CART_INNER=null;
+let CART=[], _cartFor=null, CART_INNER=null, CART_SOLO=true;   // CART_SOLO: 장바구니에서 상의 입어볼 때 지금 아우터 벗기(기본)
 function cartPart(c){return c.bg?(bgById(c.id)&&bgById(c.id).deco?'deco:'+c.id:'bg'):(c.slot||('acc:'+c.accKey));}   // 같은 부위 판별   // CART_INNER: 장바구니 창의 '속 상의 보이기' (null=지금 내 설정)
 const cartKey=()=>'kkudok::cart::'+(S&&S.meId||'');
 function cartLoad(){ if(!S||!S.meId||_cartFor===S.meId)return; _cartFor=S.meId;
@@ -6515,10 +6517,13 @@ function openCart(){
   const buy=list.filter(e=>!e.off);                                     // '입는 중'인 것만 구매 (벗음은 장바구니에 남음)
   const tot=buy.reduce((a,e)=>a+itemCost(e.it),0), have=m.cash||0;
   const pv=JSON.parse(JSON.stringify(m)); list.forEach(e=>{if(!e.off)_equipEn(pv,e);});   // 벗은(off) 건 미리보기에서 빼기
+  // 장바구니에서 상의를 입고, 아우터는 장바구니 것이 아니라 원래 입던 것일 때만 '상의만/아우터 같이' 토글
+  const canSolo=buy.some(e=>e.slot==='cloth_top')&&!buy.some(e=>e.slot==='outer')&&!!m.items.outer&&!!pItem('outer',m.items.outer);
+  const solo=canSolo&&CART_SOLO; if(solo)pv.items.outer=null;
   const inner=CART_INNER===null?!!m.items.showInner:CART_INNER; pv.items.showInner=inner||null;
   const parts=buy.map(e=>e.bg?(e.it.deco?'deco:'+e.it.id:'bg'):(e.slot||('acc:'+e.accKey))), dup=parts.length!==new Set(parts).size;
   $('#sheet').innerHTML=`<h3>장바구니</h3>
-    <div class="to-av" style="background:${memberCardBg(pv,'#FBF8F3')}">${avatarHTML(pv,'',true)}</div>
+    <div class="to-av" style="background:${memberCardBg(pv,'#FBF8F3')}">${avatarHTML(pv,'',true)}${canSolo?soloPillHTML(solo):''}</div>
     ${needInnerSw(pv)?innerSwHTML(inner):''}
     <div class="hint" style="text-align:center;margin:-4px 0 6px">아이템을 누르면 입었다 벗었다 해볼 수 있어요</div>
     <div>${list.map(e=>`<div class="cart-row ${e.off?'off':''}" data-wear="${e.it.id}"><div class="ct">${e.bg?bgThumbHTML(e.it).replace('class="bgswatch"','class="th"'):useThumb(e.slot,e.accKey)?itemThumb(e.it):avatarStack(Object.assign({},m,{items:Object.assign({},m.items,e.slot?{[e.slot]:e.it.id}:{})}),'hz')}</div>
@@ -6536,6 +6541,7 @@ function openCart(){
     cartSet(CART.map(c=>c.id===cur.id?Object.assign({},c,{off:!c.off}):(wearing&&cartPart(c)===part?Object.assign({},c,{off:true}):c)));
     openCart();});
   $('#innerSw')&&($('#innerSw').onclick=()=>{CART_INNER=!inner;openCart();});
+  $('#sheet').querySelectorAll('.solo-pill button').forEach(b=>b.onclick=()=>{CART_SOLO=b.dataset.solo==='1';openCart();});
   $('#cartClr').onclick=()=>{cartSet([]);CART_INNER=null;closeOv();if(tab==='dress')drawItems();};
   $('#cartX').onclick=()=>{CART_INNER=null;closeOv();};
   $('#cartBuy').onclick=async()=>{
@@ -6543,6 +6549,7 @@ function openCart(){
     if((m.cash||0)<tot){toast(`캐시가 ${tot-(m.cash||0)} 부족해요 (${tot}캐시 필요)`);return;}
     m.cash=(m.cash||0)-tot; m.items.owned=m.items.owned||[];
     buy.forEach(e=>{if(!m.items.owned.includes(e.it.id))m.items.owned.push(e.it.id);_equipEn(m,e);}); // 입은 것만 구매·착용
+    if(solo)m.items.outer=null; CART_SOLO=true;
     if(needInnerSw(pv))m.items.showInner=inner||null; CART_INNER=null;
     const ids=buy.map(e=>e.it.id); cartSet(CART.filter(c=>!ids.includes(c.id)));                      // 벗음은 장바구니에 그대로
     await dressCommit(); closeOv();
