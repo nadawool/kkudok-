@@ -1353,6 +1353,9 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .mt-wnote b{color:var(--ink)}
 .mt-qlist span.me{background:var(--honey-s);color:#7A4416}
 .viewbar{background:var(--honey-s);color:#7A4416}
+
+/* 회비 카드 안 안내 글자는 박스 없이 */
+.fee-card .fee-note{background:none;padding:0;border-radius:0;font-size:11px;color:var(--soft);text-align:center}
 </style>
 
 </head>
@@ -3442,7 +3445,8 @@ function noticeItems(){
   const out=[], now=Date.now(), t=todayISO();
   try{   // 💳 회비 — 1~5일, 아직 입금(확인 중 포함)·면제가 아닌 본인에게만
     const ym=feeYm(), st=feeStatus(S.meId,ym,(S.myFees||{})[ym]);
-    if(st.state==='due')out.push({k:'fee',ic:'',go:'fee',html:`<b>${+ym.slice(5)}월 회비</b>는 ${FEE_DUE_DAY}일까지 입금해 주세요 · 상점 탭 회비 카드`});
+    if(st.state==='due')out.push({k:'fee',ic:'',go:'fee',html:`<b>${+ym.slice(5)}월 회비</b>는 ${FEE_DUE_DAY}일까지 입금해 주세요`});
+    else if(st.state==='late')out.unshift({k:'fee',ic:'',go:'fee',html:`<b>${+ym.slice(5)}월 회비</b>가 아직 미납이에요 · 눌러서 입금하기`});   // 6일 이후에도 계속 알림
   }catch(e){}
   try{   // 🗳️ 투표
     const ym=voteTargetYm();
@@ -3504,7 +3508,7 @@ function renderNotice(){
 }
 function noticeTap(){   // 투표·일정 공지 → 홈 탭의 해당 카드로
   const it=_ntcItems[_ntcIdx]; if(!it||!it.go)return;
-  if(it.go==='fee'){go('dress');return;}   // 상점 탭 회비 카드
+  if(it.go==='fee'){go('home');setTimeout(()=>{const c=document.querySelector('#s-home .fee-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},80);return;}   // 홈 맨 위 회비 카드
   if(it.go==='draw'){drawYm=it.ym;_drState=null;openDrawSheet();return;}   // 🍀 그 달 뽑기 결과 화면
   go('home');
   setTimeout(()=>{const el=document.querySelector(it.go==='vote'?'#s-home .bn-card':'#s-home .mt-card');
