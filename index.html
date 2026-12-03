@@ -1400,6 +1400,16 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .solo-pill{position:absolute;top:10px;left:10px;z-index:5;display:flex;background:rgba(255,255,255,.94);border-radius:20px;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .solo-pill button{border:0;background:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--sub);padding:6px 11px;border-radius:16px;white-space:nowrap;cursor:pointer}
 .solo-pill button.on{background:var(--ink);color:#fff}
+
+/* 한 달 쉬어가기 */
+.rest-link{display:block;margin:-6px 4px 0 auto;border:0;background:none;padding:2px 0;font-family:inherit;font-size:12px;font-weight:600;color:var(--sub);cursor:pointer}
+.rest-link span{color:var(--soft);font-weight:500}
+.rest-sh{text-align:center;padding-top:6px}
+.rest-sh .rs-ic{width:46px;height:46px;border-radius:50%;background:var(--honey-s);color:var(--honey-d);display:grid;place-items:center;margin:0 auto 10px}
+.rest-sh h3{margin:0}.rest-sh .rs-p{font-size:13px;color:var(--sub);margin-top:6px}
+.rest-sh .rs-rules{text-align:left;background:#F7F4EE;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:12px;color:var(--sub);line-height:1.8;word-break:keep-all}
+.rest-sh .rs-rules b{font-weight:600;color:var(--ink)}
+.rest-sh .btn{width:100%}
 </style>
 
 </head>
@@ -2030,7 +2040,10 @@ const CASH_V2_START='2026-11-09';
 const STREAK_STEP=7, STREAK_CASH=1, BIRTHDAY_CASH=5, MEET_CASH=2, BOOKDONE_CASH=1, WELCOME_CASH=10;
 function streakDays(m){ // 오늘까지 이어진 연속 출석 일수
   const set=new Set(m.reads||[]); let n=0; const d=new Date(todayISO()+'T00:00:00');
-  while(set.has(ymdLocal(d))){n++; d.setDate(d.getDate()-1);}
+  if(!set.has(ymdLocal(d))&&!isRestMonth(m,ymdLocal(d).slice(0,7)))return 0;
+  for(let i=0;i<800;i++){const k=ymdLocal(d);
+    if(set.has(k))n++; else if(!isRestMonth(m,k.slice(0,7)))break;   // 쉬는 달 빈 날은 끊기지 않고 건너뜀
+    d.setDate(d.getDate()-1);}
   return n;
 }
 function ymdLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -2090,7 +2103,7 @@ async function claimRead40(){
 async function claimMeetCash(){ // 지난 독서모임 참석 명단에 있으면 1회 +2 (앱 열 때·일정 갱신 때 자동)
   const m=S&&S.members&&S.members[S.meId]; if(!m)return; ensureItems(m);
   const t=todayISO(); m.meetCash=m.meetCash||[];
-  const due=(S.meets||[]).filter(x=>x.date&&x.date>=CASH_V2_START&&x.date<t&&(x.attendees||[]).includes(S.meId)&&!m.meetCash.includes(x.id));
+  const due=(S.meets||[]).filter(x=>x.date&&x.date>=CASH_V2_START&&x.date<t&&(x.attendees||[]).includes(S.meId)&&!m.meetCash.includes(x.id)&&!isRestMonth(m,x.date.slice(0,7)));
   if(!due.length)return;
   due.forEach(x=>{m.meetCash.push(x.id); m.cash=(m.cash||0)+MEET_CASH;});
   await save(); refreshHeader&&refreshHeader(); toast(`독서모임 참여 보상 +${MEET_CASH*due.length}캐시`);
@@ -3589,7 +3602,20 @@ function joinStartYm(m){
   const c=joinDate(m); if(!c||!/^\d{4}-\d{2}-\d{2}/.test(c))return '0000-00';   // 가입일 기록이 없으면 기존 멤버로 봄
   return +c.slice(8,10)<=JOIN_CUTOFF_DAY?c.slice(0,7):ymAdd(c.slice(0,7),1);
 }
-function isNewbieMonth(m){return todayISO().slice(0,7)<joinStartYm(m);}   // 15일 이후 가입자의 '연습 기간'(가입한 달)
+function isNewbieMonth(m){return todayISO().slice(0,7)<joinStartYm(m)||isRestMonth(m);}   // 15일 이후 가입자의 '연습 기간'(가입한 달) · 쉬어가는 달도 캐시 없음
+/* ===== 🌙 한 달 쉬어가기 (2026-12-04) =====
+   1년(1~12월)에 REST_PER_YEAR번 · 그달 회비 마감일(5일)까지 회비 카드 아래에서 신청 · 두 달 연속 불가 · 승인 없이 바로 적용(모임장에게 알림)
+   쉬는 달: 회비 없음 · 출석은 되지만 캐시·완주 메달·행운의 뽑기 없음 · 연속 독서 기록은 쉬는 달 빈 날을 건너뛰고 이어짐
+   저장: 내 멤버 문서 m.restMonths=['YYYY-MM',…] · m.restAt={ym:신청 시각} */
+const REST_PER_YEAR=2;
+function isRestMonth(m,ym){ym=ym||todayISO().slice(0,7);return !!(m&&Array.isArray(m.restMonths)&&m.restMonths.includes(ym));}
+function restLeft(m,y){y=y||todayISO().slice(0,4);return Math.max(0,REST_PER_YEAR-((m&&m.restMonths)||[]).filter(x=>x.slice(0,4)===y).length);}
+function canRestNow(m){
+  const ym=todayISO().slice(0,7);
+  if(!m||isStaffId(m.id)||isHidden(m)||isRestMonth(m,ym)||ym<joinStartYm(m))return false;
+  if(+todayISO().slice(8,10)>FEE_DUE_DAY||isRestMonth(m,ymAdd(ym,-1))||restLeft(m)<=0)return false;
+  return feeStatus(m.id,ym,(S.myFees||{})[ym]).state==='due';   // 아직 입금 전인 달만
+}
 function ruleStartYm(m){const j=joinStartYm(m);return j>MQ_START?j:MQ_START;}   // 필수 출석이 시작되는 달
 function monthQuota(m){
   const t=todayISO(), ym=t.slice(0,7), mon=+t.slice(5,7), day=+t.slice(8,10);
@@ -3603,6 +3629,9 @@ function monthQuota(m){
   if(isHidden(m)){
     state='pre'; head='지금은 쉬는 중이에요';
     sub='모임장이 다시 열어주면 그날부터 출석·회비가 다시 시작돼요';
+  }else if(isRestMonth(m,ym)){
+    state='pre'; head=`${mon}월은 쉬어가는 달이에요`;
+    sub='출석은 할 수 있지만 캐시·완주 메달·행운의 뽑기는 없어요';
   }else if(ym<startYm){
     state='pre'; head=`${+startYm.slice(5)}월 1일부터 월 ${MONTH_GOAL}일 필수 출석이 시작돼요`;
     sub=ym<MQ_START?`이번 달 기록은 연습이에요 · 지금까지 ${got}일`:`이번 달은 연습 기간 · 출첵은 그대로 되고 회비·캐시는 다음 달 1일부터 · 지금까지 ${got}일`;
@@ -3630,7 +3659,7 @@ function monthCount(m,ym){const t=todayISO();return new Set((m.reads||[]).filter
 function monthBadges(m){
   const cnt={}, t=todayISO();
   new Set((m.reads||[]).filter(r=>r<=t)).forEach(r=>{const ym=r.slice(0,7);cnt[ym]=(cnt[ym]||0)+1;});
-  return Object.keys(cnt).filter(ym=>ym>=MQ_START&&cnt[ym]>=MONTH_GOAL).sort().reverse();
+  return Object.keys(cnt).filter(ym=>ym>=MQ_START&&cnt[ym]>=MONTH_GOAL&&!isRestMonth(m,ym)).sort().reverse();
 }
 function badgeLabel(ym){const y=ym.slice(0,4),mo=+ym.slice(5);return y===todayISO().slice(0,4)?`${mo}월`:`${y.slice(2)}.${mo}월`;}
 /* 출첵 탭 달력 아래 — 완주 배지 모음 (최신순) */
@@ -3705,7 +3734,7 @@ function monthQuotaCardHTML(m){
     if(d){stamps+=`<div class="mqs on${d===t&&window._stampPop?' today':''}">${i+1}</div>`;}   // 출석 순서대로 1~15
     else stamps+=i===MONTH_GOAL-1&&!pre?`<div class="mqs rw">+${MQ_REWARD}</div>`:'<div class="mqs e"></div>';}
   const stk=streakDays(m), bonus=Math.max(0,q.got-MONTH_GOAL);
-  const footL=pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 출석마다 +${MQ_BONUS}캐시`;
+  const footL=isRestMonth(m,q.ym)?'쉬어가는 달 · 캐시·메달 없음':pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 출석마다 +${MQ_BONUS}캐시`;
   const warn=(q.state==='warn'||q.state==='hard')?`<div class="mq-warn">${q.head}</div>`:pre?`<div class="mq-warn" style="color:var(--soft)">${q.head}</div>`:'';
   return `<div class="hs-head"><b>${pre?title:`${q.mon}월 출석`}</b><span class="hs-count">${q.got} / ${MONTH_GOAL}일</span></div>
   <div class="card mq">
@@ -4443,6 +4472,7 @@ function feeStatus(uid,ym,doc){
   if(doc&&doc.status==='paid'&&(isHidden(mm)||ym<js))return {state:'paid',doc};   // 쉬기 전에 낸 달은 그대로 완료
   if(isHidden(mm))return {state:'exempt',reason:'쉬는 중'};
   if(ym<js)return {state:'exempt',reason:mm&&mm.rejoinedAt?`재가입 · ${+js.slice(5)}월부터 회비`:`신규 가입 · ${+js.slice(5)}월부터 회비`};
+  if(isRestMonth(mm,ym))return {state:'exempt',rest:true,reason:'한 달 쉬어가기'};
   if(meetExemptYm(uid)===ym)return {state:'exempt',reason:'모임 10회 달성 · 1회 면제'};
   if(doc&&doc.status==='paid')return {state:'paid',doc};
   if(doc&&doc.status==='reported')return {state:'reported',doc};
@@ -4463,6 +4493,9 @@ function myFeeHTML(){
       <div class="fee-note" style="word-break:keep-all">모임 10회 참여하면 1회 면제 · 가입 첫 달: 8~14일 가입 5천원, 15일 이후 면제</div>
     </div>`;
   }
+  if(st.rest){
+    return `<div class="fee-line rest"><div class="l"><span style="display:flex;color:var(--soft)">${MOON_SVG(18)}</span><div><b>${mon}월 쉬어가는 중</b><small>회비·캐시 없이 쉬는 달이에요 · 올해 ${restLeft(me())}번 남음</small></div></div><span class="fee-chip ex">쉼</span></div>`;
+  }
   if(st.state==='exempt'||st.state==='paid'){
     const sub=st.state==='paid'?`${mdLabel(st.doc.paidDate)} 납부 완료 · 고마워요`:st.reason;
     return `<div class="fee-line" id="feeLine"><div class="l"><span style="display:flex;color:var(--soft)">${IC('card',18)}</span><div><b>${mon}월 회비 · ${st.state==='paid'?won(feeAmt(S.meId,ym)):'0원'}</b><small>${sub}</small></div></div>
@@ -4475,7 +4508,7 @@ function myFeeHTML(){
   const first=feeAmt(S.meId,ym)<FEE_AMOUNT?' · 첫 달':'';
   /* 회비 띠 카드 (B안, 2026-12-03) — 아이콘 · 두 줄 · 입금했어요 버튼 */
   return `<div class="card fee-card fee-band">
-    <span class="fb-ic" id="feeHist" title="회비 내역">${IC('card',18)}</span>
+    <span class="fb-ic">${IC('card',18)}</span>
     <div class="fb-tx"><div class="fb-t">${mon}월 회비 ${won(feeAmt(S.meId,ym))}${first} ${tag}</div>
       <div class="fb-s">${rep?`${mdLabel(st.doc.reportedDate)} 입금했어요 · 모임장 확인 후 완료돼요`
         :`${accTxt}${acc.number?' <button class="fb-copy" id="feeCopy">복사</button>':''}`}</div></div>
@@ -4486,14 +4519,30 @@ function myFeeHTML(){
 function feeHomeHTML(){
   if(!S.myFees)return '';                                   // 내 회비 기록을 불러오기 전엔 숨김(깜빡임 방지)
   const st=feeStatus(S.meId,feeYm(),S.myFees[feeYm()]);
+  if(st.rest)return `<div class="home-sec">${myFeeHTML()}</div>`;
   if(st.state==='exempt'||st.state==='paid')return '';
-  return `<div class="home-sec">${myFeeHTML()}</div>`;
+  const rl=canRestNow(me())?`<button class="rest-link" id="restGo">이번 달 쉬어가기 <span>· 올해 ${restLeft(me())}번 남음</span> ›</button>`:'';
+  return `<div class="home-sec">${myFeeHTML()}${rl}</div>`;
 }
 function bindMyFee(){
   $('#feeCopy')&&($('#feeCopy').onclick=async()=>{const a=S.feeAccount||{};try{await navigator.clipboard.writeText(`${a.bank||''} ${a.number||''}`.trim());toast('계좌번호를 복사했어요');}catch(e){toast(a.number||'');}});
   $('#feeReport')&&($('#feeReport').onclick=reportFee);
-  $('#feeLine')&&($('#feeLine').onclick=openFeeHistory);
-  $('#feeHist')&&($('#feeHist').onclick=openFeeHistory);
+  $('#restGo')&&($('#restGo').onclick=openRestSheet);
+}
+const MOON_SVG=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>`;
+function openRestSheet(){
+  const m=me(); if(!canRestNow(m)){toast('이번 달은 쉬어갈 수 없어요');return;}
+  const ym=todayISO().slice(0,7), mon=+ym.slice(5,7), nx=+ymAdd(ym,1).slice(5,7), left=restLeft(m);
+  $('#sheet').innerHTML=`<div class="rest-sh"><div class="rs-ic">${MOON_SVG(22)}</div><h3>${mon}월은 쉬어갈까요?</h3>
+    <div class="rs-p">올해 남은 쉬어가기 <b>${left}번 → ${left-1}번</b></div>
+    <div class="rs-rules"><div>· ${mon}월 회비는 내지 않아요</div><div>· 출석은 할 수 있지만 <b>캐시·완주 메달·행운의 뽑기</b>는 없어요</div><div>· 연속 독서 기록은 그대로 이어져요</div><div>· 다음 달(${nx}월)은 쉬어갈 수 없어요</div></div>
+    <button class="btn" id="rsOk" style="margin-top:14px">${mon}월 쉬어가기</button><button class="btn ghost" id="rsX" style="margin-top:8px">취소</button></div>`;
+  openOv(); $('#rsX').onclick=closeOv;
+  $('#rsOk').onclick=async()=>{
+    if(!canRestNow(m)){closeOv();return;}
+    m.restMonths=(m.restMonths||[]).concat(ym); m.restAt=Object.assign({},m.restAt,{[ym]:Date.now()});
+    await save(); closeOv(); toast(`${mon}월은 쉬어가요 · 다음 달에 다시 만나요`); renderHome(); renderNotice&&renderNotice();
+  };
 }
 function reportFee(){
   const col=feeCol(); if(!col){toast('지금은 할 수 없어요');return;}
@@ -4539,7 +4588,7 @@ async function openFeeAdmin(){
       :st.state==='exempt'?st.reason:st.state==='late'?'미납':'아직 입금 전')+half;
     const btn=st.state==='reported'?`<button class="fee-btn check" data-fpay="${m.id}">입금 확인</button>`
       :st.state==='paid'?`<button class="fee-btn done" data-fundo="${m.id}">✓ 완료</button>`
-      :st.state==='exempt'?`<span class="fee-btn ex">면제</span>`
+      :st.state==='exempt'?`<span class="fee-btn ex">${st.rest?'쉼':'면제'}</span>`
       :`<button class="fee-btn unpaid" data-fpay="${m.id}">${st.state==='late'?'미납':'입금 전'}</button>`;
     return `<div class="fee-row"><div class="av" style="background:${memberBg(m,'var(--honey-s)',true)}">${avatarTiny(m)}</div>
       <div class="who"><b>${escT(m.name)}</b><small>${sub}</small></div>${btn}</div>`;
@@ -4636,7 +4685,7 @@ function drawPool(left,prize,ym){
 }
 const LD_COLORS=['#f6d2b8','#ece2bf','#d9e8d2','#f1d6cf','#f6e6c2','#d5e6e2','#e6dcf0','#f3dbe3'];
 function drawCol(){return window._fb?window._fb.db.collection('rooms').doc(window._fb.roomId).collection('draws'):null;}
-function drawEntrants(ym){return activeMembers().filter(m=>monthCount(m,ym)>=MONTH_GOAL);}
+function drawEntrants(ym){return activeMembers().filter(m=>monthCount(m,ym)>=MONTH_GOAL&&!isRestMonth(m,ym));}
 function rndInt(n){   // 암호학적 난수 + 거부 샘플링 → 모든 사람이 정확히 같은 확률
   try{const lim=Math.floor(0x100000000/n)*n, a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
   catch(e){return Math.floor(Math.random()*n);}
@@ -6771,7 +6820,6 @@ function openProfileSheet(){
       <button class="btn ghost" id="pfHome">내 글 보기</button>
       <button class="btn" id="pfSave">저장</button>
     </div>
-    <button class="btn ghost" id="pfFee" style="margin-top:10px">내 회비 내역</button>
     ${isOwner()?`<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
       <div class="hint" style="margin-bottom:7px">모임장 전용 · 관리</div>
       <button class="gf-admin" id="feeAdmin" style="width:100%;box-sizing:border-box;margin:0 0 8px"><b>회비 관리</b><span id="feeAdminN">확인 ${(S.feeReq||[]).length}건</span></button>
@@ -6792,7 +6840,7 @@ function openProfileSheet(){
   $('#pfHome').onclick=()=>{closeOv();feedMineOnly=true;feedSavedOnly=false;go('feed');};
   $('#pfLogout').onclick=logout;
   $('#pfManage')&&($('#pfManage').onclick=openManageSheet);
-  $('#pfFee').onclick=openFeeHistory;
+  
   $('#gfAdmin')&&($('#gfAdmin').onclick=openGiftAdmin);
   $('#feeAdmin')&&($('#feeAdmin').onclick=()=>{feeAdminYm=null;openFeeAdmin();});
   if(isOwner())refreshAdminBadge();
@@ -6958,6 +7006,9 @@ function notifEvents(){
   if(isOwner()&&Array.isArray(S.feeReq)){
     S.feeReq.forEach(f=>ev.push({id:'f_'+f.ym+'_'+f.uid,type:'fee',name:f.name||'멤버',text:`${+String(f.ym).slice(5,7)}월 회비 ${won(feeAmt(f.uid,f.ym))}`,ts:f.reportedAt||0}));
   }
+  // 5-1) (모임장만) 한 달 쉬어가기 신청
+  if(isOwner()){const ym=todayISO().slice(0,7);
+    activeMembers().forEach(m=>{if(isRestMonth(m,ym))ev.push({id:'rest_'+ym+'_'+m.id,type:'rest',uid:m.id,name:m.name||'멤버',text:`${+ym.slice(5,7)}월 한 달 쉬어가기 · 올해 ${restLeft(m)}번 남음`,ts:(m.restAt&&m.restAt[ym])||0});});}
   ev.sort((a,b)=>(b.ts||0)-(a.ts||0)); // 최신순
   return ev.slice(0,50);
 }
@@ -6996,6 +7047,7 @@ function scanNotifications(){
     _notifTopTs=top.ts||0;
     const msg=top.type==='meet'?`🎉 ${top.text}`:top.type==='vote'?`📚 ${top.text}`:top.type==='draw'?`🍀 ${top.text}`
              :top.type==='fee'?`${top.name}님이 «${top.text}» 입금했대요 💳`
+             :top.type==='rest'?`${top.name}님이 이번 달은 쉬어가요`
              :top.type==='gift'?`${top.name}님이 «${top.text}» 교환을 신청했어요 🎁`
              :top.type==='post'?`${top.name}님이 새 문장을 올렸어요 ✨`
              :top.type==='comment'?`${top.name}님이 내 글에 댓글을 남겼어요 💬`
@@ -7016,8 +7068,8 @@ function openNotifSheet(){
   const rows=evs.length?evs.map(ev=>{
     const uid=ev.uid||'';
     const unread=(ev.ts||0)>t; // 마지막 확인 이후면 안읽음 강조
-    const icon=IC(({meet:'calendar',vote:'vote',draw:'confetti',fee:'card',gift:'gift',post:'sparkle',comment:'msg'})[ev.type]||'book',18);
-    const ttl=(ev.type==='draw'||ev.type==='vote'||ev.type==='meet')?'':ev.type==='fee'?'님 회비 입금':ev.type==='gift'?'님 교환 신청':ev.type==='post'?'님의 새 문장':ev.type==='comment'?'님이 내 글에 댓글':'님 완독';
+    const icon=ev.type==='rest'?MOON_SVG(18):IC(({meet:'calendar',vote:'vote',draw:'confetti',fee:'card',gift:'gift',post:'sparkle',comment:'msg'})[ev.type]||'book',18);
+    const ttl=(ev.type==='draw'||ev.type==='vote'||ev.type==='meet')?'':ev.type==='fee'?'님 회비 입금':ev.type==='rest'?'님 쉬어가기':ev.type==='gift'?'님 교환 신청':ev.type==='post'?'님의 새 문장':ev.type==='comment'?'님이 내 글에 댓글':'님 완독';
     const subDef=ev.type==='done'?'책장에 꽂혔어요':'피드에서 확인해요';
     return `
     <div class="nti ${unread?'unread':''}" data-type="${ev.type}" data-uid="${uid}" data-pid="${ev.pid||''}">
@@ -7035,7 +7087,7 @@ function openNotifSheet(){
   $('#sheet').querySelectorAll('.nti').forEach(el=>el.onclick=()=>{
     closeOv();
     if(el.dataset.type==='gift'){ openGiftAdmin(); return; }
-    if(el.dataset.type==='fee'){ feeAdminYm=null; openFeeAdmin(); return; }
+    if(el.dataset.type==='fee'||el.dataset.type==='rest'){ feeAdminYm=null; openFeeAdmin(); return; }
     if(el.dataset.type==='draw'||el.dataset.type==='vote'||el.dataset.type==='meet'){ go('home'); return; }
     if(el.dataset.type==='done'){
       const uid=el.dataset.uid;
