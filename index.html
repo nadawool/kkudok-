@@ -1356,6 +1356,16 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 
 /* 회비 카드 안 안내 글자는 박스 없이 */
 .fee-card .fee-note{background:none;padding:0;border-radius:0;font-size:11px;color:var(--soft);text-align:center}
+
+/* 회비 띠 카드 */
+.fee-band{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.fee-band .fb-ic{width:36px;height:36px;border-radius:50%;background:#F7F4EE;display:grid;place-items:center;color:var(--ink);flex:none;cursor:pointer}
+.fee-band .fb-tx{flex:1;min-width:0}
+.fee-band .fb-t{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fee-band .fb-s{font-size:12px;color:var(--soft);margin-top:2px;word-break:keep-all}
+.fee-band .fb-copy{border:none;background:none;padding:0 0 0 4px;font:inherit;font-weight:600;color:var(--honey-d);cursor:pointer}
+.fee-band .fb-btn{width:auto;flex:none;margin:0;padding:9px 13px;font-size:13px}
+.hs-tag.late{background:#FDE7E4;color:#B8321F}
 </style>
 
 </head>
@@ -4425,15 +4435,16 @@ function myFeeHTML(){
   }
   const acc=S.feeAccount||{};
   const accTxt=acc.number?`${escT(acc.bank||'')} ${escT(acc.number)}`:'계좌 정보 준비 중';
-  const chip=st.state==='reported'?'<span class="fee-chip wait">확인 중</span>':st.state==='late'?'<span class="fee-chip late">미납</span>':'<span class="fee-chip due">입금 전</span>';
-  return `<div class="card fee-card">
-    <div class="fee-top"><div><div class="fee-t">${mon}월 회비${feeAmt(S.meId,ym)<FEE_AMOUNT?' · 가입 첫 달':''}</div><div class="fee-amt">${won(feeAmt(S.meId,ym))}</div></div>${chip}</div>
-    <div class="fee-acc"><div><small>입금 계좌${acc.holder?` · ${escT(acc.holder)}`:''}</small><b>${accTxt}</b></div>
-      ${acc.number?`<button class="gf-btn ghost" id="feeCopy">복사</button>`:''}</div>
-    ${st.state==='reported'
-      ?`<div class="fee-note">${mdLabel(st.doc.reportedDate)} 입금했어요 · 모임장이 확인하면 완료로 바뀌어요</div>`
-      :`<button class="btn" id="feeReport">입금했어요</button><div class="fee-note">매달 ${FEE_DUE_DAY}일까지 · 입금 후 눌러주세요</div>`}
-    <div class="fee-note" style="text-align:right"><span id="feeHist" style="cursor:pointer;color:var(--honey-d);font-weight:600">지난 내역 ›</span></div>
+  const rep=st.state==='reported';
+  const tag=rep?'<span class="hs-tag">확인 중</span>':st.state==='late'?'<span class="hs-tag late">미납</span>':'<span class="hs-tag hot">입금 전</span>';
+  const first=feeAmt(S.meId,ym)<FEE_AMOUNT?' · 첫 달':'';
+  /* 회비 띠 카드 (B안, 2026-12-03) — 아이콘 · 두 줄 · 입금했어요 버튼 */
+  return `<div class="card fee-card fee-band">
+    <span class="fb-ic" id="feeHist" title="회비 내역">${IC('card',18)}</span>
+    <div class="fb-tx"><div class="fb-t">${mon}월 회비 ${won(feeAmt(S.meId,ym))}${first} ${tag}</div>
+      <div class="fb-s">${rep?`${mdLabel(st.doc.reportedDate)} 입금했어요 · 모임장 확인 후 완료돼요`
+        :`${accTxt}${acc.number?' <button class="fb-copy" id="feeCopy">복사</button>':''}`}</div></div>
+    ${rep?'':`<button class="btn fb-btn" id="feeReport">입금했어요</button>`}
   </div>`;
 }
 /* 홈 맨 위 회비 카드 — 아직 안 낸 달만(입금 전·미납·확인 중). 완료·면제면 숨김(내역은 ⚙️ 설정창) */
