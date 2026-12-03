@@ -1372,6 +1372,31 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .chip.on,.dtool .tb.on{color:#fff}
 .dcat .c.on{color:#fff}.dcat.fixed .c.on{color:var(--honey-d)}
 .gp.on{color:var(--ink)}
+
+/* ===== 독서방 배경: 허니 톤온톤 (2026-12-03) — 책상방·둥근테이블방 공통, 카페 테마 제외 ===== */
+.mr-lamp,.tb-rug{display:none}
+.mroom:not(.th-cafe){background:linear-gradient(#FFF7EC,#FDEBD6)}
+.mroom:not(.th-cafe) .mr-page{background:linear-gradient(transparent 0 118px,rgba(242,153,74,.10) 118px 172px,transparent 172px 264px,rgba(242,153,74,.10) 264px)}
+.mroom:not(.th-cafe) .mr-win,.mroom:not(.th-cafe) .mr-shelf{display:none}
+.mroom:not(.th-cafe) .mr-lamp{display:block;position:absolute;top:0;width:28px;height:30px}
+.mr-lamp:before{content:'';position:absolute;left:50%;top:0;width:1.2px;height:16px;background:#D9A877}
+.mr-lamp:after{content:'';position:absolute;left:0;top:16px;width:28px;height:13px;border-radius:14px 14px 2px 2px;background:#F2994A}
+.mr-lamp.l1{left:22%}.mr-lamp.l2{right:22%}
+.mroom:not(.th-cafe) .mr-desk{background:#F3CC9C;border:0;border-radius:8px;height:26px}
+.mroom:not(.th-cafe) .mr-desk:before{background:#F8DDB8;border:0;height:8px}
+.mroom:not(.th-cafe) .mr-desk:after{display:none}
+.mroom:not(.th-cafe) .mr-book path,.mroom:not(.th-cafe) .mr-book ellipse,.mroom:not(.th-cafe) .tb-mug path,.mroom:not(.th-cafe) .tb-mug ellipse,.mroom:not(.th-cafe) .tb-book path{stroke:#B07A4A}
+.mroom:not(.th-cafe) .mr-book rect{fill:#F2994A}
+.mroom:not(.th-cafe) .mr-chair{background:#F8DDB8;border:0}
+.mroom:not(.th-cafe) .mr-nm{color:#B0703A}
+.mroom:not(.th-cafe) .mr-seat.empty .mr-nm{color:#D9B48E}
+.th-table .mr-page{background:none!important}
+.th-table .tb-rug{display:block;position:absolute;left:6%;right:6%;height:76px;border-radius:50%;background:rgba(242,153,74,.12)}
+.th-table .tb-table{background:#F0C690;border:0;box-shadow:0 6px 0 #E3B57D}
+.th-table .tb-table:after{background:#F7D9B0}
+.th-table .mr-nm{color:#9A5E2C!important;text-shadow:none}
+.th-table .mr-seat.empty .mr-nm{color:#C99A6C!important}
+.mr-dots i{background:#F0C690}
 </style>
 
 </head>
@@ -3915,10 +3940,10 @@ function attTodayHTML(m,curYm){ // 이름 아래: 접속 시각 + 오늘 분 (�
 
 /* ===== 📖 미니 독서방 — discordReading 켜진 멤버만 책상에 앉힘 (이미 받아온 participants 데이터만 씀 → 추가 읽기 0) ===== */
 const MR_BOOK=`<svg class="mr-book" viewBox="0 0 46 19" aria-hidden="true">
-  <path d="M5 4 L22 1.5 L22 15 L5 17Z" fill="#fff" stroke="#3A2E2A" stroke-width="1.3" stroke-linejoin="round"/>
-  <path d="M41 4 L24 1.5 L24 15 L41 17Z" fill="#fff" stroke="#3A2E2A" stroke-width="1.3" stroke-linejoin="round"/>
-  <rect x="22" y="1.5" width="2" height="13.5" fill="#E07B2C"/>
-  <path class="pg" d="M24 2.5 L38 5 L38 14.6 L24 13.6Z" fill="#FBF5EA"/>
+  <path d="M22 5 Q13.5 1.6 5 3.2 L5 15.6 Q13.5 14.2 22 17Z" fill="#fff" stroke="#3A2E2A" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M24 5 Q32.5 1.6 41 3.2 L41 15.6 Q32.5 14.2 24 17Z" fill="#fff" stroke="#3A2E2A" stroke-width="1.3" stroke-linejoin="round"/>
+  <rect x="22" y="5" width="2" height="12" fill="#E07B2C"/>
+  <path class="pg" d="M24 6 Q31 3.4 38 4.4 L38 14.8 Q31 14.4 24 16Z" fill="#FBF5EA"/>
   <ellipse cx="4" cy="12" rx="4" ry="3.6" fill="#FDE8D0" stroke="#3A2E2A" stroke-width="1.3"/>
   <ellipse cx="42" cy="12" rx="4" ry="3.6" fill="#FDE8D0" stroke="#3A2E2A" stroke-width="1.3"/></svg>`;
 /* 장면 그리기 — list: [{m:멤버(또는 사진 속 모습), min, since}] · o.live=말풍선 실시간 · 8자리씩 페이지(옆으로 넘김) · 4명 이하=1줄 */
@@ -3932,10 +3957,10 @@ function mrSceneHTML(list,o){
       <div class="mr-desk"></div><div class="mr-nm">${escT(x.m.name||'')}</div></div>`;};
   const empty=`<div class="mr-seat empty"><div class="mr-chair"></div><div class="mr-desk"></div><div class="mr-nm">빈 자리</div></div>`;
   const pg=pages.map((p,pi)=>{const cap=(pages.length>1||p.length>4)?8:4;
-    const tables=o.theme==='table'?Array.from({length:cap/4},(_,r)=>`<div class="tb-table" style="top:${118+r*146}px"></div>`).join(''):'';
+    const tables=o.theme==='table'?Array.from({length:cap/4},(_,r)=>`<div class="tb-rug" style="top:${104+r*146}px"></div><div class="tb-table" style="top:${118+r*146}px"></div>`).join(''):'';
     return `<div class="mr-page">${tables}${p.map((x,i)=>seat(x,pi*8+i)).join('')}${empty.repeat(Math.max(0,cap-p.length))}</div>`;}).join('');
   return `<div class="mroom${o.cls||''}${pages.length>1?' mr-multi':''}${o.theme?' th-'+o.theme:''}"${o.id?` id="${o.id}"`:''}>
-      ${o.theme==='cafe'?'<div class="cf-awn"></div>':''}<div class="mr-deco"><div class="mr-win"></div>
+      ${o.theme==='cafe'?'<div class="cf-awn"></div>':''}<div class="mr-deco"><div class="mr-lamp l1"></div><div class="mr-lamp l2"></div><div class="mr-win"></div>
         <div class="mr-shelf"><i style="left:4px;height:12px;background:#D98C7A"></i><i style="left:12px;height:15px;background:#8FB59A"></i><i style="left:20px;height:11px;background:#E8C26A"></i><i style="left:28px;height:14px;background:#7E9CC8"></i></div></div>
       <div class="mr-pages">${pg}</div>${pages.length>1?`<div class="mr-dots">${pages.map(()=>'<i></i>').join('')}</div>`:''}
     </div>`;
@@ -3982,7 +4007,7 @@ function mugSVG(i){const c=MUG_COLORS[i%MUG_COLORS.length];
     <path d="M7.2 13.8h13.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
     <ellipse cx="14" cy="9.2" rx="8.8" ry="2.4" fill="#8A5A36" stroke="#3A2E2A" stroke-width="1.3"/>
     <ellipse cx="12.2" cy="8.8" rx="2.6" ry=".8" fill="#C89B6D"/></svg>`;}
-const TB_BOOK=`<svg class="tb-book" viewBox="0 0 26 12" aria-hidden="true"><path d="M2 3.5 L13 1.5 L24 3.5 L24 10 L13 8.5 L2 10Z" fill="#fff" stroke="#3A2E2A" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 1.5 L13 8.5" stroke="#3A2E2A" stroke-width="1.1"/><path d="M2 10 L13 8.5 L24 10 L24 11.2 L13 9.8 L2 11.2Z" fill="#E07B2C" stroke="#3A2E2A" stroke-width="1"/></svg>`;
+const TB_BOOK=`<svg class="tb-book" viewBox="0 0 26 12" aria-hidden="true"><path d="M2 2 L13 3.6 L24 2 L24 8.8 L13 10.3 L2 8.8Z" fill="#fff" stroke="#3A2E2A" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 3.6 L13 10.3" stroke="#3A2E2A" stroke-width="1.1"/><path d="M2 8.8 L13 10.3 L24 8.8 L24 10 L13 11.5 L2 10Z" fill="#E07B2C" stroke="#3A2E2A" stroke-width="1"/></svg>`;
 let _shooting=false;
 /* 운영진(모임장 포함)은 디스코드 독서방에 없어도 어느 방이든 사진을 찍을 수 있음 · 사진엔 방에 있는 사람만 나옴 · 장수 제한은 똑같이 */
 function canShootAnyRoom(){return isStaff();}
