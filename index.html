@@ -1976,10 +1976,10 @@ function earnDaily(m,key,amount){
 }
 /* ===== 캐시 규칙 v2 (2026-11-09~) =====
    월 15일 완주 +20 · 이후 출석마다 +1 · 글쓰기(문장·책추천) 하루 +1 · 좋아요+댓글 둘 다 하루 +1
-   7일 연속 출석마다 +1 · 생일(독서 30일마다) +5 · 독서모임 참여 1회 +2 · 완독 1권 +1 · 신규 환영 +5
+   7일 연속 출석마다 +1 · 생일(독서 30일마다) +5 · 독서모임 참여 1회 +2 · 완독 1권 +1 · 신규 환영 +10
    친구초대 +10은 모임장이 관리 화면 💰로 직접 지급 */
 const CASH_V2_START='2026-11-09';
-const STREAK_STEP=7, STREAK_CASH=1, BIRTHDAY_CASH=5, MEET_CASH=2, BOOKDONE_CASH=1, WELCOME_CASH=5;
+const STREAK_STEP=7, STREAK_CASH=1, BIRTHDAY_CASH=5, MEET_CASH=2, BOOKDONE_CASH=1, WELCOME_CASH=10;
 function streakDays(m){ // 오늘까지 이어진 연속 출석 일수
   const set=new Set(m.reads||[]); let n=0; const d=new Date(todayISO()+'T00:00:00');
   while(set.has(ymdLocal(d))){n++; d.setDate(d.getDate()-1);}
