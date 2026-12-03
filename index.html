@@ -1397,6 +1397,7 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .th-table .mr-nm{color:#9A5E2C!important;text-shadow:none}
 .th-table .mr-seat.empty .mr-nm{color:#C99A6C!important}
 .mr-dots i{background:#F0C690}
+.to-seg{margin:0 0 10px}
 </style>
 
 </head>
@@ -6441,12 +6442,16 @@ function openTryOn(en){
   if(!en||!en.it)return;
   const m=me(); ensureItems(m);
   const it=en.it, cost=itemCost(it), locked=itemLocked(m,it), have=m.cash||0;
-  const pv=JSON.parse(JSON.stringify(m)); _equipEn(pv,en);
+  // 상의를 입어볼 때 아우터를 입고 있으면: '상의만'(아우터 벗고) / '아우터랑 같이' 고를 수 있음 — 기본은 상의만(새 상의가 잘 보이게)
+  const canSolo=en.slot==='cloth_top'&&!!m.items.outer&&!!pItem('outer',m.items.outer);
+  let solo=canSolo, pv;
   let inner=!!m.items.showInner;
   const draw=()=>{
+    pv=JSON.parse(JSON.stringify(m)); _equipEn(pv,en); if(solo)pv.items.outer=null;
     const fav=isFav(it.id); pv.items.showInner=inner||null;
     $('#sheet').innerHTML=`
       <div class="to-av" style="background:${memberCardBg(pv,'#FBF8F3')}">${avatarHTML(pv,'',true)}</div>
+      ${canSolo?`<div class="seg to-seg"><button data-solo="1" class="${solo?'on':''}">상의만</button><button data-solo="0" class="${solo?'':'on'}">입은 아우터랑 같이</button></div>`:''}
       ${needInnerSw(pv)?innerSwHTML(inner):''}
       <div class="to-nm">${escT(it.name)}${isNewItem(it)?'<span class="newb">NEW</span>':''}</div>
       <div class="to-pr">${locked?`<span class="ptag"><span class="coin">C</span>${cost}</span><small>· 보유 ${have.toLocaleString()}캐시</small>`:'<small>보유 중인 아이템이에요</small>'}</div>
@@ -6459,6 +6464,7 @@ function openTryOn(en){
       <button class="btn ghost" id="toX" style="margin-top:8px">닫기</button>`;
     $('#toX').onclick=closeOv;
     $('#innerSw')&&($('#innerSw').onclick=()=>{inner=!inner;draw();});
+    document.querySelectorAll('.to-seg button').forEach(b=>b.onclick=()=>{solo=b.dataset.solo==='1';draw();});
     $('#toFav').onclick=async()=>{toggleFav(it.id);await save();draw();if(tab==='dress'&&dressSlot==='fav')drawItems();};
     $('#toCart')&&($('#toCart').onclick=()=>{
       if(inCart(it.id)){cartSet(CART.filter(c=>c.id!==it.id));toast('장바구니에서 뺐어요');}
@@ -6473,7 +6479,7 @@ function openTryOn(en){
         m.cash=(m.cash||0)-cost;
         m.items.owned=m.items.owned||[]; if(!m.items.owned.includes(it.id))m.items.owned.push(it.id);
       }
-      const setInner=()=>{ if(needInnerSw(pv))m.items.showInner=inner||null; };
+      const setInner=()=>{ if(solo)m.items.outer=null; if(needInnerSw(pv))m.items.showInner=inner||null; };   // 상의만 골랐으면 실제로도 아우터 벗김
       if(!locked){ dressBegin(); _equipEn(m,en); setInner(); closeOv(); toast(`${it.name} 입었어요 · 저장을 눌러야 저장돼요`); dressTouched(); return; }
       _equipEn(m,en); setInner(); if(inCart(it.id))cartSet(CART.filter(c=>c.id!==it.id)); await dressCommit(); closeOv();   // 구매는 바로 저장(지금 모습 포함)
       toast(`${it.name} 구매 완료!`); refreshDressPreview();
