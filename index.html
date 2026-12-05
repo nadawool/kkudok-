@@ -1424,6 +1424,32 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .mtn svg.mtn-cl{width:44px;height:20px}
 .mtn-zone{position:absolute;left:10px;font-size:11px;font-weight:600}
 .mtn-bn{margin-left:5px;font-size:10px;font-weight:700;color:#fff;background:rgba(35,34,32,.5);border-radius:8px;padding:1px 6px;white-space:nowrap}
+
+/* 올해 완독 탑 · 독서 등급 (2026-12-05) */
+.bt-card{padding:14px 10px 10px}
+.bt-row{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;padding:2px 2px 0}
+.bt-row::-webkit-scrollbar{display:none}
+.bt{flex:0 0 46px;display:flex;flex-direction:column;align-items:center}
+.bt-stk{display:flex;flex-direction:column;align-items:center}
+.bt-stk i{display:block;border-radius:2px;margin-top:1.5px}
+.bt>b{font-size:12px;font-weight:700;color:var(--ink);margin:4px 0}
+.bt-av,.bt-tp{cursor:pointer}
+.bt-av{width:26px;height:26px;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.12);background:var(--honey-s)}
+.bt.me .bt-av{border-color:var(--honey-d)}
+.bt>span{font-size:11px;font-weight:600;color:var(--sub);margin-top:3px;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-tiers{padding:6px 14px 12px}
+.bt-tier{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F1ECE3}
+.bt-tier:first-child{border-top:0}
+.bt-tg{flex:0 0 66px;border-radius:12px;padding:7px 4px;text-align:center}
+.bt-tg b{display:block;font-size:13px;font-weight:700}.bt-tg small{font-size:10px;font-weight:600;opacity:.85}
+.bt-tps{display:flex;flex-wrap:wrap;gap:6px}
+.bt-tp{display:flex;flex-direction:column;align-items:center}
+.bt-tp>div,.bt-tp>img,.bt-tp>svg{width:30px;height:30px;background:var(--honey-s);border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.bt-tp.me>div,.bt-tp.me>img{border-color:var(--honey-d)}
+.bt-tp b{font-size:10px;font-weight:700;color:var(--soft);margin-top:1px}
+.bt-nx{margin-top:8px;background:#F7F4EE;border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub)}
+.bt-nx b{color:var(--ink);font-weight:700}
+.bt-bar{height:5px;background:#EFE9DF;border-radius:4px;margin-top:6px;overflow:hidden}.bt-bar i{display:block;height:100%;background:var(--honey);border-radius:4px}
 </style>
 
 </head>
@@ -4274,15 +4300,10 @@ function renderHome(){
     </div>
   </div>`;
 
-  // 3.3) 누적 읽은 책 랭킹 (연도 무관 · 지금까지 완독한 총 권수 · 2권 이상만)
-  const abRows=withRanks(members.map(m=>({m,v:doneBooks(m).length})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v));
-  const abMax=Math.max(1,...abRows.map(r=>r.v));
+  // 3.3) 누적 읽은 책 → 독서 등급 (2026-12-05) · 순위 대신 권수로 칭호 · 맨 아래 '다음 등급까지 n권'
   const allBooksHTML=`<div class="home-sec">
-    <div class="hs-head"><b>누적 읽은 책 랭킹${infoI('지금까지 완독한 책 수 · 2권 이상만 보여요')}</b></div>
-    <div class="card">
-      ${abRows.length?abRows.map(r=>rankRow(r,abMax,'권','bookcnt')).join('')
-        :`<div class="home-empty">아직 2권 이상 완독한 멤버가 없어요<br>책장에 책을 꽂아보세요</div>`}
-    </div>
+    <div class="hs-head"><b>독서 등급${infoI(`지금까지 완독한 책 수로 정해져요 · ${BOOK_TIERS.slice().reverse().map(t=>`${t.name} ${t.min}권~`).join(' · ')}`)}</b><span class="hs-count">지금까지 완독</span></div>
+    <div class="card bt-tiers">${bookTiersHTML(members)}</div>
   </div>`;
 
   // 3.5) 누적 독서시간 랭킹 (디스코드 음성방에서 읽은 누적 시간 · totalMinutes>0만 · 상위 15명)
@@ -4296,13 +4317,12 @@ function renderHome(){
     </div>
   </div>`;
 
-  // 4) 올해 완독 랭킹 (2권 이상만 · 상위 10명만 노출)
+  // 4) 올해 완독 → 책 탑 쌓기 (2026-12-05) · 2권 이상 · top10 · 권수만큼 책이 쌓임 · 옆으로 넘겨보기
   const dnRows=withRanks(members.map(m=>({m,v:yearDone(m,year)})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v)).slice(0,10);
-  const dnMax=Math.max(1,...dnRows.map(r=>r.v));
   const doneHTML=`<div class="home-sec">
-    <div class="hs-head"><b>올해 완독 랭킹 top10${infoI(`${year}년에 완독한 책 수 · 2권 이상만 보여요`)}</b></div>
-    <div class="card">
-      ${dnRows.length?dnRows.map(r=>rankRow(r,dnMax,'권','done')).join('')
+    <div class="hs-head"><b>${year} 완독 탑${infoI(`${year}년에 완독한 책 수 · 2권 이상 · 상위 10명`)}</b><span class="hs-count">top10</span></div>
+    <div class="card bt-card">
+      ${dnRows.length?bookTowerHTML(dnRows)
         :`<div class="home-empty">올해 2권 이상 완독한 멤버가 아직 없어요<br>첫 주인공이 되어보세요</div>`}
     </div>
   </div>`;
@@ -4338,7 +4358,7 @@ function renderHome(){
   $('#s-home').querySelectorAll('.att-m,.mr-seat[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
   bindMiniRoom();
   $('#mqsTog')&&($('#mqsTog').onclick=()=>{_mqsOpen=!_mqsOpen;$('#mqsList').style.display=_mqsOpen?'':'none';$('#mqsTog').textContent=_mqsOpen?'목록 접기':'목록 보기';});
-  $('#s-home').querySelectorAll('.rc-av[data-uid],.rl-ch[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
+  $('#s-home').querySelectorAll('.rc-av[data-uid],.rl-ch[data-uid],.bt-av[data-uid],.bt-tp[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
   $('#s-home').querySelectorAll('.rc-more[data-uids]').forEach(el=>el.onclick=()=>{   // 보드 칸: 1명=프로필, 여러 명=명단
     const ids=el.dataset.uids.split(',').filter(Boolean); if(!ids.length)return;
     if(ids.length===1){openMemberProfile(ids[0]);return;}
@@ -5057,6 +5077,33 @@ function openBookView({m,b}){
 /* 누적 분 → "N시간 M분" (봇이 참가자 문서에 쌓아둔 totalMinutes 사용) */
 function minTotal(m){var n=Number(m&&m.totalMinutes);return isFinite(n)&&n>0?Math.floor(n):0;}
 function fmtDur(min){min=Math.floor(min);var h=Math.floor(min/60),mm=min%60;return h>0?(mm>0?h+'시간 '+mm+'분':h+'시간'):mm+'분';}
+/* 📚 올해 완독 탑 — 권수만큼 책등을 쌓음 (책 색은 멤버·순서로 고정) */
+const BT_COLORS=['#E07B2C','#F2C76A','#8FAAD6','#9CC3A8','#E9A38E','#B9A5E0','#C9B79C'];
+function bookTowerHTML(rows){
+  const max=Math.max(...rows.map(r=>r.v)), per=Math.max(3,Math.min(7.5,120/max));   // 한 권 높이(px) — 많이 읽은 사람이 있으면 얇아짐
+  const hsh=str=>{let h=0;for(const ch of String(str))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h);};
+  return `<div class="bt-row">${rows.map(r=>{
+    const h0=hsh(r.m.id); let stk='';
+    for(let k=0;k<r.v;k++){const x=hsh(h0+':'+k);stk=`<i style="height:${(per-1.5).toFixed(1)}px;width:${28+x%7}px;margin-left:${(x>>3)%5-2}px;background:${BT_COLORS[x%BT_COLORS.length]}"></i>`+stk;}
+    return `<div class="bt${r.m.id===S.meId?' me':''}"><div class="bt-stk">${stk}</div><b>${r.v}권</b>
+      <div class="bt-av" data-uid="${r.m.id}">${avatarTiny(r.m)}</div><span>${escT(r.m.name)}</span></div>`;}).join('')}</div>`;
+}
+/* 🎖️ 독서 등급 — 지금까지 완독한 권수 */
+const BOOK_TIERS=[{name:'도서관',min:50,bg:'#E07B2C',fg:'#fff'},{name:'책벌레',min:30,bg:'#F2994A',fg:'#fff'},{name:'애독가',min:10,bg:'#F7C08A',fg:'#7A4416'},{name:'새싹',min:2,bg:'#F6DDBF',fg:'#8A5A2B'}];
+function bookTiersHTML(members){
+  const list=members.map(m=>({m,v:doneBooks(m).length})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v);
+  const rows=BOOK_TIERS.map((t,i)=>{
+    const hi=i?BOOK_TIERS[i-1].min:Infinity, ppl=list.filter(r=>r.v>=t.min&&r.v<hi);
+    if(!ppl.length)return '';
+    return `<div class="bt-tier"><div class="bt-tg" style="background:${t.bg};color:${t.fg}"><b>${t.name}</b><small>${t.min}권~</small></div>
+      <div class="bt-tps">${ppl.map(r=>`<div class="bt-tp${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}">${avatarTiny(r.m)}<b>${r.v}</b></div>`).join('')}</div></div>`;
+  }).join('');
+  const mine=me()?doneBooks(me()).length:0;
+  const nx=BOOK_TIERS.slice().reverse().find(t=>t.min>mine), cur=BOOK_TIERS.find(t=>mine>=t.min);
+  const from=cur?cur.min:0, pct=nx?Math.round((mine-from)/(nx.min-from)*100):100;
+  const msg=nx?(cur?`나 <b>${mine}권</b> · ${nx.name}까지 <b>${nx.min-mine}권</b> 남았어요`:`나 <b>${mine}권</b> · ${nx.min}권 완독하면 <b>${nx.name}</b>이 돼요`):`나 <b>${mine}권</b> · 최고 등급 <b>${cur.name}</b>이에요`;
+  return (rows||`<div class="home-empty">아직 2권 이상 완독한 멤버가 없어요<br>책장에 책을 꽂아보세요</div>`)+`<div class="bt-nx">${msg}<div class="bt-bar"><i style="width:${pct}%"></i></div></div>`;
+}
 function rankRow(r,max,unit,cls,disp){
   const m=r.m;
   return `<div class="rk-row ${r.rank<=1?'top':''} ${cls||''}">
