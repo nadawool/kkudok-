@@ -1570,6 +1570,13 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 <div style="text-align:center;font-size:12px;color:#86827A;margin-bottom:8px">룰렛 테스트 페이지 · 가짜 멤버 · 저장되지 않아요</div>
 <div class="card" style="padding:12px" id="sheet"></div>
 <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" id="rst">처음부터 다시</button><button class="btn ghost" id="more">인원 바꾸기 (<span id="cnt">8</span>명)</button></div>
+<div class="card" style="padding:14px;margin-top:10px">
+  <div style="font-size:13px;font-weight:700;margin-bottom:8px">축하음 고르기 <span style="font-weight:500;color:#86827A;font-size:12px">· 누르면 들려요 · 고른 소리가 당첨 팝업에 나와요</span></div>
+  <div class="snd" id="snd"><button data-k="fanfare" class="on">A 팡파레</button><button data-k="xylo">B 실로폰 띠리링</button><button data-k="levelup">C 게임 레벨업</button><button data-k="chime">D 딩동댕 차임</button><button data-k="applause">E 박수 짝짝</button></div>
+  <div style="font-size:13px;font-weight:700;margin:14px 0 8px">한 칸 뒤로 <span style="font-weight:500;color:#86827A;font-size:12px">· 지나쳤다가 한 칸 뒤로 돌아오기</span></div>
+  <div class="snd" id="bk"><button data-p=".3" class="on">가끔 (30%)</button><button data-p="1">항상 (테스트)</button><button data-p="0">안 함</button></div>
+</div>
+<style>.snd{display:flex;flex-wrap:wrap;gap:6px}.snd button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-family:inherit;font-size:13px;font-weight:600;color:var(--sub)}.snd button.on{background:var(--ink);color:#fff;border-color:var(--ink)}</style>
 </div>
 <script>
 const $=q=>document.querySelector(q); const escT=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -1606,7 +1613,7 @@ function rlWheelHTML(ents,st,hubHTML){
     <div class="rl-stand"></div>`;
 }
 
-let _rlAC=null;
+let _rlAC=null, RL_CELE='fanfare';   // 당첨 팝업 축하음 (fanfare·xylo·levelup·chime·applause)
 function rlSound(kind){
   try{
     _rlAC=_rlAC||new (window.AudioContext||window.webkitAudioContext)(); const ac=_rlAC; if(ac.state==='suspended')ac.resume();
@@ -1615,6 +1622,13 @@ function rlSound(kind){
     if(kind==='click'){beep(880,0,.07,'square',.12,440);beep(1320,.03,.05,'triangle',.08);}
     else if(kind==='tick')beep(2100,0,.035,'triangle',.09,1500);
     else if(kind==='win'){[523,659,784,1047].forEach((f,i)=>beep(f,i*.09,.22,'triangle',.14));}
+    else if(kind==='xylo'){[784,880,988,1175,1319,1568,1760,2093].forEach((f,i)=>{beep(f,i*.045,.35,'sine',.12);beep(f*2,i*.045,.15,'sine',.03);});beep(2093,.42,.9,'sine',.1);beep(2637,.42,.9,'sine',.06);}
+    else if(kind==='levelup'){[392,523,659,784,1047].forEach((f,i)=>beep(f,i*.07,.09,'square',.07));[1047,1319,1568,2093].forEach((f,i)=>beep(f,.4+i*.05,.12,'square',.06));beep(2093,.65,.5,'triangle',.08);}
+    else if(kind==='chime'){[[1319,0],[1047,.28],[1568,.56]].forEach(([f,d])=>{beep(f,d,1.2,'sine',.16);beep(f*2.76,d,.4,'sine',.03);beep(f*5.4,d,.2,'sine',.015);});}
+    else if(kind==='applause'){for(let k=0;k<70;k++){const st2=Math.random()*1.6, n=ac.createBufferSource(), bf=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate), dt=bf.getChannelData(0);
+        for(let i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/dt.length,2);
+        const g=ac.createGain(),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1200+Math.random()*1800;g.gain.value=.18*(1-st2/2);n.buffer=bf;n.connect(f);f.connect(g);g.connect(ac.destination);n.start(t+st2);}
+      [523,659,784].forEach((f,i)=>beep(f,i*.08,.25,'triangle',.06));}
     else if(kind==='fanfare'){[[523,0],[659,.1],[784,.2],[1047,.32]].forEach(([f,d])=>beep(f,d,.18,'square',.07));[1047,1319,1568].forEach(f=>beep(f,.48,.7,'triangle',.08));}
     else if(kind==='pop'){const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate),dt=b.getChannelData(0);
       for(let i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/dt.length,3);
@@ -1627,28 +1641,35 @@ function rlSpinTo(targetIdx,n,gen){return new Promise(resolve=>{
   const st=_drState, wh=$('#rlWheel'), pin=$('#rlPin'), box=document.querySelector('.rl-box'); if(!wh||!n){resolve();return;}
   const seg=360/n, base=st.rot||0, d=seg*(.12+Math.random()*.18);
   let F=-((targetIdx+1)*seg-d); F=base+((F-base)%360+360)%360+360*8;     // 8바퀴 + 목표
+  const back=n>2&&Math.random()<RL_BACK_P;                                 // 가끔: 한 칸 더 갔다가 → 멈칫 → 한 칸 뒤로
   const set=a=>{wh.style.transform=`rotate(${a}deg)`;wh.style.setProperty('--r',`${-a}deg`);st.rot=a;};
   if(ldReduced()){set(F);resolve();return;}
-  const DUR=7600, ease=x=>1-Math.pow(1-x,5);                               // 끝으로 갈수록 아주 느리게
-  const W=Math.min(.32,4/Math.max(1,seg/9))*seg;                          // 핀이 화살표를 미는 구간(도)
-  let t0=performance.now(), lastU=null, bent=false;
+  const ease=x=>1-Math.pow(1-x,5), io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  const W=Math.min(.32,4/Math.max(1,seg/9))*seg, SPR='transform .32s cubic-bezier(.25,2.2,.5,1)';
+  const phases=back?[[F+seg,7600,ease,0],[F+seg,750,x=>0,0],[F,1500,io,1]]:[[F,7600,ease,0]];   // [끝각, ms, 이징, 쉬기 후 메시지]
+  let pi=0, from=base, t0=performance.now(), lastU=null, bent=false;
+  const msg=$('#ldStatus');
   box&&box.classList.add('spin');
   function frame(now){
     if(gen!==_ldGen){box&&box.classList.remove('spin');pin.style.transform='';resolve();return;}
-    const x=Math.min(1,(now-t0)/DUR), ang=base+(F-base)*ease(x); set(ang);
-    if(x>.55)box&&box.classList.remove('spin');
-    const phi=((-ang)%360+360)%360, u=phi%seg;                            // 다음 경계(핀)까지 남은 각도
-    if(lastU!==null&&u>lastU+seg/2){                                       // 핀을 넘어감 → 틱 + 화살표 튕김
-      rlSound('tick'); pin.style.transition='transform .32s cubic-bezier(.25,2.2,.5,1)'; pin.style.transform='rotate(0deg)'; bent=false;
-    }else if(u<W){                                                          // 핀이 화살표를 미는 중
-      pin.style.transition='none'; pin.style.transform=`rotate(${-30*(1-u/W)}deg)`; bent=true;
-    }else if(bent){pin.style.transition='transform .32s cubic-bezier(.25,2.2,.5,1)';pin.style.transform='rotate(0deg)';bent=false;}
+    const [to,dur,fn]=phases[pi], x=Math.min(1,(now-t0)/dur), ang=from+(to-from)*fn(x); set(ang);
+    if(pi===0&&x>.55)box&&box.classList.remove('spin');
+    const fwd=to>=from, phi=((-ang)%360+360)%360, u=phi%seg;
+    if(lastU!==null&&Math.abs(u-lastU)>seg/2){rlSound('tick');pin.style.transition=SPR;pin.style.transform='rotate(0deg)';bent=false;}   // 핀 넘어감
+    else if(fwd&&u<W&&dur>800){pin.style.transition='none';pin.style.transform=`rotate(${-30*(1-u/W)}deg)`;bent=true;}
+    else if(!fwd&&seg-u<W){pin.style.transition='none';pin.style.transform=`rotate(${30*(1-(seg-u)/W)}deg)`;bent=true;}
+    else if(bent){pin.style.transition=SPR;pin.style.transform='rotate(0deg)';bent=false;}
     lastU=u;
-    if(x>=1){box&&box.classList.remove('spin');pin.style.transition='transform .32s cubic-bezier(.25,2.2,.5,1)';pin.style.transform='rotate(0deg)';resolve();return;}
+    if(x>=1){
+      pi++; from=to; t0=now;
+      if(back&&pi===1&&msg)msg.textContent='어? 잠깐만요…';
+      if(pi>=phases.length){box&&box.classList.remove('spin');pin.style.transition=SPR;pin.style.transform='rotate(0deg)';set(F);resolve();return;}
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 });}
+let RL_BACK_P=.3;   // 한 칸 뒤로 돌아오는 확률 (30%)
 
 function ldCelebrate(uid,prize){
   const m=S.members[uid], info=DRAW_PRIZE_INFO[prize];
@@ -1656,7 +1677,7 @@ function ldCelebrate(uid,prize){
   pop.innerHTML=`<div class="rl-cele-card"><div class="rl-cele-av">${m?avatarTiny(m):''}</div>
     <h2>${escT(m?m.name:'')} 님 당첨!</h2><span class="rl-cele-chip">${info.label}</span></div>`;
   document.body.append(pop);
-  rlSound('fanfare');
+  rlSound(RL_CELE);
   if(!ldReduced()){
     const W=innerWidth, H=innerHeight, cols=['#F2994A','#F7C873','#FFE3B8','#E9A38E','#9CC3A8','#8FAAD6','#fff'];
     [[.25,.28,0],[.75,.22,380],[.5,.14,760],[.2,.6,1100],[.8,.58,1350]].forEach(([fx,fy,dl])=>setTimeout(()=>{   // 폭죽
@@ -1705,6 +1726,8 @@ async function spin(){
   await ldCelebrate(pick,PRIZES[k]); st.busy=false; render();
 }
 $('#rst').onclick=()=>{_ldGen++;build();};
+document.querySelectorAll('#snd button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#snd button').forEach(x=>x.classList.toggle('on',x===b));RL_CELE=b.dataset.k;rlSound(RL_CELE);});
+document.querySelectorAll('#bk button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#bk button').forEach(x=>x.classList.toggle('on',x===b));RL_BACK_P=+b.dataset.p;});
 $('#more').onclick=()=>{_ldGen++;N=N===8?14:N===14?20:N===20?3:8;$('#cnt').textContent=N;build();};
 build();
 </script></body></html>
