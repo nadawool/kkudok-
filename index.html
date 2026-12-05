@@ -4961,10 +4961,10 @@ function openDrawSheet(){
       <div class="ld-date"><i></i>${+ym.slice(0,4)}년 ${mon}월</div>
       <button class="ld-nav" id="drNext" aria-label="다음 달" ${ym>=t.slice(0,7)?'disabled':''}>›</button></div>
     <h3 class="ld-h rl-h">${mon}월 행운의 룰렛${infoI(tip)}</h3>
-    <div class="ld-sub">${ents.length}명 응모 · 중복 없이 ${need||prizes.length}명</div>
+    <div class="ld-sub">${ents.length}명 자동 응모</div>
     <div class="rl-stage">${rlWheelHTML(ents,st,`<button class="rl-hub" id="drGo" ${btnOff?'disabled':''}>${hub}</button>`)}</div>
     <div class="ld-status" id="ldStatus">${status}</div>
-    <div class="ld-rewards"><div class="ld-rhead">이달의 행운 추첨<small>총 ${need||prizes.length}명 · 중복 당첨 없이</small></div>
+    <div class="ld-rewards"><div class="ld-rhead">이달의 행운 추첨</div>
       <div class="ld-grid" style="--n:${prizes.length}">${slots}</div></div>
     ${staff&&!done&&full&&ents.length?`<button class="btn" id="drSave" style="margin-top:14px">결과 저장하고 발표하기</button>`:''}
   </div><button class="btn ghost" id="drX" style="margin-top:10px">닫기</button>`;

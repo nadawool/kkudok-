@@ -1711,10 +1711,10 @@ function render(){
   const st=_drState, need=Math.min(3,ents.length), full=st.winners.length>=need;
   const slots=PRIZES.map((p,k)=>{const m=S.members[st.winners[k]];return `<div class="ld-reward ${m?'landed':''}" data-slot="${k}"><div class="ld-icon">${m?`<div class="rl-mini">${avatarTiny(m)}</div>`:ldIcon(p)}</div><b>${p==='book'?'책 1권':DRAW_PRIZE_INFO[p].label}</b><span class="ld-winner ${m?'won':''}">${m?escT(m.name)+' 님 당첨':['첫 번째 행운','두 번째 행운','마지막 행운'][k]}</span></div>`;}).join('');
   const hub=full?'완료':st.busy?'두근':`GO<small>${st.winners.length+1} / ${need}</small>`;
-  $('#sheet').innerHTML=`<div class="ld rl"><h3 class="ld-h rl-h">12월 행운의 룰렛</h3><div class="ld-sub">${ents.length}명 응모 · 중복 없이 ${need}명</div>
+  $('#sheet').innerHTML=`<div class="ld rl"><h3 class="ld-h rl-h">12월 행운의 룰렛</h3><div class="ld-sub">${ents.length}명 자동 응모</div>
   <div class="rl-stage">${rlWheelHTML(ents,st,`<button class="rl-hub" id="drGo" ${full?'disabled':''}>${hub}</button>`)}</div>
   <div class="ld-status" id="ldStatus">${full?'모두 뽑았어요! 처음부터 다시 해볼 수 있어요':'가운데 GO를 눌러 룰렛을 돌려요'}</div>
-  <div class="ld-rewards"><div class="ld-rhead">이달의 행운 추첨<small>총 ${need}명 · 중복 당첨 없이</small></div><div class="ld-grid" style="--n:3">${slots}</div></div></div>`;
+  <div class="ld-rewards"><div class="ld-rhead">이달의 행운 추첨</div><div class="ld-grid" style="--n:3">${slots}</div></div></div>`;
   $('#drGo').onclick=()=>{rlSound('click');spin();};
 }
 async function spin(){
