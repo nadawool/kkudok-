@@ -1471,6 +1471,15 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .sk-mini{width:22px;height:22px;border-radius:50%;overflow:hidden;background:var(--honey-s);border:1.5px solid #fff}
 .sk-ch span{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
 .sk-ch b{font-size:11px;font-weight:700;color:var(--honey-d);display:flex;align-items:center;gap:1px;white-space:nowrap}
+
+/* 모임 탭 (2026-12-05) */
+.fd-sec-h{margin-top:8px}
+.nm-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer}
+.nm-l{display:flex;align-items:center;gap:10px;min-width:0;color:var(--ink)}
+.nm-l>svg{flex:none;color:var(--sub)}
+.nm-l b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm-l small{display:block;font-size:12px;color:var(--soft);margin-top:1px}
+.nm-line>svg{flex:none;color:var(--soft)}
 </style>
 
 </head>
@@ -2428,7 +2437,7 @@ let tab='home';
 const TABMETA=[
   ['home','홈','M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'],
   ['checkin','출첵','M9 11l3 3 8-8M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
-  ['feed','피드','M4 6h16M4 12h16M4 18h10'],
+  ['feed','모임','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c.6-.3 1.3-.5 2-.5 3 0 6 2 6 5'],   // (2026-12-05) 피드 → 모임 탭 (탭 id는 'feed' 유지)
   ['shelf','책장','M3 20h18M4 5h3v15H4zM9 8h3v12H9zM14 7l3-.6 2.6 13-3 .6z'],
   ['dress','상점','M5 8h14l-1 12H6L5 8zM9 8V7a3 3 0 0 1 6 0v1']   // 상점(쇼핑백) — 탭 id는 기존 'dress' 유지
 ];
@@ -2669,14 +2678,14 @@ function meetCardHTML(){
   </div>`;
 }
 function bindMeetCard(){
-  $('#mtPrev')&&($('#mtPrev').onclick=()=>{meetM--;if(meetM<0){meetM=11;meetY--;}renderHome();});
-  $('#mtNext')&&($('#mtNext').onclick=()=>{meetM++;if(meetM>11){meetM=0;meetY++;}renderHome();});
+  $('#mtPrev')&&($('#mtPrev').onclick=()=>{meetM--;if(meetM<0){meetM=11;meetY--;}rerenderTab();});
+  $('#mtNext')&&($('#mtNext').onclick=()=>{meetM++;if(meetM>11){meetM=0;meetY++;}rerenderTab();});
   $('#mtAdd')&&($('#mtAdd').onclick=()=>openMeetForm(null));
-  document.querySelectorAll('#s-home [data-meet]').forEach(el=>el.onclick=()=>openMeetSheet(el.dataset.meet));
-  document.querySelectorAll('#s-home [data-join]').forEach(el=>el.onclick=e=>{e.stopPropagation();joinMeet(el.dataset.join);});
-  document.querySelectorAll('#s-home [data-leave]').forEach(el=>el.onclick=e=>{e.stopPropagation();leaveMeet(el.dataset.leave);});
-  document.querySelectorAll('#s-home [data-wait]').forEach(el=>el.onclick=e=>{e.stopPropagation();waitMeet(el.dataset.wait,true);});
-  document.querySelectorAll('#s-home [data-unwait]').forEach(el=>el.onclick=e=>{e.stopPropagation();waitMeet(el.dataset.unwait,false);});
+  document.querySelectorAll('#s-feed [data-meet]').forEach(el=>el.onclick=()=>openMeetSheet(el.dataset.meet));
+  document.querySelectorAll('#s-feed [data-join]').forEach(el=>el.onclick=e=>{e.stopPropagation();joinMeet(el.dataset.join);});
+  document.querySelectorAll('#s-feed [data-leave]').forEach(el=>el.onclick=e=>{e.stopPropagation();leaveMeet(el.dataset.leave);});
+  document.querySelectorAll('#s-feed [data-wait]').forEach(el=>el.onclick=e=>{e.stopPropagation();waitMeet(el.dataset.wait,true);});
+  document.querySelectorAll('#s-feed [data-unwait]').forEach(el=>el.onclick=e=>{e.stopPropagation();waitMeet(el.dataset.unwait,false);});
 }
 async function joinMeet(id){
   const col=meetCol(); if(!col){toast('지금은 참석 신청을 할 수 없어요');return;}
@@ -2998,10 +3007,10 @@ function bindVoteCard(){
   const ym=voteTargetYm();
   $('#bnAdd')&&($('#bnAdd').onclick=()=>openNomForm(ym,null));
   $('#bnOthers')&&($('#bnOthers').onclick=()=>openNomList(ym));
-  document.querySelectorAll('#s-home [data-vote]').forEach(el=>el.onclick=e=>{e.stopPropagation();castVote(el.dataset.vote,true);});
-  document.querySelectorAll('#s-home [data-unvote]').forEach(el=>el.onclick=e=>{e.stopPropagation();castVote(el.dataset.unvote,false);});
-  document.querySelectorAll('#s-home [data-pick]').forEach(el=>el.onclick=e=>{e.stopPropagation();pickNom(el.dataset.pick);});
-  document.querySelectorAll('#s-home .bn-row[data-nom]').forEach(el=>el.onclick=()=>openNomSheet(el.dataset.nom));
+  document.querySelectorAll('#s-feed [data-vote]').forEach(el=>el.onclick=e=>{e.stopPropagation();castVote(el.dataset.vote,true);});
+  document.querySelectorAll('#s-feed [data-unvote]').forEach(el=>el.onclick=e=>{e.stopPropagation();castVote(el.dataset.unvote,false);});
+  document.querySelectorAll('#s-feed [data-pick]').forEach(el=>el.onclick=e=>{e.stopPropagation();pickNom(el.dataset.pick);});
+  document.querySelectorAll('#s-feed .bn-row[data-nom]').forEach(el=>el.onclick=()=>openNomSheet(el.dataset.nom));
 }
 async function castVote(id,on){
   const n=(S.noms||[]).find(x=>x.id===id), col=nomCol(); if(!n||!col)return;
@@ -3142,6 +3151,7 @@ function renderFeed(){
   const meM=me();
   let list=feedFilteredList();
   $('#s-feed').innerHTML=`
+  ${feedMineOnly?'':`<div id="fdTop">${meetTabTopHTML()}</div><div class="hs-head fd-sec-h"><b>문장 피드</b></div>`}
   ${feedMineOnly?`<div class="fd-minebar">
     <b>내 글 모아보기</b>
     <button id="fdMineExit">전체 피드 ${chevR()}</button>
@@ -3166,7 +3176,7 @@ function renderFeed(){
     <button class="fd-bm ${feedSavedOnly?'on':''}" id="fdBm" title="저장한 글">${feedSavedOnly?ribbonIcon(true)+' 저장한 글':ribbonIcon(false)}</button>
   </div>
   <div id="fdList">${feedListHTML(list)}</div>`;
-  bindFeed();
+  bindFeed(); if(!feedMineOnly)bindMeetTabTop();
   // 백업해둔 댓글 입력값·커서·포커스 복원
   if(_keep){
     const inp=$('#fdList .fd-cinp[data-id="'+_keep.id+'"]');
@@ -3630,8 +3640,8 @@ function noticeTap(){   // 투표·일정 공지 → 홈 탭의 해당 카드로
   const it=_ntcItems[_ntcIdx]; if(!it||!it.go)return;
   if(it.go==='fee'){go('home');setTimeout(()=>{const c=document.querySelector('#s-home .fee-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},80);return;}   // 홈 맨 위 회비 카드
   if(it.go==='draw'){drawYm=it.ym;_drState=null;openDrawSheet();return;}   // 🍀 그 달 뽑기 결과 화면
-  go('home');
-  setTimeout(()=>{const el=document.querySelector(it.go==='vote'?'#s-home .bn-card':'#s-home .mt-card');
+  go('feed');
+  setTimeout(()=>{const el=document.querySelector(it.go==='vote'?'#s-feed .bn-card':'#s-feed .mt-card');
     if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);
 }
 setInterval(()=>{if(S&&S.meId)renderNotice();},60*1000);   // 12시간 지남 · 날짜 바뀜 반영
@@ -4142,7 +4152,7 @@ async function loadAlbum(){
   try{const qs=await col.orderBy('at','desc').limit(_albLimit).get();
     _alb={list:qs.docs.map(d=>Object.assign({id:d.id},d.data())),more:qs.size>=_albLimit};}
   catch(e){console.warn('album',e);_alb={list:[],more:false,err:true};}
-  _albBusy=false; if(S&&tab==='home')renderHome(); else if(albumMode&&S&&tab==='feed')renderFeed();
+  _albBusy=false; if(S&&(tab==='home'||tab==='feed'))rerenderTab();
 }
 function albumList(){const m=new Map();((_alb&&_alb.list)||[]).forEach(p=>m.set(p.id,p));(S.photosToday||[]).forEach(p=>m.set(p.id,p));
   return [...m.values()].filter(p=>!(_albDel.has(p.id))).sort((a,b)=>(b.at||0)-(a.at||0));}
@@ -4212,7 +4222,7 @@ function editPhoto(p){
       const upd={seats:(p.seats||[]).filter(x=>keep.has(x.id)),room,roomName,theme:roomTheme(roomName)};
       try{await photoCol().doc(p.id).update(upd);Object.assign(p,upd);
         if(_alb&&_alb.list){const q=_alb.list.find(x=>x.id===p.id);if(q)Object.assign(q,upd);}
-        toast('사진을 고쳤어요');openPhoto(p.id);if(tab==='home')renderHome();}
+        toast('사진을 고쳤어요');openPhoto(p.id);if(tab==='home'||tab==='feed')rerenderTab();}
       catch(e){console.warn(e);toast('저장하지 못했어요 · 규칙(사진 편집)을 확인해주세요');}
     };
   };
@@ -4263,10 +4273,66 @@ function bindHomeAlbum(){
   const box=$('#hAlb'); if(!box)return;
   box.querySelectorAll('.pol[data-pid]').forEach(el=>el.onclick=()=>openPhoto(el.dataset.pid));
   box.querySelectorAll('.alb-pg').forEach(b=>b.onclick=()=>{const n=+b.dataset.pg, total=Math.ceil(albumList().length/ALB_PER);
-    _albPage=n; if(n>=total&&_alb&&_alb.more){_albLimit+=ALB_PAGE;loadAlbum();} else renderHome();});
+    _albPage=n; if(n>=total&&_alb&&_alb.more){_albLimit+=ALB_PAGE;loadAlbum();} else rerenderTab();});
   requestAnimationFrame(()=>fitPolScenes(box));
 }
 
+/* ===== 👥 모임 탭 위쪽 (2026-12-05) — 홈에서 옮겨옴: 독서모임 달력 · 지정도서 · 멤버들이 읽는 책 · 독서방 앨범 · 완독 탑 · 독서 등급 (그 아래 문장 피드) ===== */
+function meetTabTopHTML(){
+  const members=activeMembers(), year=new Date().getFullYear();
+  // 2) 지금 멤버들이 읽는 책 — '출첵으로 진도를 찍은 책'만, 가장 최근에 출첵한 순.
+  //    예전엔 읽는 중(isReading)인 책을 전부 보여줘서, 그냥 등록만 해둔 책까지 다 떴음.
+  //    이제는 출첵 때 b.lastTs가 찍힌 책만 노출하고, lastTs(=마지막 출첵 시각) 최신순 정렬.
+  const reads=[];
+  members.forEach(m=>m.books.filter(b=>isReading(b)&&b.lastTs).forEach(b=>reads.push({m,b})));
+  reads.sort((x,y)=>(y.b.lastTs||0)-(x.b.lastTs||0));
+  const readsHTML=`<div class="home-sec fd-reads">   <!-- 피드에 있을 때처럼 작은 카드 (fd-reads 스타일) -->
+    <div class="hs-head"><b>지금 멤버들이 읽는 책</b>
+      ${reads.length?`<span class="hs-all" id="hbAll">전체보기 ${chevR()}</span>`:''}</div>
+    ${reads.length
+      ? `<div class="hb-row" id="hbRow">${reads.map(homeBookCard).join('')}</div>`
+      : `<div class="card"><div class="home-empty">아직 읽고 있는 책이 없어요<br>출첵 탭에서 책을 등록해보세요</div></div>`}
+  </div>`;
+
+  // 4) 올해 완독 → 책 탑 쌓기 (2026-12-05) · 2권 이상 · top10 · 권수만큼 책이 쌓임 · 옆으로 넘겨보기
+  const dnRows=withRanks(members.map(m=>({m,v:yearDone(m,year)})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v)).slice(0,10);
+  const doneHTML=`<div class="home-sec">
+    <div class="hs-head"><b>${year} 완독 탑${infoI(`${year}년에 완독한 책 수 · 2권 이상 · 상위 10명`)}</b><span class="hs-count">top10</span></div>
+    <div class="card bt-card">
+      ${dnRows.length?bookTowerHTML(dnRows)
+        :`<div class="home-empty">올해 2권 이상 완독한 멤버가 아직 없어요<br>첫 주인공이 되어보세요</div>`}
+    </div>
+  </div>`;
+
+  // 3.3) 누적 읽은 책 → 독서 등급 (2026-12-05) · 순위 대신 권수로 칭호 · 맨 아래 '다음 등급까지 n권'
+  const allBooksHTML=`<div class="home-sec">
+    <div class="hs-head"><b>독서 등급${infoI(`지금까지 완독한 책 수로 정해져요 · ${BOOK_TIERS.slice().reverse().map(t=>`${t.name} ${t.min}권~`).join(' · ')}`)}</b><span class="hs-count">지금까지 완독</span></div>
+    <div class="card bt-tiers">${bookTiersHTML(members)}</div>
+  </div>`;
+
+  _meetTabReads=reads;
+  return `<div class="home-sec">${meetCardHTML()}</div>`+voteCardHTML()+readsHTML+homeAlbumHTML()+doneHTML+allBooksHTML;
+}
+let _meetTabReads=[];
+function bindMeetTabTop(){
+  $('#hbAll')&&($('#hbAll').onclick=()=>openReadingAll(_meetTabReads));
+  $('#hbRow')&&$('#hbRow').querySelectorAll('.hb-card').forEach(c=>c.onclick=()=>{
+    const m=S.members[c.dataset.uid];if(!m)return;
+    const b=m.books.find(x=>x.id===c.dataset.bid);if(b)openBookView({m,b});
+  });
+  $('#s-feed').querySelectorAll('.bt-av[data-uid],.bt-tp[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
+  bindHomeAlbum(); bindMeetCard(); bindVoteCard();
+}
+/* 홈 맨 아래 — 다음 독서모임 한 줄 (누르면 모임 탭 달력으로) */
+function nextMeetHTML(){
+  const t=todayISO(), x=meetList().find(m=>(m.date||'')>=t);
+  if(!x)return `<div class="home-sec"><div class="card nm-line" id="nmGo"><span class="nm-l">${IC('calendar',18)}<span><b>독서모임</b><small>다음 일정은 모임 탭에서 확인해요</small></span></span>${chevR()}</div></div>`;
+  const cap=x.cap||MEET_CAP, a=(x.attendees||[]).length, mine=(x.attendees||[]).includes(S.meId);
+  return `<div class="home-sec"><div class="hs-head"><b>다음 독서모임</b></div><div class="card nm-line" id="nmGo"><span class="nm-l">${IC('calendar',18)}<span>
+    <b>${+x.date.slice(5,7)}/${+x.date.slice(8,10)}(${wdOf(x.date)})${x.time?' '+fmtTime(x.time):''} · ${escT(meetTitle(x))}</b>
+    <small>${MEET_SHORT[x.type]||'모임'} · 참석 ${a}/${cap}${mine?' · 나도 참석':''}</small></span></span>${chevR()}</div></div>`;
+}
+function rerenderTab(){({home:renderHome,checkin:renderCheckin,feed:renderFeed,shelf:renderShelf,club:renderClub,stats:renderStats,dress:renderDress}[tab]||renderHome)();}
 function renderHome(){
   refreshHeader();
   S.viewId=S.meId;
@@ -4297,20 +4363,6 @@ function renderHome(){
     </div></div>
   </div>`;
 
-  // 2) 지금 멤버들이 읽는 책 — '출첵으로 진도를 찍은 책'만, 가장 최근에 출첵한 순.
-  //    예전엔 읽는 중(isReading)인 책을 전부 보여줘서, 그냥 등록만 해둔 책까지 다 떴음.
-  //    이제는 출첵 때 b.lastTs가 찍힌 책만 노출하고, lastTs(=마지막 출첵 시각) 최신순 정렬.
-  const reads=[];
-  members.forEach(m=>m.books.filter(b=>isReading(b)&&b.lastTs).forEach(b=>reads.push({m,b})));
-  reads.sort((x,y)=>(y.b.lastTs||0)-(x.b.lastTs||0));
-  const readsHTML=`<div class="home-sec fd-reads">   <!-- 피드에 있을 때처럼 작은 카드 (fd-reads 스타일) -->
-    <div class="hs-head"><b>지금 멤버들이 읽는 책</b>
-      ${reads.length?`<span class="hs-all" id="hbAll">전체보기 ${chevR()}</span>`:''}</div>
-    ${reads.length
-      ? `<div class="hb-row" id="hbRow">${reads.map(homeBookCard).join('')}</div>`
-      : `<div class="card"><div class="home-empty">아직 읽고 있는 책이 없어요<br>출첵 탭에서 책을 등록해보세요</div></div>`}
-  </div>`;
-
   // 3) 연속 독서 랭킹 (1일은 제외하고 2일 이상만 노출)
   const stRows=withRanks(members.map(m=>({m,v:streak(m)})).filter(r=>r.v>1).sort((a,b)=>b.v-a.v));
   const stMax=Math.max(1,...stRows.map(r=>r.v));
@@ -4322,12 +4374,6 @@ function renderHome(){
     </div>
   </div>`;
 
-  // 3.3) 누적 읽은 책 → 독서 등급 (2026-12-05) · 순위 대신 권수로 칭호 · 맨 아래 '다음 등급까지 n권'
-  const allBooksHTML=`<div class="home-sec">
-    <div class="hs-head"><b>독서 등급${infoI(`지금까지 완독한 책 수로 정해져요 · ${BOOK_TIERS.slice().reverse().map(t=>`${t.name} ${t.min}권~`).join(' · ')}`)}</b><span class="hs-count">지금까지 완독</span></div>
-    <div class="card bt-tiers">${bookTiersHTML(members)}</div>
-  </div>`;
-
   // 3.5) 누적 독서시간 랭킹 (디스코드 음성방에서 읽은 누적 시간 · totalMinutes>0만 · 상위 15명)
   const tmRows=withRanks(members.map(m=>({m,v:minTotal(m)})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v)).slice(0,15);
   const tmMax=Math.max(1,...tmRows.map(r=>r.v));
@@ -4336,16 +4382,6 @@ function renderHome(){
     <div class="card">
       ${tmRows.length?tmRows.map(r=>rankRow(r,tmMax,'','time',fmtDur(r.v))).join('')
         :`<div class="home-empty">아직 읽은 시간이 없어요<br>디스코드 음성방에서 함께 읽어보세요</div>`}
-    </div>
-  </div>`;
-
-  // 4) 올해 완독 → 책 탑 쌓기 (2026-12-05) · 2권 이상 · top10 · 권수만큼 책이 쌓임 · 옆으로 넘겨보기
-  const dnRows=withRanks(members.map(m=>({m,v:yearDone(m,year)})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v)).slice(0,10);
-  const doneHTML=`<div class="home-sec">
-    <div class="hs-head"><b>${year} 완독 탑${infoI(`${year}년에 완독한 책 수 · 2권 이상 · 상위 10명`)}</b><span class="hs-count">top10</span></div>
-    <div class="card bt-card">
-      ${dnRows.length?bookTowerHTML(dnRows)
-        :`<div class="home-empty">올해 2권 이상 완독한 멤버가 아직 없어요<br>첫 주인공이 되어보세요</div>`}
     </div>
   </div>`;
 
@@ -4365,16 +4401,12 @@ function renderHome(){
               <div class="rf-meta"><span>${IC('heart',13)} ${(p.likes||[]).length}</span><span>${IC('msg',13)} ${(p.comments||[]).length}</span></div>
             </div>
           </div>`;}).join('')}</div>`
-      : `<div class="card"><div class="home-empty">아직 공유된 문장이 없어요<br>피드 탭에서 첫 문장을 나눠보세요</div></div>`}
+      : `<div class="card"><div class="home-empty">아직 공유된 문장이 없어요<br>모임 탭에서 첫 문장을 나눠보세요</div></div>`}
   </div>`;
 
-  $('#s-home').innerHTML=feeHomeHTML()+miniRoomHTML(members)+attHTML+streakHTML+readsHTML+monthStatusHTML(members)+drawHomeHTML()+`<div class="home-sec">${meetCardHTML()}</div>`+voteCardHTML()+homeAlbumHTML()+doneHTML+allBooksHTML; // (최근 피드 섹션 제거)
+  $('#s-home').innerHTML=feeHomeHTML()+miniRoomHTML(members)+attHTML+streakHTML+monthStatusHTML(members)+drawHomeHTML()+nextMeetHTML();   // (2026-12-05) 모임·지정도서·읽는 책·앨범·완독 탑·독서 등급은 '모임' 탭으로 // (최근 피드 섹션 제거)
 
-  $('#hbAll')&&($('#hbAll').onclick=()=>openReadingAll(reads));
-  $('#hbRow')&&$('#hbRow').querySelectorAll('.hb-card').forEach(c=>c.onclick=()=>{
-    const m=S.members[c.dataset.uid];if(!m)return;
-    const b=m.books.find(x=>x.id===c.dataset.bid);if(b)openBookView({m,b});
-  });
+  $('#nmGo')&&($('#nmGo').onclick=()=>{go('feed');setTimeout(()=>{const el=document.querySelector('#s-feed .mt-card');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);});
   $('#rfAll')&&($('#rfAll').onclick=()=>go('feed'));
   $('#rfList')&&$('#rfList').querySelectorAll('.rf-item').forEach(el=>el.onclick=()=>go('feed'));
   $('#s-home').querySelectorAll('.att-m,.mr-seat[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
@@ -4390,9 +4422,6 @@ function renderHome(){
     openOv();
     $('#sheet').querySelectorAll('.rb-li').forEach(li=>li.onclick=()=>{closeOv();setTimeout(()=>openMemberProfile(li.dataset.uid),250);});
   });
-  bindHomeAlbum();
-  bindMeetCard();
-  bindVoteCard();
   bindDrawHome();
   bindMyFee();
   applyPresenceDots();
@@ -7179,7 +7208,7 @@ function openNotifSheet(){
     const unread=(ev.ts||0)>t; // 마지막 확인 이후면 안읽음 강조
     const icon=ev.type==='rest'?MOON_SVG(18):IC(({meet:'calendar',vote:'vote',draw:'confetti',fee:'card',gift:'gift',post:'sparkle',comment:'msg'})[ev.type]||'book',18);
     const ttl=(ev.type==='draw'||ev.type==='vote'||ev.type==='meet')?'':ev.type==='fee'?'님 회비 입금':ev.type==='rest'?'님 쉬어가기':ev.type==='gift'?'님 교환 신청':ev.type==='post'?'님의 새 문장':ev.type==='comment'?'님이 내 글에 댓글':'님 완독';
-    const subDef=ev.type==='done'?'책장에 꽂혔어요':'피드에서 확인해요';
+    const subDef=ev.type==='done'?'책장에 꽂혔어요':'모임 탭 피드에서 확인해요';
     return `
     <div class="nti ${unread?'unread':''}" data-type="${ev.type}" data-uid="${uid}" data-pid="${ev.pid||''}">
       <div class="ic ${ev.type}">${icon}</div>
@@ -7197,7 +7226,8 @@ function openNotifSheet(){
     closeOv();
     if(el.dataset.type==='gift'){ openGiftAdmin(); return; }
     if(el.dataset.type==='fee'||el.dataset.type==='rest'){ feeAdminYm=null; openFeeAdmin(); return; }
-    if(el.dataset.type==='draw'||el.dataset.type==='vote'||el.dataset.type==='meet'){ go('home'); return; }
+    if(el.dataset.type==='draw'){ go('home'); return; }
+    if(el.dataset.type==='vote'||el.dataset.type==='meet'){ go('feed'); return; }
     if(el.dataset.type==='done'){
       const uid=el.dataset.uid;
       if(uid&&S.members[uid]){S.viewId=uid;go('shelf');return;}
