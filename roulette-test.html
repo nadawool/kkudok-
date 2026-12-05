@@ -1572,7 +1572,7 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" id="rst">처음부터 다시</button><button class="btn ghost" id="more">인원 바꾸기 (<span id="cnt">8</span>명)</button></div>
 <div class="card" style="padding:14px;margin-top:10px">
   <div style="font-size:13px;font-weight:700;margin-bottom:8px">축하음 고르기 <span style="font-weight:500;color:#86827A;font-size:12px">· 누르면 들려요 · 고른 소리가 당첨 팝업에 나와요</span></div>
-  <div class="snd" id="snd"><button data-k="fanfare" class="on">A 팡파레</button><button data-k="xylo">B 실로폰 띠리링</button><button data-k="levelup">C 게임 레벨업</button><button data-k="chime">D 딩동댕 차임</button><button data-k="applause">E 박수 짝짝</button></div>
+  <div class="snd" id="snd"><button data-k="tada" class="on">보낸 소리 (타다)</button><button data-k="fanfare">A 팡파레</button><button data-k="xylo">B 실로폰 띠리링</button><button data-k="levelup">C 게임 레벨업</button><button data-k="chime">D 딩동댕 차임</button><button data-k="applause">E 박수 짝짝</button></div>
   <div style="font-size:13px;font-weight:700;margin:14px 0 8px">한 칸 뒤로 <span style="font-weight:500;color:#86827A;font-size:12px">· 지나쳤다가 한 칸 뒤로 돌아오기</span></div>
   <div class="snd" id="bk"><button data-p=".3" class="on">가끔 (30%)</button><button data-p="1">항상 (테스트)</button><button data-p="0">안 함</button></div>
 </div>
@@ -1613,10 +1613,13 @@ function rlWheelHTML(ents,st,hubHTML){
     <div class="rl-stand"></div>`;
 }
 
-let _rlAC=null, RL_CELE='fanfare';   // 당첨 팝업 축하음 (fanfare·xylo·levelup·chime·applause)
+let _rlAC=null, RL_CELE='tada', _rlTada=null, _rlTadaLoading=false;   // 당첨 팝업 축하음 (fanfare·xylo·levelup·chime·applause)
 function rlSound(kind){
   try{
     _rlAC=_rlAC||new (window.AudioContext||window.webkitAudioContext)(); const ac=_rlAC; if(ac.state==='suspended')ac.resume();
+    if(!_rlTada&&!_rlTadaLoading){_rlTadaLoading=true;   // 축하음 파일(sounds/tada.mp3)을 미리 받아 둠 — 버튼 누를 때 오디오가 열려 있어야 아이폰에서도 나와요
+      fetch('sounds/tada.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{_rlTada=buf;}).catch(()=>{_rlTadaLoading=false;});}
+    if(kind==='tada'){if(_rlTada){const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;src.buffer=_rlTada;src.connect(g);g.connect(ac.destination);src.start();return;} kind='fanfare';}
     const t=ac.currentTime, beep=(f,st,dur,type,vol,f2)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+dur);
       g.gain.setValueAtTime(0.0001,t+st);g.gain.exponentialRampToValueAtTime(vol,t+st+.005);g.gain.exponentialRampToValueAtTime(0.0001,t+st+dur);o.connect(g);g.connect(ac.destination);o.start(t+st);o.stop(t+st+dur+.02);};
     if(kind==='click'){beep(880,0,.07,'square',.12,440);beep(1320,.03,.05,'triangle',.08);}

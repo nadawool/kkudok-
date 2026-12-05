@@ -4996,10 +4996,13 @@ function rlWheelHTML(ents,st,hubHTML){
     <div class="rl-stand"></div>`;
 }
 /* 🔊 효과음 (Web Audio · 파일 없이 합성) — click: 버튼 / tick: 칸 넘어갈 때 / win: 당첨 */
-let _rlAC=null, RL_CELE='fanfare';   // 당첨 팝업 축하음 (fanfare·xylo·levelup·chime·applause)
+let _rlAC=null, RL_CELE='tada', _rlTada=null, _rlTadaLoading=false;   // 당첨 팝업 축하음 (fanfare·xylo·levelup·chime·applause)
 function rlSound(kind){
   try{
     _rlAC=_rlAC||new (window.AudioContext||window.webkitAudioContext)(); const ac=_rlAC; if(ac.state==='suspended')ac.resume();
+    if(!_rlTada&&!_rlTadaLoading){_rlTadaLoading=true;   // 축하음 파일(sounds/tada.mp3)을 미리 받아 둠 — 버튼 누를 때 오디오가 열려 있어야 아이폰에서도 나와요
+      fetch('sounds/tada.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{_rlTada=buf;}).catch(()=>{_rlTadaLoading=false;});}
+    if(kind==='tada'){if(_rlTada){const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;src.buffer=_rlTada;src.connect(g);g.connect(ac.destination);src.start();return;} kind='fanfare';}
     const t=ac.currentTime, beep=(f,st,dur,type,vol,f2)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+dur);
       g.gain.setValueAtTime(0.0001,t+st);g.gain.exponentialRampToValueAtTime(vol,t+st+.005);g.gain.exponentialRampToValueAtTime(0.0001,t+st+dur);o.connect(g);g.connect(ac.destination);o.start(t+st);o.stop(t+st+dur+.02);};
     if(kind==='click'){beep(880,0,.07,'square',.12,440);beep(1320,.03,.05,'triangle',.08);}
