@@ -1410,6 +1410,20 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .rest-sh .rs-rules{text-align:left;background:#F7F4EE;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:12px;color:var(--sub);line-height:1.8;word-break:keep-all}
 .rest-sh .rs-rules b{font-weight:600;color:var(--ink)}
 .rest-sh .btn{width:100%}
+
+/* 완주 현황 C안 (2026-12-05) */
+.mtn-card .mtn{margin:-4px -6px 0;border-radius:14px;overflow:hidden;background:#FDFBF7}
+.mtn svg.mtn-mt{left:0;width:100%}
+.mtn svg.mtn-flag{width:24px;height:34px}
+.mtn-row .rc-av{flex:0 0 22px;width:22px;height:22px;border-width:1.5px}
+.mtn-lab{left:10px;font-size:10px;font-weight:600;color:#A39E95}
+.mtn-lab.me{color:var(--honey-d);font-weight:700}
+.mtn-band{position:absolute;left:0;right:0;top:0}
+.mtn-st{position:absolute;font-size:8px;font-weight:400;color:#9AA6D8}
+.mtn svg.mtn-pl{left:auto;right:14px;top:8px;width:34px;height:34px}
+.mtn svg.mtn-cl{width:44px;height:20px}
+.mtn-zone{position:absolute;left:10px;font-size:11px;font-weight:600}
+.mtn-bn{margin-left:5px;font-size:10px;font-weight:700;color:#fff;background:rgba(35,34,32,.5);border-radius:8px;padding:1px 6px;white-space:nowrap}
 </style>
 
 </head>
@@ -4379,38 +4393,50 @@ function raceLineHTML(rows){
     <div class="rc-foot"><span>${myN!=null?`나 <b>${myN}일</b>${myN>G?` · 완주! 보너스 +${myN-G}일`:myN===G?' · 완주!':` · 깃발까지 ${G-myN}일`}`:''}</span>
       <button class="rc-toggle" id="mqsTog">${_mqsOpen?'목록 접기':'목록 보기'}</button></div></div>`;
 }
-/* ⛰️ 출석 현황 — 산 오르기 (2026-12-01~) · 같은 날짜는 한 줄로 나란히 · 많이 출석할수록 위 줄 · 15일 = 정상(깃발)
-   · 아무도 없는 날짜는 줄을 만들지 않음 · 한 줄 MTN_MAX명 넘으면 +n(누르면 명단) · 산은 아래 베이지 → 정상 주황 그라데이션 */
+/* ⛰️ 완주 현황 — 산 오르기 C안 (2026-12-05) · 1~15일 15칸을 처음부터 다 그림(줄 간격 20px) · 같은 날짜는 한 줄로 나란히
+   · 15일 = 정상(깃발) · 15일을 넘긴 사람이 생기면 그때 산 위로 하늘(16~22일)·우주(23일~)가 열림 — 사람이 있는 날만 줄 + 'N일' 태그
+   · 0일은 산 맨 아래 · 왼쪽 숫자는 5·10·15와 내 날짜만 · 한 줄 MTN_MAX명 넘으면 +n(누르면 명단) */
 const MTN_MAX=9;
 function mountainHTML(rows){
-  const G=MONTH_GOAL, AV=26, ROW=29, TOP=56, Y0=TOP+(rows.some(r=>r.n>=G)?50:12);
-  const byN=new Map(); rows.forEach(r=>{const k=Math.min(r.n,G);if(!byN.has(k))byN.set(k,[]);byN.get(k).push(r);});
-  const days=[...byN.keys()].filter(k=>k<G).sort((a,b)=>b-a);
-  const H=Math.max(TOP+170,Y0+Math.max(0,days.length-1)*ROW+AV/2+10);   // 줄이 적어도 산 모양이 보이게 최소 높이
-  const yOf=r=>H-AV/2-10-(days.length-1-r)*ROW;   // 줄은 산 아래쪽부터 채움 (적으면 위가 비어 '오르는 중'처럼 보임)
+  const G=MONTH_GOAL, AV=22, ROW=20, SKY_TOP=22;
+  const byN=new Map(); rows.forEach(r=>{const k=r.n;if(!byN.has(k))byN.set(k,[]);byN.get(k).push(r);});
+  const bonus=[...byN.keys()].filter(k=>k>G).sort((a,b)=>a-b);
+  const sky=bonus.filter(k=>k<=SKY_TOP), space=bonus.filter(k=>k>SKY_TOP);
+  const SPACE=space.length?space.length*28+40:0, SKY=sky.length?sky.length*28+30:0, HEAD=52;
+  const TOPP=SPACE+SKY+HEAD, H=TOPP+(G+1)*ROW+12;
+  const yOf=n=>n<=G?TOPP+(G-n)*ROW+ROW-4:n<=SKY_TOP?SPACE+SKY-18-sky.indexOf(n)*28:SPACE-20-space.indexOf(n)*28;
   const myN=(rows.find(r=>r.m.id===S.meId)||{}).n;
   const rowHTML=(v,y,k)=>{
-    v=v.slice().sort((a,b)=>(b.m.id===S.meId)-(a.m.id===S.meId)||b.n-a.n);   // 나는 맨 앞 · 정상은 많이 출석한 순
-    const shown=v.slice(0,MTN_MAX), extra=v.length-shown.length, ov=shown.length>7?-9:-4;
-    return `<div class="mtn-row" style="top:${y-AV/2}px">${shown.map((r,i)=>`<div class="rc-av${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}" style="margin-left:${i?ov:0}px;z-index:${30-i}">${avatarTiny(r.m)}</div>`).join('')}${extra>0?`<span class="rc-more" data-day="${k}" data-uids="${v.map(r=>r.m.id).reverse().join(',')}">+${extra}</span>`:''}</div>`;
+    v=v.slice().sort((a,b)=>(b.m.id===S.meId)-(a.m.id===S.meId)||b.n-a.n);   // 나는 맨 앞
+    const shown=v.slice(0,MTN_MAX), extra=v.length-shown.length, ov=shown.length>7?-8:-5;
+    return `<div class="mtn-row" style="top:${y-AV/2}px">${shown.map((r,i)=>`<div class="rc-av${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}" style="margin-left:${i?ov:0}px;z-index:${30-i}">${avatarTiny(r.m)}</div>`).join('')}${extra>0?`<span class="rc-more" data-day="${k}" data-uids="${v.map(r=>r.m.id).reverse().join(',')}">+${extra}</span>`:''}${k>G?`<span class="mtn-bn">${k}일</span>`:''}</div>`;
   };
-  const top=byN.get(G)||[];
-  const body=days.map((k,r)=>{const y=yOf(r);
-    return `<span class="mtn-lab${k===myN?' me':''}" style="top:${y}px">${k}일</span>${rowHTML(byN.get(k),y,k)}`;}).join('');
-  const lines=days.map((k,r)=>`<line x1="0" x2="100" y1="${yOf(r)}" y2="${yOf(r)}" stroke="#fff" stroke-opacity=".7" stroke-width="1" stroke-dasharray="1.5 3" vector-effect="non-scaling-stroke"/>`).join('');
+  const body=[...byN.keys()].sort((a,b)=>a-b).map(k=>rowHTML(byN.get(k),yOf(k),k)).join('');
+  const labs=[5,10,15].filter(n=>n!==myN).map(n=>`<span class="mtn-lab" style="top:${yOf(n)}px">${n}</span>`).join('')+(myN!=null&&myN<=G?`<span class="mtn-lab me" style="top:${yOf(myN)}px">${myN}</span>`:'');
+  const MH=H-TOPP+14;
+  const lines=Array.from({length:G},(_,i)=>i+1).map(n=>`<line x1="0" x2="100" y1="${yOf(n)-TOPP+14}" y2="${yOf(n)-TOPP+14}" stroke="#fff" stroke-opacity=".75" stroke-width="1" stroke-dasharray="1.5 3" vector-effect="non-scaling-stroke"/>`).join('');
+  let deco='';
+  if(bonus.length)deco+=`<div class="mtn-band" style="height:${TOPP}px;background:linear-gradient(#E3E7F6 0%,#EAF2FA ${Math.round(SPACE/TOPP*100)}%,#FDFBF7 100%)"></div>`;
+  if(space.length){
+    deco+=[[30,10],[62,24],[84,40],[44,SPACE-16],[76,SPACE-30]].map(([l,t])=>`<b class="mtn-st" style="left:${l}%;top:${t}px">✦</b>`).join('');
+    deco+=`<svg class="mtn-pl" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8" fill="#fff" stroke="#7D8AC4" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="16" ry="5" fill="none" stroke="#7D8AC4" stroke-width="1.5" transform="rotate(-18 20 20)"/></svg>`;
+    deco+=`<span class="mtn-zone" style="top:8px;color:#7D8AC4">우주</span>`;
+  }
+  if(sky.length){
+    const cl=(l,t)=>`<svg class="mtn-cl" viewBox="0 0 48 22" style="left:${l}%;top:${t}px" aria-hidden="true"><path d="M10 20h28a7 7 0 0 0 0-14 10 10 0 0 0-19-2A8 8 0 0 0 10 20z" fill="#fff" stroke="#B9CBE3" stroke-width="1.3"/></svg>`;
+    deco+=cl(5,SPACE+SKY-30)+cl(76,SPACE+10)+`<span class="mtn-zone" style="top:${SPACE+6}px;color:#7FA3C9">하늘</span>`;
+  }
+  const foot=myN==null?'':myN<G?`나 <b>${myN}일</b> · 완주까지 ${G-myN}일`:myN===G?`나 <b>${myN}일</b> · 완주!`:`나 <b>${myN}일</b> · 완주! ${myN>SKY_TOP?'우주':'하늘'}로 +${myN-G}일`;
   return `<div class="card rc-card mtn-card">
-    <div class="mtn" style="height:${H}px">
-      <svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px" aria-hidden="true">
-        <defs><linearGradient id="mtnG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FBF6EE"/><stop offset=".5" stop-color="#F7C08A"/><stop offset="1" stop-color="#E07B2C"/></linearGradient></defs>
-        <path d="M0 ${H} L50 ${TOP-6} L100 ${H} Z" fill="url(#mtnG)"/>
-        ${lines}
+    <div class="mtn" style="height:${H}px">${deco}
+      <svg class="mtn-mt" viewBox="0 0 100 ${MH}" preserveAspectRatio="none" style="top:${TOPP-14}px;height:${MH}px" aria-hidden="true">
+        <defs><linearGradient id="mtnG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FBF6EE"/><stop offset=".55" stop-color="#F7C08A"/><stop offset="1" stop-color="#E07B2C"/></linearGradient></defs>
+        <path d="M0 ${MH} L50 0 L100 ${MH} Z" fill="url(#mtnG)"/>${lines}
       </svg>
-      <svg class="mtn-flag" viewBox="0 0 30 42" aria-hidden="true"><line x1="1" y1="1" x2="1" y2="42" stroke="#232220" stroke-width="2"/><rect x="2" y="2" width="24" height="16" fill="#fff" stroke="#232220" stroke-width="1"/><rect x="2" y="2" width="4" height="4" fill="#232220"/><rect x="10" y="2" width="4" height="4" fill="#232220"/><rect x="18" y="2" width="4" height="4" fill="#232220"/><rect x="6" y="6" width="4" height="4" fill="#232220"/><rect x="14" y="6" width="4" height="4" fill="#232220"/><rect x="22" y="6" width="4" height="4" fill="#232220"/><rect x="2" y="10" width="4" height="4" fill="#232220"/><rect x="10" y="10" width="4" height="4" fill="#232220"/><rect x="18" y="10" width="4" height="4" fill="#232220"/><rect x="6" y="14" width="4" height="4" fill="#232220"/><rect x="14" y="14" width="4" height="4" fill="#232220"/><rect x="22" y="14" width="4" height="4" fill="#232220"/></svg>
-      <span class="mtn-top">${G}일 정상</span>
-      ${top.length?rowHTML(top,TOP+14,G):''}
-      ${body}
+      <svg class="mtn-flag" style="top:${TOPP-46}px" viewBox="0 0 30 42" aria-hidden="true"><line x1="1" y1="1" x2="1" y2="42" stroke="#232220" stroke-width="2"/><rect x="2" y="2" width="24" height="16" fill="#fff" stroke="#232220" stroke-width="1"/><rect x="2" y="2" width="4" height="4" fill="#232220"/><rect x="10" y="2" width="4" height="4" fill="#232220"/><rect x="18" y="2" width="4" height="4" fill="#232220"/><rect x="6" y="6" width="4" height="4" fill="#232220"/><rect x="14" y="6" width="4" height="4" fill="#232220"/><rect x="22" y="6" width="4" height="4" fill="#232220"/><rect x="2" y="10" width="4" height="4" fill="#232220"/><rect x="10" y="10" width="4" height="4" fill="#232220"/><rect x="18" y="10" width="4" height="4" fill="#232220"/><rect x="6" y="14" width="4" height="4" fill="#232220"/><rect x="14" y="14" width="4" height="4" fill="#232220"/><rect x="22" y="14" width="4" height="4" fill="#232220"/></svg><span class="mtn-top" style="top:${TOPP-44}px">${G}일 완주</span>
+      ${labs}${body}
     </div>
-    <div class="rc-foot"><span>${myN!=null?`나 <b>${myN}일</b>${myN>G?` · 정상! 보너스 +${myN-G}일`:myN===G?' · 정상 도착!':` · 정상까지 ${G-myN}일`}`:''}</span>
+    <div class="rc-foot"><span>${foot}</span>
       <button class="rc-toggle" id="mqsTog">${_mqsOpen?'목록 접기':'목록 보기'}</button></div>
   </div>`;
 }
