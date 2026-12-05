@@ -1480,6 +1480,18 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .nm-l b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nm-l small{display:block;font-size:12px;color:var(--soft);margin-top:1px}
 .nm-line>svg{flex:none;width:16px;height:16px;color:var(--soft)}
+
+/* 책장 탭 독서 등급 한 줄 + 랭킹 시트 (2026-12-05) */
+.lv-line{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.lv-badge{flex:none;font-size:13px;font-weight:700;border-radius:12px;padding:8px 10px}
+.lv-mid{flex:1;min-width:0}.lv-mid b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.lv-mid small{display:block;font-size:12px;color:var(--soft);margin-top:1px}.lv-mid .bt-bar{margin-top:6px}
+.lv-go{flex:none;display:flex;align-items:center;gap:1px;font-size:12px;font-weight:600;color:var(--sub)}
+.lv-go svg{width:14px;height:14px}
+.lv-tabs{display:grid;grid-template-columns:1fr 1fr;background:#F1ECE3;border-radius:12px;padding:3px}
+.lv-tabs button{border:0;background:none;height:34px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer}
+.lv-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lv-hint{font-size:11px;color:var(--soft);text-align:center;margin:8px 0 6px;word-break:keep-all}
 </style>
 
 </head>
@@ -4311,9 +4323,34 @@ function meetTabTopHTML(){
   </div>`;
 
   _meetTabReads=reads;
-  return `<div class="home-sec">${meetCardHTML()}</div>`+voteCardHTML()+readsHTML+homeAlbumHTML()+doneHTML+allBooksHTML;
+  _rankDone=dnRows; return `<div class="home-sec">${meetCardHTML()}</div>`+voteCardHTML()+readsHTML+homeAlbumHTML();   // 완독 탑·독서 등급은 책장 탭 '독서 랭킹' 시트로 (2026-12-05)
 }
-let _meetTabReads=[];
+let _meetTabReads=[], _rankDone=null;
+/* 📚 책장 탭 맨 위 — 내 독서 등급 한 줄 (누르면 독서 랭킹 시트) */
+function lvLineHTML(m){
+  const n=doneBooks(m).length, cur=BOOK_TIERS.find(t=>n>=t.min), nx=BOOK_TIERS.slice().reverse().find(t=>t.min>n);
+  const from=cur?cur.min:0, pct=nx?Math.round((n-from)/(nx.min-from)*100):100;
+  const sub=!cur?`${nx.min}권 완독하면 ${nx.name}이 돼요`:nx?`${nx.name}까지 ${nx.min-n}권`:'최고 등급이에요';
+  return `<div class="card lv-line" id="lvLine">${cur?`<span class="lv-badge" style="background:${cur.bg};color:${cur.fg}">${cur.name}</span>`:`<span class="lv-badge" style="background:#F1ECE3;color:var(--soft)">등급 전</span>`}
+    <div class="lv-mid"><b>지금까지 ${n}권 완독</b><small>${sub}</small><div class="bt-bar"><i style="width:${pct}%"></i></div></div>
+    <span class="lv-go">랭킹 ${chevR()}</span></div>`;
+}
+/* 독서 랭킹 시트 — [2026 완독 탑 | 독서 등급] */
+function openRankSheet(t){
+  const year=new Date().getFullYear(), members=activeMembers();
+  const rows=withRanks(members.map(m=>({m,v:yearDone(m,year)})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v)).slice(0,10);
+  const body=t===0?(rows.length?`<div class="bt-card" style="padding:0">${bookTowerHTML(rows)}</div>`:`<div class="home-empty">올해 2권 이상 완독한 멤버가 아직 없어요<br>첫 주인공이 되어보세요</div>`)
+    :`<div class="bt-tiers" style="padding:0">${bookTiersHTML(members)}</div>`;
+  $('#sheet').innerHTML=`<h3>독서 랭킹</h3>
+    <div class="lv-tabs"><button class="${t===0?'on':''}" data-t="0">${year} 완독 탑</button><button class="${t===1?'on':''}" data-t="1">독서 등급</button></div>
+    <div class="lv-hint">${t===0?`${year}년에 완독한 책 수 · 2권 이상 · 상위 10명`:`지금까지 완독한 책 수로 정해져요 · ${BOOK_TIERS.slice().reverse().map(x=>`${x.name} ${x.min}권~`).join(' · ')}`}</div>
+    <div style="padding-top:4px">${body}</div>
+    <button class="btn ghost" id="rkX" style="margin-top:14px">닫기</button>`;
+  if(!$('#ov').classList.contains('on'))openOv();
+  $('#rkX').onclick=closeOv;
+  $('#sheet').querySelectorAll('.lv-tabs button').forEach(b=>b.onclick=()=>openRankSheet(+b.dataset.t));
+  $('#sheet').querySelectorAll('.bt-av[data-uid],.bt-tp[data-uid]').forEach(el=>el.onclick=()=>{closeOv();setTimeout(()=>openMemberProfile(el.dataset.uid),250);});
+}
 function bindMeetTabTop(){
   $('#hbAll')&&($('#hbAll').onclick=()=>openReadingAll(_meetTabReads));
   $('#hbRow')&&$('#hbRow').querySelectorAll('.hb-card').forEach(c=>c.onclick=()=>{
@@ -5272,7 +5309,7 @@ function renderShelf(){
   const years=shelfYears(m);
   if(shelfYear!=='all'&&!years.includes(shelfYear))shelfYear='all';
   const fcnt=filterCount();
-  $('#s-shelf').innerHTML=`
+  $('#s-shelf').innerHTML=`${isMe()?lvLineHTML(m):''}
   <div class="card">
     <div class="sec-t">${m.name}님의 책장 · 완독 ${done.length}권</div>
     <div class="shelfwrap" id="shelfG"></div>
@@ -5306,6 +5343,7 @@ function renderShelf(){
   </div>
   <div id="blist"></div>`;
   if(isMe())$('#addBook').onclick=()=>openBookSheet();
+  $('#lvLine')&&($('#lvLine').onclick=()=>openRankSheet(0));
   $('#viewMembers').onclick=openMemberPicker;
   $('#seg').querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>{shelfFilter=c.dataset.f;renderShelf();});
   $('#fltBtn').onclick=openFilterSheet;
