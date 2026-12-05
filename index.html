@@ -4394,7 +4394,7 @@ function raceLineHTML(rows){
       <button class="rc-toggle" id="mqsTog">${_mqsOpen?'목록 접기':'목록 보기'}</button></div></div>`;
 }
 /* ⛰️ 완주 현황 — 산 오르기 C안 (2026-12-05) · 1~15일 15칸을 처음부터 다 그림(줄 간격 20px) · 같은 날짜는 한 줄로 나란히
-   · 15일 = 정상(깃발) · 15일을 넘긴 사람이 생기면 그때 산 위로 하늘(16~22일)·우주(23일~)가 열림 — 사람이 있는 날만 줄 + 'N일' 태그
+   · 15일 = 정상(깃발) · 산 위로 하늘(16~22일)·우주(23일~)를 처음부터 펼쳐 둠 — 사람이 있는 날만 줄 + 'N일' 태그
    · 0일은 산 맨 아래 · 왼쪽 숫자는 5·10·15와 내 날짜만 · 한 줄 MTN_MAX명 넘으면 +n(누르면 명단) */
 const MTN_MAX=9;
 function mountainHTML(rows){
@@ -4402,7 +4402,7 @@ function mountainHTML(rows){
   const byN=new Map(); rows.forEach(r=>{const k=r.n;if(!byN.has(k))byN.set(k,[]);byN.get(k).push(r);});
   const bonus=[...byN.keys()].filter(k=>k>G).sort((a,b)=>a-b);
   const sky=bonus.filter(k=>k<=SKY_TOP), space=bonus.filter(k=>k>SKY_TOP);
-  const SPACE=space.length?space.length*28+40:0, SKY=sky.length?sky.length*28+30:0, HEAD=52;
+  const SPACE=Math.max(70,space.length*28+40), SKY=Math.max(96,sky.length*28+30), HEAD=52;   // 하늘·우주는 처음부터 펼쳐 둠(빈 하늘도 보이게)
   const TOPP=SPACE+SKY+HEAD, H=TOPP+(G+1)*ROW+12;
   const yOf=n=>n<=G?TOPP+(G-n)*ROW+ROW-4:n<=SKY_TOP?SPACE+SKY-18-sky.indexOf(n)*28:SPACE-20-space.indexOf(n)*28;
   const myN=(rows.find(r=>r.m.id===S.meId)||{}).n;
@@ -4416,13 +4416,13 @@ function mountainHTML(rows){
   const MH=H-TOPP+14;
   const lines=Array.from({length:G},(_,i)=>i+1).map(n=>`<line x1="0" x2="100" y1="${yOf(n)-TOPP+14}" y2="${yOf(n)-TOPP+14}" stroke="#fff" stroke-opacity=".75" stroke-width="1" stroke-dasharray="1.5 3" vector-effect="non-scaling-stroke"/>`).join('');
   let deco='';
-  if(bonus.length)deco+=`<div class="mtn-band" style="height:${TOPP}px;background:linear-gradient(#E3E7F6 0%,#EAF2FA ${Math.round(SPACE/TOPP*100)}%,#FDFBF7 100%)"></div>`;
-  if(space.length){
+  deco+=`<div class="mtn-band" style="height:${TOPP}px;background:linear-gradient(#E3E7F6 0%,#EAF2FA ${Math.round(SPACE/TOPP*100)}%,#FDFBF7 100%)"></div>`;
+  {
     deco+=[[30,10],[62,24],[84,40],[44,SPACE-16],[76,SPACE-30]].map(([l,t])=>`<b class="mtn-st" style="left:${l}%;top:${t}px">✦</b>`).join('');
     deco+=`<svg class="mtn-pl" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8" fill="#fff" stroke="#7D8AC4" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="16" ry="5" fill="none" stroke="#7D8AC4" stroke-width="1.5" transform="rotate(-18 20 20)"/></svg>`;
     deco+=`<span class="mtn-zone" style="top:8px;color:#7D8AC4">우주</span>`;
   }
-  if(sky.length){
+  {
     const cl=(l,t)=>`<svg class="mtn-cl" viewBox="0 0 48 22" style="left:${l}%;top:${t}px" aria-hidden="true"><path d="M10 20h28a7 7 0 0 0 0-14 10 10 0 0 0-19-2A8 8 0 0 0 10 20z" fill="#fff" stroke="#B9CBE3" stroke-width="1.3"/></svg>`;
     deco+=cl(5,SPACE+SKY-30)+cl(76,SPACE+10)+`<span class="mtn-zone" style="top:${SPACE+6}px;color:#7FA3C9">하늘</span>`;
   }
