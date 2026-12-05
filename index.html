@@ -399,7 +399,7 @@ button.hs-tag{cursor:pointer}
 .mt-seat.empty .av{border:1.5px dashed #D9D2C5;display:grid;place-items:center;color:#C9C3B8;font-size:17px}
 .mt-seat span{font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mt-seat.empty span{color:#B5AFA4;font-weight:500}
-.mt-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mt-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .mt-seg button{height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:500;color:var(--sub);cursor:pointer;font-family:inherit}
 .mt-seg button.on{background:var(--honey);border-color:var(--honey);color:#fff;font-weight:600}
 /* ---- 💳 회비 (fee-) ---- */
@@ -1450,6 +1450,27 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .bt-nx{margin-top:8px;background:#F7F4EE;border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub)}
 .bt-nx b{color:var(--ink);font-weight:700}
 .bt-bar{height:5px;background:#EFE9DF;border-radius:4px;margin-top:6px;overflow:hidden}.bt-bar i{display:block;height:100%;background:var(--honey);border-radius:4px}
+
+/* 연속 독서 시상대 (2026-12-05) */
+.sk-card{padding:16px 14px 12px}
+.sk-podium{display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.sk-pd{flex:0 0 92px;display:flex;flex-direction:column;align-items:center}
+.sk-pt{display:flex;flex-direction:column;align-items:center;margin-bottom:6px}
+.sk-cr{display:block;margin-bottom:-3px;position:relative;z-index:2}
+.sk-av{border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.12);background:var(--honey-s);cursor:pointer}
+.sk-av.me{border-color:var(--honey-d)}
+.sk-nm{font-size:12px;font-weight:600;color:var(--ink);margin-top:4px;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-v{font-size:13px;font-weight:700;color:#A0521A}
+.sk-pb{width:100%;border-radius:10px 10px 0 0;display:flex;justify-content:center;padding-top:6px;box-sizing:border-box}
+.sk-pb em{font-style:normal;font-size:15px;font-weight:700;color:#C9A57E}
+.sk-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-top:1px solid #F1ECE3;padding-top:10px}
+.sk-chips::-webkit-scrollbar{display:none}
+.sk-ch{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:#F7F4EE;border-radius:20px;padding:3px 9px 3px 4px;cursor:pointer}
+.sk-ch.me{background:#FCEBD8}
+.sk-ch em{font-style:normal;font-size:11px;font-weight:700;color:var(--soft);min-width:12px;text-align:center}
+.sk-mini{width:22px;height:22px;border-radius:50%;overflow:hidden;background:var(--honey-s);border:1.5px solid #fff}
+.sk-ch span{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
+.sk-ch b{font-size:11px;font-weight:700;color:var(--honey-d);display:flex;align-items:center;gap:1px;white-space:nowrap}
 </style>
 
 </head>
@@ -2542,25 +2563,26 @@ function applyFeedSearch(v){
    · 참석: 누구나 · 정원은 등록하는 운영진이 정함(기본 8명 · 2~30명) · 선착순 · 취소하면 뒷사람이 자동으로 앞당겨짐
    · 토론(지정·자유독서) 10회 이상 참여 → 회비 면제 대상 + 👑 토론왕 배지 */
 const MEET_CAP=8, MEET_CAP_MIN=2, MEET_CAP_MAX=30, DEBATE_GOAL=10;   // MEET_CAP = 등록할 때 기본 정원
-const MEET_TYPES={topic:'주제 토크 (주토)',free:'자유 독서 (자독)',assigned:'지정 독서 (지독)',off:'오프모임'};
-const MEET_SHORT={topic:'주토',free:'자독',assigned:'지독',off:'오프'};
+const MEET_TYPES={topic:'주제 토크 (주토)',free:'자유 독서 (자독)',assigned:'지정 독서 (지독)',off:'오프모임',etc:'온라인 모임'};
+const MEET_SHORT={topic:'주토',free:'자독',assigned:'지독',off:'오프',etc:'온라인'};
+const hasMeetName=t=>t==='off'||t==='etc';   // 이름을 직접 적는 모임(오프·온라인) — 이름은 offTitle에 저장
 let meetY=null, meetM=null;
 function meetCol(){return window._fb?window._fb.db.collection('rooms').doc(window._fb.roomId).collection('meetups'):null;}
 function roomDoc(){return window._fb?window._fb.db.collection('rooms').doc(window._fb.roomId):null;}
 function isStaff(){return !!(S&&S.meId&&(S.meId===S.ownerId||(S.staff||[]).includes(S.meId)));}
 function isStaffId(id){return !!(id&&(id===S.ownerId||(S.staff||[]).includes(id)));}
 function meetList(){return (S.meets||[]).slice().sort((a,b)=>((a.date||'')+(a.time||''))<((b.date||'')+(b.time||''))?-1:1);}
-function isDebate(t){return !!MEET_TYPES[t];}
+function isDebate(t){return !!MEET_TYPES[t]&&t!=='etc';}   // 온라인 모임(송년회 등 가벼운 모임)은 토론왕 횟수에 안 셈
 /* 📝 발제문: 운영진이 일정에 붙인 노션 페이지 (없으면 아카이빙 메인) · 오프모임은 발제 없음 */
 const ARCHIVE_URL='https://app.notion.com/p/3eb8cb37f41281d68755eba74f7df124';
-function meetHasPrep(x){return x&&x.type!=='off';}
+function meetHasPrep(x){return x&&!hasMeetName(x.type);}
 function safeUrl(u){u=(u||'').trim();return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:'';}
 function meetPrepUrl(x){return safeUrl(x&&x.notionUrl)||ARCHIVE_URL;}
 /* 카드·배너에 보일 모임 제목: 지정독서=책 제목 · 주제 토크=주제 · 그 외=모임 종류 */
 function meetTitle(x){
   if(x.type==='assigned'&&x.bookTitle)return ''+x.bookTitle;
   if(x.type==='topic'&&x.topic)return ''+x.topic;
-  if(x.type==='off'&&x.offTitle)return ''+x.offTitle;
+  if(hasMeetName(x.type)&&x.offTitle)return ''+x.offTitle;
   return (MEET_TYPES[x.type]||'독서모임').replace(/ \(.+\)$/,'');
 }
 function meetPrepHTML(x,st){
@@ -2628,7 +2650,7 @@ function meetCardHTML(){
     const sub=`${wdOf(x.date)} · ${fmtTime(x.time)}${x.type==='assigned'&&x.bookAuthor?` · ${escT(x.bookAuthor)}`:''}${st!=='past'&&wn?` · 대기 ${wn}명`:''}`;
     return `<div class="mt-row ${off?'off':''}" data-meet="${x.id}">
       <div class="mt-date"><span>${+x.date.slice(5,7)}월</span><b>${+x.date.slice(8,10)}</b></div>
-      <div class="mt-info">${(x.type==='assigned'&&x.bookTitle)||(x.type==='topic'&&x.topic)||(x.type==='off'&&x.offTitle)?`<span class="mt-kind">${MEET_TYPES[x.type]}</span>`:''}<b>${escT(meetTitle(x))}</b><small>${sub}</small>
+      <div class="mt-info">${(x.type==='assigned'&&x.bookTitle)||(x.type==='topic'&&x.topic)||(hasMeetName(x.type)&&x.offTitle)?`<span class="mt-kind">${MEET_TYPES[x.type]}</span>`:''}<b>${escT(meetTitle(x))}</b><small>${sub}</small>
         <div class="mt-prog"><div><i style="width:${Math.round(Math.min(1,a.length/cap)*100)}%"></i></div><span>${a.length}/${cap}</span></div></div>
       ${meetBtnHTML(x)}</div>`;
   }).join('');
@@ -2750,7 +2772,7 @@ function openMeetSheet(id){
     <div style="display:flex;gap:14px;align-items:center;margin:4px 0 14px">
       <div class="mt-date" style="width:62px;height:66px;${st==='past'?'background:#EFEBE4;color:var(--soft)':''}"><span>${+x.date.slice(5,7)}월</span><b style="font-size:26px">${+x.date.slice(8,10)}</b><span>${wdOf(x.date)}</span></div>
       <div style="min-width:0"><div style="font-size:12px;font-weight:600;color:var(--honey-d)">${MEET_TYPES[x.type]||'독서모임'}</div>
-        <div style="font-size:19px;font-weight:600;line-height:1.3">${x.type==='assigned'&&x.bookTitle?escT(x.bookTitle):x.type==='topic'&&x.topic?escT(x.topic):x.type==='off'&&x.offTitle?escT(x.offTitle):(MEET_TYPES[x.type]||'독서모임')}</div>
+        <div style="font-size:19px;font-weight:600;line-height:1.3">${x.type==='assigned'&&x.bookTitle?escT(x.bookTitle):x.type==='topic'&&x.topic?escT(x.topic):hasMeetName(x.type)&&x.offTitle?escT(x.offTitle):(MEET_TYPES[x.type]||'독서모임')}</div>
         <div style="font-size:13px;color:var(--sub)">${fmtTime(x.time)}${x.bookAuthor?` · ${escT(x.bookAuthor)}`:''}</div></div>
     </div>
     ${x.note?`<div style="background:#F7F4EE;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.6;color:#4A4640;white-space:pre-line;margin-bottom:14px">${escT(x.note)}</div>`:''}
@@ -2794,9 +2816,9 @@ function openMeetForm(x){
       <div class="searchres" id="mfsres" style="display:none"></div></div>
     <div class="field" id="mfTopicWrap" style="display:${_mtType==='topic'?'':'none'}"><label for="mfTopic">토크 주제</label>
       <input id="mfTopic" maxlength="40" placeholder="예: AI는 진짜 친구인가" value="${esc2(x&&x.topic||'')}" autocomplete="off" style="${inp}"></div>
-    <div class="field" id="mfOffWrap" style="display:${_mtType==='off'?'':'none'}"><label for="mfOff">모임 이름</label>
-      <input id="mfOff" maxlength="30" placeholder="예: 이태원 한강 모임" value="${esc2(x&&x.offTitle||'')}" autocomplete="off" style="${inp}"></div>
-    <div class="field" id="mfUrlWrap" style="display:${_mtType==='off'?'none':''}"><label for="mfUrl">노션 페이지 링크 <span style="font-weight:500">(선택)</span></label>
+    <div class="field" id="mfOffWrap" style="display:${hasMeetName(_mtType)?'':'none'}"><label for="mfOff">모임 이름</label>
+      <input id="mfOff" maxlength="30" placeholder="${_mtType==='etc'?'예: 꾸독 송년회':'예: 이태원 한강 모임'}" value="${esc2(x&&x.offTitle||'')}" autocomplete="off" style="${inp}"></div>
+    <div class="field" id="mfUrlWrap" style="display:${hasMeetName(_mtType)?'none':''}"><label for="mfUrl">노션 페이지 링크 <span style="font-weight:500">(선택)</span></label>
       <input id="mfUrl" type="url" inputmode="url" placeholder="https://app.notion.com/p/..." value="${esc2(x&&x.notionUrl||'')}" autocomplete="off" style="${inp}">${urlHint}</div>
     <div class="field"><label for="mfNote">발제문 · 안내 · 장소 <span style="font-weight:500">(선택)</span></label>
       <textarea id="mfNote" rows="3" maxlength="800" style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:#FCFBF8;resize:vertical;font-family:inherit">${x?escT(x.note||''):''}</textarea></div>
@@ -2814,8 +2836,8 @@ function openMeetForm(x){
     _mtType=b.dataset.t;$('#mfType').querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));
     $('#mfBookWrap').style.display=_mtType==='assigned'?'':'none';
     $('#mfTopicWrap').style.display=_mtType==='topic'?'':'none';
-    $('#mfOffWrap').style.display=_mtType==='off'?'':'none';
-    $('#mfUrlWrap').style.display=_mtType==='off'?'none':'';fillWinner();});
+    $('#mfOffWrap').style.display=hasMeetName(_mtType)?'':'none'; $('#mfOff').placeholder=_mtType==='etc'?'예: 꾸독 송년회':'예: 이태원 한강 모임';
+    $('#mfUrlWrap').style.display=hasMeetName(_mtType)?'none':'';fillWinner();});
   const bi=$('#mfBook');
   const fillWinner=()=>{   // 지정독서: 그 달 투표 선정 도서가 있으면 자동으로 채움
     if(_mtType!=='assigned'||(_mtBook.t||'').trim())return;
@@ -2838,7 +2860,7 @@ function openMeetForm(x){
     const id=x?x.id:('mt'+Date.now().toString(36));
     const data={id,type:_mtType,date,time,note:$('#mfNote').value.trim(),cap:_mtCap,
       bookTitle:_mtType==='assigned'?_mtBook.t:'',bookAuthor:_mtType==='assigned'?_mtBook.a:'',bookCover:_mtType==='assigned'?_mtBook.c:'',
-      topic:_mtType==='topic'?topic:'',offTitle:_mtType==='off'?offTitle:'',notionUrl:_mtType==='off'?'':safeUrl(urlRaw)};
+      topic:_mtType==='topic'?topic:'',offTitle:hasMeetName(_mtType)?offTitle:'',notionUrl:hasMeetName(_mtType)?'':safeUrl(urlRaw)};
     if(!x){data.attendees=[];data.createdBy=S.meId;data.createdAt=Date.now();}
     let pro=0;
     try{
@@ -4294,8 +4316,8 @@ function renderHome(){
   const stMax=Math.max(1,...stRows.map(r=>r.v));
   const streakHTML=`<div class="home-sec">
     <div class="hs-head"><b>연속 독서 랭킹</b></div>
-    <div class="card">
-      ${stRows.length?stRows.map(r=>rankRow(r,stMax,'일','streak')).join('')
+    <div class="card sk-card">
+      ${stRows.length?streakPodiumHTML(stRows)
         :`<div class="home-empty">아직 연속 독서 중인 멤버가 없어요<br>오늘 출첵으로 첫 불씨를 켜보세요</div>`}
     </div>
   </div>`;
@@ -4358,7 +4380,7 @@ function renderHome(){
   $('#s-home').querySelectorAll('.att-m,.mr-seat[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
   bindMiniRoom();
   $('#mqsTog')&&($('#mqsTog').onclick=()=>{_mqsOpen=!_mqsOpen;$('#mqsList').style.display=_mqsOpen?'':'none';$('#mqsTog').textContent=_mqsOpen?'목록 접기':'목록 보기';});
-  $('#s-home').querySelectorAll('.rc-av[data-uid],.rl-ch[data-uid],.bt-av[data-uid],.bt-tp[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
+  $('#s-home').querySelectorAll('.rc-av[data-uid],.rl-ch[data-uid],.bt-av[data-uid],.bt-tp[data-uid],.sk-av[data-uid],.sk-ch[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
   $('#s-home').querySelectorAll('.rc-more[data-uids]').forEach(el=>el.onclick=()=>{   // 보드 칸: 1명=프로필, 여러 명=명단
     const ids=el.dataset.uids.split(',').filter(Boolean); if(!ids.length)return;
     if(ids.length===1){openMemberProfile(ids[0]);return;}
@@ -4386,7 +4408,7 @@ function monthStatusHTML(members){
   const t=todayISO(), ym=t.slice(0,7), mon=+t.slice(5,7), y=+t.slice(0,4);
   const meIn=!!(me()&&(me().reads||[]).includes(t));                       // 오늘 이미 출석했으면 오늘은 빼고 셈
   const left=new Date(y,mon,0).getDate()-(+t.slice(8,10))+(meIn?0:1);
-  const rows=members.map(m=>({m,n:monthCount(m,ym)})).sort((a,b)=>b.n-a.n||cmpJoin(a.m,b.m));
+  const rows=members.filter(m=>!isRestMonth(m,ym)).map(m=>({m,n:monthCount(m,ym)})).sort((a,b)=>b.n-a.n||cmpJoin(a.m,b.m));   // 쉬어가는 멤버는 숨김
   const doneN=rows.filter(r=>r.n>=MONTH_GOAL).length;
   const sub=ym<MQ_START?`${+MQ_START.slice(5)}월부터 월 ${MONTH_GOAL}일 필수`:`완주 ${doneN}명 · 남은 ${left}일`;
   return `<div class="home-sec">
@@ -5078,6 +5100,20 @@ function openBookView({m,b}){
 function minTotal(m){var n=Number(m&&m.totalMinutes);return isFinite(n)&&n>0?Math.floor(n):0;}
 function fmtDur(min){min=Math.floor(min);var h=Math.floor(min/60),mm=min%60;return h>0?(mm>0?h+'시간 '+mm+'분':h+'시간'):mm+'분';}
 /* 📚 올해 완독 탑 — 권수만큼 책등을 쌓음 (책 색은 멤버·순서로 고정) */
+/* 👑 연속 독서 랭킹 — 시상대 (2026-12-05 A안) · 1~3위 금·은·동 왕관 + 시상대 · 4위부터 칩(옆으로 넘겨보기) */
+const CROWN_SVG=(c,sz)=>`<svg class="sk-cr" width="${sz}" height="${Math.round(sz*.75)}" viewBox="0 0 32 24" aria-hidden="true"><path d="M3 20 L5 6 L11 13 L16 3 L21 13 L27 6 L29 20 Z" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="5" cy="5" r="2" fill="${c}"/><circle cx="16" cy="2.6" r="2" fill="${c}"/><circle cx="27" cy="5" r="2" fill="${c}"/></svg>`;
+function streakPodiumHTML(rows){
+  const top=rows.slice(0,3), rest=rows.slice(3);
+  const CR=['#E8A93A','#A9B1BC','#C98A5B'], PB=['#FBE9D2','#F6EADB','#F8EFE6'], PH=[70,48,34];
+  const order=top.length===1?[0]:top.length===2?[1,0]:[1,0,2];   // 가운데가 1위
+  const pod=order.map(i=>{const r=top[i], big=i===0;
+    return `<div class="sk-pd"><div class="sk-pt">${CROWN_SVG(CR[r.rank-1]||CR[2],big?26:20)}
+      <div class="sk-av${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}" style="width:${big?44:36}px;height:${big?44:36}px">${avatarTiny(r.m)}</div>
+      <span class="sk-nm">${escT(r.m.name)}</span><b class="sk-v">${r.v}일</b></div>
+      <div class="sk-pb" style="height:${PH[i]}px;background:${PB[i]}"><em>${r.rank}</em></div></div>`;}).join('');
+  const chips=rest.length?`<div class="sk-chips">${rest.map(r=>`<div class="sk-ch${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}"><em>${r.rank}</em><div class="sk-mini">${avatarTiny(r.m)}</div><span>${escT(r.m.name)}</span><b>${FLAME_SVG(12)}${r.v}일</b></div>`).join('')}</div>`:'';
+  return `<div class="sk-podium">${pod}</div>${chips}`;
+}
 const BT_COLORS=['#E07B2C','#F2C76A','#8FAAD6','#9CC3A8','#E9A38E','#B9A5E0','#C9B79C'];
 function bookTowerHTML(rows){
   const max=Math.max(...rows.map(r=>r.v)), per=Math.max(3,Math.min(7.5,120/max));   // 한 권 높이(px) — 많이 읽은 사람이 있으면 얇아짐
