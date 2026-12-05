@@ -1523,6 +1523,37 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .mcoin.on{background:var(--honey);color:#fff;border:0;box-shadow:none}
 .mcoin.cur{border:1.5px dashed var(--honey);color:var(--honey-d)}
 .hr-card{padding:12px 14px 14px}
+
+/* 🎡 행운의 룰렛 (2026-12-05) — 플랫 */
+.rl .rl-h{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700!important;color:var(--ink)!important}
+.rl-stage{position:relative;width:min(290px,100%);margin:12px auto 0}
+.rl-box{position:relative;width:100%;aspect-ratio:1}
+.rl-rim,.rl-wheel svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rl-wheel{position:absolute;inset:0;will-change:transform}
+.rl-seg{stroke:#F1C796;stroke-width:1}
+.rl-seg.won{fill:#F2994A}
+.rl-seg.flash{animation:rlFlash .5s ease-in-out 3}
+@keyframes rlFlash{50%{fill:#FFD08A}}
+.rl-bulb.b1{fill:#FFF3D6}.rl-bulb.b2{fill:#FFD08A}
+.rl-box .rl-bulb{animation:rlBulb 1.2s steps(1) infinite}.rl-box .rl-bulb.b2{animation-delay:.6s}
+.rl-box.spin .rl-bulb{animation-duration:.24s}.rl-box.spin .rl-bulb.b2{animation-delay:.12s}
+@keyframes rlBulb{50%{fill:#fff;opacity:.55}}
+.rl-lab{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none}
+.rl-face{width:var(--fs);height:var(--fs);border-radius:50%;overflow:hidden;border:2px solid #fff;background:var(--honey-s);box-sizing:border-box}
+.rl-face .tinyav{width:100%;height:100%}
+.rl-nm{font-size:var(--ns);font-weight:700;color:#8A5A2B;white-space:nowrap;line-height:1.1}
+.rl-lab.won .rl-nm{color:#fff}
+.rl-pin{position:absolute;left:50%;top:-10px;width:26px;height:34px;margin-left:-13px;z-index:3;transform-origin:50% 6px}
+.rl-pin.tick{animation:rlTick .12s ease-out}
+@keyframes rlTick{35%{transform:rotate(-20deg)}}
+.rl-hub{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #fff;background:#232220;color:#fff;font-family:inherit;font-weight:700;font-size:15px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;cursor:pointer;padding:0}
+.rl-hub small{font-size:10px;font-weight:600;opacity:.75}
+.rl-hub:disabled{background:var(--honey);cursor:default}
+.rl-hub:not(:disabled):active{transform:translate(-50%,-50%) scale(.94)}
+.rl-stand{width:84px;height:20px;margin:-6px auto 0;background:#E8873A;clip-path:polygon(24% 0,76% 0,100% 100%,0 100%)}
+.rl-mini{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid #fff;background:var(--honey-s);box-shadow:0 0 0 2px var(--honey);animation:ldLand .55s ease-out}
+.rl-mini .tinyav{width:100%;height:100%}
+.rl .ld-status{margin:8px 4px 14px}
 </style>
 
 </head>
@@ -4896,51 +4927,118 @@ function openDrawSheet(){
   const ym=drawYm, mon=+ym.slice(5,7), t=todayISO();
   const done=(S.draws||[]).find(d=>d.ym===ym);
   const ents=done?done.entrants.map(id=>S.members[id]).filter(Boolean):drawEntrants(ym);
-  if(!_drState||_drState.ym!==ym)_drState={ym,winners:done?done.winners.slice():[],busy:false,layout:ldLayout(ents.length)};
+  if(!_drState||_drState.ym!==ym)_drState={ym,winners:done?done.winners.slice():[],busy:false,rot:0};
   const st=_drState, L=st.layout;
   const prizes=done?drawPrizes(done):DRAW_PRIZES, need=done?done.winners.length:Math.min(prizes.length,ents.length);
   const ready=canDrawYm(ym), full=st.winners.length>=need;
-  const balls=ents.map((m,i)=>ldBallHTML(m,i,L.R,L.pts[i].x,L.pts[i].y,st.winners.includes(m.id))).join('');
   const slots=prizes.map((_,k)=>{
-    const uid=st.winners[k], m=S.members[uid], i=ents.findIndex(x=>x.id===uid), p=prizes[k]||'coffee';
+    const uid=st.winners[k], m=S.members[uid], p=prizes[k]||'coffee';
     return `<div class="ld-reward ${m?'landed':''}" data-slot="${k}">
-      <div class="ld-icon">${m?`<div class="ld-ball ld-mini" style="--c:${LD_COLORS[i%LD_COLORS.length]}">${escT(m.name)}</div>`:ldIcon(p)}</div>
+      <div class="ld-icon">${m?`<div class="rl-mini">${avatarTiny(m)}</div>`:ldIcon(p)}</div>
       <b>${DRAW_PRIZE_INFO[p].label}</b>
       <span class="ld-winner ${m?'won':''}">${m?escT(m.name)+' 님 당첨':k===prizes.length-1&&k>0?'마지막 행운':['첫 번째 행운','두 번째 행운','세 번째 행운'][k]}</span></div>`;
   }).join('');
-  const btnTxt=done?'완료<small>DONE</small>':!ents.length?'없음<small>EMPTY</small>':!ready?'말일<small>WAIT</small>':!staff?'대기<small>WAIT</small>':full?'완료<small>DONE</small>':st.busy?'두근<small>DRAWING</small>':`뽑기<small>${st.winners.length?`${st.winners.length+1} / ${need}`:'PUSH'}</small>`;
+  const hub=done?'완료':!ents.length?'없음':!ready?'말일':!staff?'대기':full?'완료':st.busy?'두근':`GO<small>${st.winners.length+1} / ${need}</small>`;
   const btnOff=!staff||done||!ents.length||!ready||full||st.busy;
   const status=done?`${mon}월 추첨이 끝났어요 · 결과가 발표됐어요`
     :!ents.length?`${mon}월에 ${MONTH_GOAL}일 이상 출석한 멤버가 없어요`
     :!ready?`매월 말일에 추첨해요 · 지금 ${ents.length}명 응모 중`
     :!staff?`${ents.length}명 응모 완료 · 운영진이 곧 추첨해요`
     :full?'모두 뽑았어요 · 아래 버튼으로 결과를 발표해요'
-    :`${ents.length}명의 꾸준함이 모였어요 · 버튼을 눌러 행운을 뽑아요`;
-  $('#sheet').innerHTML=`<div class="ld">
+    :`가운데 GO를 눌러 룰렛을 돌려요`;
+  const tip=`${mon}월에 ${MONTH_GOAL}일 이상 출석하면 자동 응모돼요\n매월 말일 운영진이 룰렛을 돌려 중복 없이 ${need||prizes.length}명을 뽑아요\n책은 당첨자 MY 탭에서 직접 골라 신청하고, 캐시는 당첨자 앱에 자동으로 들어가요\n결과는 한 번만 저장돼요`;
+  $('#sheet').innerHTML=`<div class="ld rl">
     <div class="ld-top"><button class="ld-nav" id="drPrev" aria-label="이전 달">‹</button>
-      <div class="ld-date"><i></i>${+ym.slice(0,4)}년 ${mon}월 행운의 뽑기</div>
+      <div class="ld-date"><i></i>${+ym.slice(0,4)}년 ${mon}월</div>
       <button class="ld-nav" id="drNext" aria-label="다음 달" ${ym>=t.slice(0,7)?'disabled':''}>›</button></div>
-    <h3 class="ld-h" style="margin-top:16px!important">열심히 읽은 당신! 받아라!</h3>
-    <div class="ld-sub">${mon}월 ${MONTH_GOAL}일 이상 출석 · ${ents.length}명 자동 응모 · 중복 없이 ${need||prizes.length}명</div>
-    <div class="ld-stage" id="ldStage"><div class="ld-machine" id="ldMachine">
-      <div class="ld-cap">KKUDOK</div>
-      <div class="ld-globe" id="ldGlobe">${balls}</div>
-      <div class="ld-base"><button class="ld-draw" id="drGo" ${btnOff?'disabled':''}>${btnTxt}</button></div>
-      <div class="ld-shadow"></div>
-    </div></div>
+    <h3 class="ld-h rl-h">${mon}월 행운의 룰렛${infoI(tip)}</h3>
+    <div class="ld-sub">${ents.length}명 응모 · 중복 없이 ${need||prizes.length}명</div>
+    <div class="rl-stage">${rlWheelHTML(ents,st,`<button class="rl-hub" id="drGo" ${btnOff?'disabled':''}>${hub}</button>`)}</div>
     <div class="ld-status" id="ldStatus">${status}</div>
     <div class="ld-rewards"><div class="ld-rhead">이달의 행운 추첨<small>총 ${need||prizes.length}명 · 중복 당첨 없이</small></div>
       <div class="ld-grid" style="--n:${prizes.length}">${slots}</div></div>
     ${staff&&!done&&full&&ents.length?`<button class="btn" id="drSave" style="margin-top:14px">결과 저장하고 발표하기</button>`:''}
-    <p class="ld-note">결과는 한 번만 저장돼요 · 책은 당첨자 MY 탭에 들어가 직접 책을 골라 신청하고,<br>50캐시·10캐시는 당첨자 앱에 자동으로 들어가요</p>
   </div><button class="btn ghost" id="drX" style="margin-top:10px">닫기</button>`;
   openOv();
-  ldFit();
   $('#drX').onclick=()=>{if(st.busy)return;_ldGen++;closeOv();};
-  $('#drPrev').onclick=()=>{if(st.busy)return;drawYm=ymAdd(drawYm,-1);openDrawSheet();};
-  $('#drNext').onclick=()=>{if(st.busy)return;drawYm=ymAdd(drawYm,1);openDrawSheet();};
-  $('#drGo').onclick=()=>{if(staff)ldDrawOne(ents,need,prizes);};
+  $('#drPrev').onclick=()=>{if(st.busy)return;drawYm=ymAdd(drawYm,-1);_drState=null;openDrawSheet();};
+  $('#drNext').onclick=()=>{if(st.busy)return;drawYm=ymAdd(drawYm,1);_drState=null;openDrawSheet();};
+  $('#drGo').onclick=()=>{if(staff){rlSound('click');rlSpinOne(ents,need,prizes);}};
   $('#drSave')&&($('#drSave').onclick=()=>saveDraw(ym,ents.map(m=>m.id),st.winners.slice()));
+}
+/* 🎡 행운의 룰렛 (2026-12-05) — 플랫 · 테두리 전구 · 칸마다 얼굴+이름 · 당첨 칸은 주황
+   회전각 st.rot(도, 시계방향) · 위쪽 바늘 아래 칸 = 중심각+rot ≡ 0 */
+function rlWheelHTML(ents,st,hubHTML){
+  const n=ents.length, C=150, R=124, seg=n?360/n:360;
+  const big=n<=8, mid=n<=14, fs=big?30:mid?24:18, ns=big?11:mid?10:0, rr=n<=4?78:n<=10?86:96;
+  const pt=(ang,r)=>{const a=(ang-90)*Math.PI/180;return [C+r*Math.cos(a),C+r*Math.sin(a)];};
+  let segs='';
+  if(n===1)segs=`<circle cx="${C}" cy="${C}" r="${R}" class="rl-seg${st.winners.includes(ents[0].id)?' won':''}" fill="#FDE3C2"/>`;
+  else if(n>1)ents.forEach((m,i)=>{const [x0,y0]=pt(i*seg,R),[x1,y1]=pt((i+1)*seg,R);
+    segs+=`<path class="rl-seg${st.winners.includes(m.id)?' won':''}" data-i="${i}" d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${seg>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${i%2?'#FFF7EC':'#FDE3C2'}"/>`;});
+  else segs=`<circle cx="${C}" cy="${C}" r="${R}" fill="#FFF7EC"/>`;
+  const bulbs=Array.from({length:24},(_,k)=>{const [x,y]=pt(k*15,138);return `<circle class="rl-bulb ${k%2?'b2':'b1'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/>`;}).join('');
+  const labs=ents.map((m,i)=>{const [x,y]=pt((i+.5)*seg,rr);
+    return `<div class="rl-lab${st.winners.includes(m.id)?' won':''}" data-uid="${m.id}" style="left:${(x/3).toFixed(2)}%;top:${(y/3).toFixed(2)}%;--fs:${fs}px;--ns:${ns}px"><div class="rl-face">${avatarTiny(m)}</div>${ns?`<span class="rl-nm">${escT(m.name)}</span>`:''}</div>`;}).join('');
+  return `<div class="rl-box"><svg class="rl-rim" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="148" fill="#F2994A"/>${bulbs}<circle cx="150" cy="150" r="127" fill="#E07B2C"/></svg>
+    <div class="rl-wheel" id="rlWheel" style="transform:rotate(${st.rot||0}deg);--r:${-(st.rot||0)}deg"><svg viewBox="0 0 300 300" aria-hidden="true">${segs}</svg>${labs}</div>
+    <svg class="rl-pin" id="rlPin" viewBox="0 0 26 34" aria-hidden="true"><path d="M2 2h22L13 32z" fill="#232220" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>${hubHTML||''}</div>
+    <div class="rl-stand"></div>`;
+}
+/* 🔊 효과음 (Web Audio · 파일 없이 합성) — click: 버튼 / tick: 칸 넘어갈 때 / win: 당첨 */
+let _rlAC=null;
+function rlSound(kind){
+  try{
+    _rlAC=_rlAC||new (window.AudioContext||window.webkitAudioContext)(); const ac=_rlAC; if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime, beep=(f,st,dur,type,vol,f2)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+dur);
+      g.gain.setValueAtTime(0.0001,t+st);g.gain.exponentialRampToValueAtTime(vol,t+st+.005);g.gain.exponentialRampToValueAtTime(0.0001,t+st+dur);o.connect(g);g.connect(ac.destination);o.start(t+st);o.stop(t+st+dur+.02);};
+    if(kind==='click'){beep(880,0,.07,'square',.12,440);beep(1320,.03,.05,'triangle',.08);}
+    else if(kind==='tick')beep(2100,0,.035,'triangle',.09,1500);
+    else if(kind==='win'){[523,659,784,1047].forEach((f,i)=>beep(f,i*.09,.22,'triangle',.14));}
+  }catch(e){}
+}
+/* 룰렛 돌리기 — 아주 빠르게 돌다가 → 당첨 칸을 지나쳤다가 → 뒤로 → 다시 앞으로 '밀당' 후 멈춤 */
+function rlSpinTo(targetIdx,n,gen){return new Promise(resolve=>{
+  const st=_drState, wh=$('#rlWheel'), pin=$('#rlPin'), box=document.querySelector('.rl-box'); if(!wh||!n){resolve();return;}
+  const seg=360/n, base=st.rot||0, jitter=(Math.random()-.5)*seg*.5;
+  let F=-(targetIdx+.5)*seg+jitter; F=base+((F-base)%360+360)%360+360*7;          // 7바퀴 + 목표 칸
+  if(ldReduced()){st.rot=F;wh.style.transform=`rotate(${F}deg)`;wh.style.setProperty('--r',`${-F}deg`);resolve();return;}
+  const ease=x=>1-Math.pow(1-x,4), io=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  const ph=[ // [끝 각도, 시간ms, 이징] — 살짝 뒤로 감았다가 출발 → 빠르게 → 지나침 → 뒤로 → 앞으로 → 멈춤
+    [base-seg*.35,220,io],[F+seg*.85,3600,ease],[F-seg*.6,750,io],[F+seg*.35,560,io],[F,420,io]];
+  let i=0, from=base, t0=performance.now(), lastSeg=Math.floor(base/seg), lastTick=0;
+  box&&box.classList.add('spin');
+  function frame(now){
+    if(gen!==_ldGen){box&&box.classList.remove('spin');resolve();return;}
+    const [to,dur,fn]=ph[i], x=Math.min(1,(now-t0)/dur), ang=from+(to-from)*fn(x);
+    wh.style.transform=`rotate(${ang}deg)`; wh.style.setProperty('--r',`${-ang}deg`); st.rot=ang;   // 얼굴·이름은 늘 똑바로
+    const sg=Math.floor(ang/seg); if(sg!==lastSeg){lastSeg=sg; if(now-lastTick>28){lastTick=now;rlSound('tick');pin.classList.remove('tick');void pin.offsetWidth;pin.classList.add('tick');}}
+    if(x>=1){i++;from=to;t0=now; if(i>=ph.length){box&&box.classList.remove('spin');st.rot=F;resolve();return;}}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+});}
+async function rlSpinOne(ents,need,prizes){
+  const st=_drState; if(st.busy||st.winners.length>=need||!canDrawYm(st.ym))return;
+  const gen=++_ldGen; st.busy=true;
+  const btn=$('#drGo'), msg=$('#ldStatus');
+  btn.disabled=true; btn.innerHTML='두근'; msg.textContent='행운의 주인공을 찾고 있어요…';
+  const k=st.winners.length, left=drawPool(ents.filter(m=>!st.winners.includes(m.id)),prizes[k],st.ym), pick=left[rndInt(left.length)].id;
+  const idx=ents.findIndex(m=>m.id===pick);
+  await rlSpinTo(idx,ents.length,gen); if(gen!==_ldGen){st.busy=false;return;}
+  rlSound('win');
+  const segEl=document.querySelector(`.rl-seg[data-i="${idx}"]`)||document.querySelector('.rl-seg'); segEl&&segEl.classList.add('won','flash');
+  const lab=document.querySelector(`.rl-lab[data-uid="${pick}"]`); lab&&lab.classList.add('won');
+  st.winners.push(pick);
+  const m=S.members[pick], p=prizes[k]||'coffee', slot=$('#sheet').querySelector(`.ld-reward[data-slot="${k}"]`);
+  if(slot){slot.querySelector('.ld-icon').innerHTML=`<div class="rl-mini">${avatarTiny(m)}</div>`;slot.classList.add('landed','glow');
+    const w=slot.querySelector('.ld-winner'); w.textContent=(m?m.name:'')+' 님 당첨'; w.classList.add('won');}
+  msg.textContent=`${(m||{}).name||''} 님, ${DRAW_PRIZE_INFO[p].short} 당첨을 축하해요!`;
+  await ldCelebrate(pick,p);
+  st.busy=false;
+  if(gen!==_ldGen)return;
+  if(st.winners.length>=need){openDrawSheet();return;}
+  btn.disabled=false; btn.innerHTML=`GO<small>${st.winners.length+1} / ${need}</small>`;
 }
 function ldFit(){ // 머신(350px)을 시트 너비에 맞춰 줄이기
   const stage=$('#ldStage'), mc=$('#ldMachine'); if(!stage||!mc)return;
