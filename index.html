@@ -5047,7 +5047,6 @@ function rlSpinTo(targetIdx,n,gen){return new Promise(resolve=>{
     lastU=u;
     if(x>=1){
       pi++; from=to; t0=now;
-      if(back&&pi===1&&msg)msg.textContent='어? 잠깐만요…';
       if(pi>=phases.length){box&&box.classList.remove('spin');pin.style.transition=SPR;pin.style.transform='rotate(0deg)';set(F);resolve();return;}
     }
     requestAnimationFrame(frame);
