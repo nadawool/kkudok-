@@ -1543,7 +1543,7 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .rl-face .tinyav{width:100%;height:100%}
 .rl-nm{font-size:var(--ns);font-weight:700;color:#8A5A2B;white-space:nowrap;line-height:1.1}
 .rl-lab.won .rl-nm{color:#fff}
-.rl-pin{position:absolute;left:50%;top:-10px;width:26px;height:34px;margin-left:-13px;z-index:3;transform-origin:50% 6px}
+.rl-pin{position:absolute;left:50%;top:-14px;width:30px;height:40px;margin-left:-15px;z-index:3;transform-origin:50% 36%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
 .rl-pin.tick{animation:rlTick .12s ease-out}
 @keyframes rlTick{35%{transform:rotate(-20deg)}}
 .rl-hub{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #fff;background:#232220;color:#fff;font-family:inherit;font-weight:700;font-size:15px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;cursor:pointer;padding:0}
@@ -4978,11 +4978,12 @@ function rlWheelHTML(ents,st,hubHTML){
     segs+=`<path class="rl-seg${st.winners.includes(m.id)?' won':''}" data-i="${i}" d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${seg>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${i%2?'#FFF7EC':'#FDE3C2'}"/>`;});
   else segs=`<circle cx="${C}" cy="${C}" r="${R}" fill="#FFF7EC"/>`;
   const bulbs=Array.from({length:24},(_,k)=>{const [x,y]=pt(k*15,138);return `<circle class="rl-bulb ${k%2?'b2':'b1'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/>`;}).join('');
+  const pegs=n>1?Array.from({length:n},(_,i)=>{const [x,y]=pt(i*seg,R-4);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#fff" stroke="#E07B2C" stroke-width="1.4"/>`;}).join(''):'';
   const labs=ents.map((m,i)=>{const [x,y]=pt((i+.5)*seg,rr);
     return `<div class="rl-lab${st.winners.includes(m.id)?' won':''}" data-uid="${m.id}" style="left:${(x/3).toFixed(2)}%;top:${(y/3).toFixed(2)}%;--fs:${fs}px;--ns:${ns}px"><div class="rl-face">${avatarTiny(m)}</div>${ns?`<span class="rl-nm">${escT(m.name)}</span>`:''}</div>`;}).join('');
   return `<div class="rl-box"><svg class="rl-rim" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="148" fill="#F2994A"/>${bulbs}<circle cx="150" cy="150" r="127" fill="#E07B2C"/></svg>
-    <div class="rl-wheel" id="rlWheel" style="transform:rotate(${st.rot||0}deg);--r:${-(st.rot||0)}deg"><svg viewBox="0 0 300 300" aria-hidden="true">${segs}</svg>${labs}</div>
-    <svg class="rl-pin" id="rlPin" viewBox="0 0 26 34" aria-hidden="true"><path d="M2 2h22L13 32z" fill="#232220" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>${hubHTML||''}</div>
+    <div class="rl-wheel" id="rlWheel" style="transform:rotate(${st.rot||0}deg);--r:${-(st.rot||0)}deg"><svg viewBox="0 0 300 300" aria-hidden="true">${segs}${pegs}</svg>${labs}</div>
+    <svg class="rl-pin" id="rlPin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 38C15 38 3 23 3 14.5a12 12 0 0 1 24 0C27 23 15 38 15 38z" fill="#232220" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>${hubHTML||''}</div>
     <div class="rl-stand"></div>`;
 }
 /* 🔊 효과음 (Web Audio · 파일 없이 합성) — click: 버튼 / tick: 칸 넘어갈 때 / win: 당첨 */
@@ -4997,23 +4998,31 @@ function rlSound(kind){
     else if(kind==='win'){[523,659,784,1047].forEach((f,i)=>beep(f,i*.09,.22,'triangle',.14));}
   }catch(e){}
 }
-/* 룰렛 돌리기 — 아주 빠르게 돌다가 → 당첨 칸을 지나쳤다가 → 뒤로 → 다시 앞으로 '밀당' 후 멈춤 */
+/* 룰렛 돌리기 (2026-12-05 v2) — 아주 빠르게 돌다가 아주 천천히 길게 멈춤 · 휠은 앞으로만
+   · 칸 경계마다 핀(못)이 있어 위쪽 화살표를 밀었다가 넘어가면 '틱' 하고 튕김 → 마지막엔 화살표가 버티며 왔다갔다
+   · 당첨 칸에 '겨우 넘어가서' 멈추도록 칸 입구 쪽(0.12~0.3칸 안)에 세움 */
 function rlSpinTo(targetIdx,n,gen){return new Promise(resolve=>{
   const st=_drState, wh=$('#rlWheel'), pin=$('#rlPin'), box=document.querySelector('.rl-box'); if(!wh||!n){resolve();return;}
-  const seg=360/n, base=st.rot||0, jitter=(Math.random()-.5)*seg*.5;
-  let F=-(targetIdx+.5)*seg+jitter; F=base+((F-base)%360+360)%360+360*7;          // 7바퀴 + 목표 칸
-  if(ldReduced()){st.rot=F;wh.style.transform=`rotate(${F}deg)`;wh.style.setProperty('--r',`${-F}deg`);resolve();return;}
-  const ease=x=>1-Math.pow(1-x,4), io=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-  const ph=[ // [끝 각도, 시간ms, 이징] — 살짝 뒤로 감았다가 출발 → 빠르게 → 지나침 → 뒤로 → 앞으로 → 멈춤
-    [base-seg*.35,220,io],[F+seg*.85,3600,ease],[F-seg*.6,750,io],[F+seg*.35,560,io],[F,420,io]];
-  let i=0, from=base, t0=performance.now(), lastSeg=Math.floor(base/seg), lastTick=0;
+  const seg=360/n, base=st.rot||0, d=seg*(.12+Math.random()*.18);
+  let F=-((targetIdx+1)*seg-d); F=base+((F-base)%360+360)%360+360*8;     // 8바퀴 + 목표
+  const set=a=>{wh.style.transform=`rotate(${a}deg)`;wh.style.setProperty('--r',`${-a}deg`);st.rot=a;};
+  if(ldReduced()){set(F);resolve();return;}
+  const DUR=7600, ease=x=>1-Math.pow(1-x,5);                               // 끝으로 갈수록 아주 느리게
+  const W=Math.min(.32,4/Math.max(1,seg/9))*seg;                          // 핀이 화살표를 미는 구간(도)
+  let t0=performance.now(), lastU=null, bent=false;
   box&&box.classList.add('spin');
   function frame(now){
-    if(gen!==_ldGen){box&&box.classList.remove('spin');resolve();return;}
-    const [to,dur,fn]=ph[i], x=Math.min(1,(now-t0)/dur), ang=from+(to-from)*fn(x);
-    wh.style.transform=`rotate(${ang}deg)`; wh.style.setProperty('--r',`${-ang}deg`); st.rot=ang;   // 얼굴·이름은 늘 똑바로
-    const sg=Math.floor(ang/seg); if(sg!==lastSeg){lastSeg=sg; if(now-lastTick>28){lastTick=now;rlSound('tick');pin.classList.remove('tick');void pin.offsetWidth;pin.classList.add('tick');}}
-    if(x>=1){i++;from=to;t0=now; if(i>=ph.length){box&&box.classList.remove('spin');st.rot=F;resolve();return;}}
+    if(gen!==_ldGen){box&&box.classList.remove('spin');pin.style.transform='';resolve();return;}
+    const x=Math.min(1,(now-t0)/DUR), ang=base+(F-base)*ease(x); set(ang);
+    if(x>.55)box&&box.classList.remove('spin');
+    const phi=((-ang)%360+360)%360, u=phi%seg;                            // 다음 경계(핀)까지 남은 각도
+    if(lastU!==null&&u>lastU+seg/2){                                       // 핀을 넘어감 → 틱 + 화살표 튕김
+      rlSound('tick'); pin.style.transition='transform .32s cubic-bezier(.25,2.2,.5,1)'; pin.style.transform='rotate(0deg)'; bent=false;
+    }else if(u<W){                                                          // 핀이 화살표를 미는 중
+      pin.style.transition='none'; pin.style.transform=`rotate(${-30*(1-u/W)}deg)`; bent=true;
+    }else if(bent){pin.style.transition='transform .32s cubic-bezier(.25,2.2,.5,1)';pin.style.transform='rotate(0deg)';bent=false;}
+    lastU=u;
+    if(x>=1){box&&box.classList.remove('spin');pin.style.transition='transform .32s cubic-bezier(.25,2.2,.5,1)';pin.style.transform='rotate(0deg)';resolve();return;}
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
