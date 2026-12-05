@@ -1492,6 +1492,36 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .lv-tabs button{border:0;background:none;height:34px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer}
 .lv-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .lv-hint{font-size:11px;color:var(--soft);text-align:center;margin:8px 0 6px;word-break:keep-all}
+
+/* 출첵 탭 통일 (2026-12-05) — 라인 체크 달력 + 완주 기록 채움 */
+.ci-cal{gap:10px}
+.cc-top{display:flex;justify-content:space-between;align-items:center}
+.cc-chip{font-size:11px;font-weight:600;color:var(--honey-d);background:var(--honey-s);padding:4px 9px;border-radius:20px}
+.cc-chip.done{background:var(--honey);color:#fff}
+.ci-cal .cal-h{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;color:var(--sub)}
+.ci-cal .cal-h button{border:0;background:none;font-size:16px;color:var(--sub);padding:0 4px;cursor:pointer;font-family:inherit}
+.cc-bar{height:6px;border-radius:4px;background:#F1ECE3;overflow:hidden}.cc-bar i{display:block;height:100%;background:var(--honey);border-radius:4px}
+.ci-cal .dow,.ci-cal .grid{gap:4px 0}
+.ci-cal .grid{justify-items:center}
+.ci-cal .cell{width:32px;height:32px;aspect-ratio:auto;border-radius:50%;font-size:12px;font-weight:500;color:var(--sub);box-shadow:none;box-sizing:border-box;background:none}
+.ci-cal .cell.read{border:1.6px solid var(--honey);background:#FFF8F0;color:var(--honey-d);box-shadow:none}
+.ci-cal .cell.read::after{content:none}
+.ci-cal .cell.today{outline:0;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ci-cal .cell.read.today{box-shadow:none;border-width:2.2px}
+.ci-cal .hn{color:var(--honey-d);font-weight:700}
+.ci-cal .mq-foot .stk{color:var(--honey-d)}
+.mos{display:grid;grid-template-columns:repeat(6,1fr);row-gap:10px;padding:14px 10px}
+.mo{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mo span{font-size:10.5px;color:var(--soft);font-weight:600;white-space:nowrap}
+.mo i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;box-sizing:border-box}
+.mo.done i{background:var(--honey);color:#fff}
+.mo.miss i{background:#F4F0E8;color:#C9C3B8}
+.mo.cur i{border:1.6px dashed var(--honey);color:var(--honey-d)}
+.mo.cur span{color:var(--honey-d)}
+.mo.fut i{border:1.2px solid #EFE9DF;color:#D9D3C8}
+/* 메달 코인(프로필·완주 팝업)도 같은 주황 채움으로 */
+.mcoin.on{background:var(--honey);color:#fff;border:0;box-shadow:none}
+.mcoin.cur{border:1.5px dashed var(--honey);color:var(--honey-d)}
 </style>
 
 </head>
@@ -3749,16 +3779,16 @@ function badgeLabel(ym){const y=ym.slice(0,4),mo=+ym.slice(5);return y===todayIS
 /* 출첵 탭 달력 아래 — 완주 배지 모음 (최신순) */
 /* 🏅 완주 메달 코인 — 달 숫자를 새긴 금메달 · 받은 달=금색 / 이번 달=점선(진행 중) / 놓친 달·앞으로 올 달=흐린 자리 */
 function medalCoin(mo,state,sz){return `<i class="mcoin ${state}" style="${sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.36)}px`:''}">${mo}</i>`;}
+/* 🏅 완주 기록 (2026-12-05) — 올해 1~12월 · 완주=주황 채움+체크 / 이번 달=주황 점선 / 놓친 달=베이지 / 앞으로·시작 전=연한 테두리 */
 function monthBadgesCardHTML(m){
-  const cur=todayISO().slice(0,7), list=monthBadges(m), start=[MQ_START,ruleStartYm(m)].sort().pop();
-  const cells=[]; let ym=start<cur?start:cur;
-  while(ym<=cur){cells.push(ym); ym=ymAdd(ym,1);}
-  while(cells.length%6) {cells.push(ym); ym=ymAdd(ym,1);}       // 한 줄(6칸)을 앞으로 올 달로 채움
-  const n=monthCount(m,cur);
-  return `<div class="hs-head"><b>완주 메달${infoI(`한 달에 ${MONTH_GOAL}일 출석을 채우면 그 달 메달을 받아요`)}</b><span class="hs-count">${list.length}개 모음</span></div>
-  <div class="card"><div class="mcoins">${cells.map(y=>{const mo=+y.slice(5),got=list.includes(y);
-    const st=got?'on':y===cur?'cur':'off';
-    return `<div class="mc">${medalCoin(mo,st)}<small>${y===cur&&!got?`${n} / ${MONTH_GOAL}일`:y>cur?`${mo}월`:badgeLabel(y)}</small></div>`;}).join('')}</div></div>`;
+  const cur=todayISO().slice(0,7), y=cur.slice(0,4), list=monthBadges(m), start=[MQ_START,ruleStartYm(m)].sort().pop();
+  const got=list.filter(x=>x.slice(0,4)===y).length;
+  const cells=Array.from({length:12},(_,i)=>`${y}-${String(i+1).padStart(2,'0')}`).map(ym=>{
+    const mo=+ym.slice(5), done=list.includes(ym);
+    const st=done?'done':ym===cur?'cur':(ym<cur&&ym>=start&&!isRestMonth(m,ym))?'miss':'fut';
+    return `<div class="mo ${st}"><i>${done?CHECK_SVG(14):mo}</i><span>${ym===cur&&!done?`${monthCount(m,cur)}/${MONTH_GOAL}`:`${mo}월`}</span></div>`;}).join('');
+  return `<div class="hs-head"><b>완주 기록${infoI(`한 달에 ${MONTH_GOAL}일 출석을 채우면 그 달이 주황으로 채워져요`)}</b><span class="hs-count">${y} · ${got}번 완주</span></div>
+  <div class="card mos">${cells}</div>`;
 }
 /* 멤버 프로필 시트용 작은 배지 줄 (최신 6개) */
 function monthBadgesMiniHTML(m){
@@ -3810,19 +3840,21 @@ function openStreakSheet(n,got){
   openOv();
   $('#stkOk').onclick=closeOv;
 }
+/* ✅ 출첵 탭 출석 카드 (2026-12-05 A안) — 달력 하나로 합침 · 출석한 날 = 얇은 주황 테두리 + 체크(라인 체크) · 위에 15일 진행 바 */
+const CHECK_SVG=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>`;
 function monthQuotaCardHTML(m){
-  const q=monthQuota(m), pre=q.state==='pre';
-  const title=pre?`월 ${MONTH_GOAL}일 필수 출석`:`${q.mon}월 필수 출석`;
-  const t=todayISO(), days=[...new Set((m.reads||[]).filter(r=>r.slice(0,7)===q.ym&&r<=t))].sort();
-  let stamps='';for(let i=0;i<MONTH_GOAL;i++){const d=days[i];
-    if(d){stamps+=`<div class="mqs on${d===t&&window._stampPop?' today':''}">${i+1}</div>`;}   // 출석 순서대로 1~15
-    else stamps+=i===MONTH_GOAL-1&&!pre?`<div class="mqs rw">+${MQ_REWARD}</div>`:'<div class="mqs e"></div>';}
+  const q=monthQuota(m), pre=q.state==='pre', rest=isRestMonth(m,q.ym);
   const stk=streakDays(m), bonus=Math.max(0,q.got-MONTH_GOAL);
-  const footL=isRestMonth(m,q.ym)?'쉬어가는 달 · 캐시·메달 없음':pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:q.state==='done'?`+${MQ_REWARD} 받았어요 · 보너스 출석 ${bonus}일 +${bonus*MQ_BONUS}캐시`:`${MONTH_GOAL}일 채우면 +${MQ_REWARD}캐시 · 이후 출석마다 +${MQ_BONUS}캐시`;
+  const chip=rest?'쉬어가는 달':pre?`월 ${MONTH_GOAL}일 필수 출석`:q.state==='done'?(bonus?`완주! 보너스 +${bonus*MQ_BONUS}캐시`:`완주! +${MQ_REWARD}캐시`):`${MONTH_GOAL}일째 +${MQ_REWARD}캐시`;
+  const footL=rest?'쉬어가는 달 · 캐시·메달 없음':pre?`평일·주말 상관없이 ${MONTH_GOAL}일`:`${MONTH_GOAL}일 채우면 <b class="hn">+${MQ_REWARD}캐시</b> · 이후 출석마다 +${MQ_BONUS}`;
   const warn=(q.state==='warn'||q.state==='hard')?`<div class="mq-warn">${q.head}</div>`:pre?`<div class="mq-warn" style="color:var(--soft)">${q.head}</div>`:'';
-  return `<div class="hs-head"><b>${pre?title:`${q.mon}월 출석`}</b><span class="hs-count">${q.got} / ${MONTH_GOAL}일</span></div>
-  <div class="card mq">
-    <div class="mq-stamps">${stamps}</div>${warn}
+  return `<div class="hs-head"><b>${q.mon}월 출석</b><span class="hs-count">${q.got} / ${MONTH_GOAL}일</span></div>
+  <div class="card mq ci-cal">
+    <div class="cc-top"><span class="cc-chip${q.state==='done'?' done':''}">${chip}</span>
+      <span class="cal-h"><button id="pm" aria-label="이전 달">‹</button><span>${calM+1}월</span><button id="nm" aria-label="다음 달">›</button></span></div>
+    <div class="cc-bar"><i style="width:${Math.round(Math.min(1,q.got/MONTH_GOAL)*100)}%"></i></div>
+    <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="grid" id="grid"></div>${warn}
     <div class="mq-foot"><span>${footL}</span>${stk>0?`<span class="stk">${FLAME_SVG(14)} 연속 ${stk}일</span>`:''}</div>
   </div>`;
 }
@@ -3873,7 +3905,6 @@ function renderCheckin(){
 
   $('#s-checkin').innerHTML=`
   ${monthQuotaCardHTML(m)}
-  ${myTimeCardHTML(m)}
   <div class="hs-head"><b>읽고 있는 책${infoI('오늘 읽은 책을 눌러서 고른 뒤 진도를 올려요\n새 책은 오른쪽 + 책 등록으로 추가해요')}</b><button class="hs-tag" id="ciAdd">+ 책 등록</button></div>
   ${reading.length
     ?`<div class="rbooks" id="rbooks">${slider}</div>`
@@ -3889,12 +3920,7 @@ function renderCheckin(){
     <button class="cibtn ${readToday?'done':''}" id="ciSave">${readToday?'오늘 출석 완료':'저장하고 출석체크'}</button>
     <div class="cistat ${readToday?'ok':''}" id="ciCond">${readToday?'오늘 출석했어요 · 진도를 갱신할 수 있어요':'조건 확인 중…'}</div>
   </div>`:''}
-  <div class="card">
-    <div class="cal-h"><button id="pm">‹</button><span>${calY}년 ${calM+1}월</span><button id="nm">›</button></div>
-    <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-    <div class="grid" id="grid"></div>
-    <div class="gsub" style="text-align:center;margin-top:10px">읽은 날에 사과 도장이 콕 찍혀요 · 출첵은 오늘 날짜만 가능해요</div>
-  </div>
+  ${myTimeCardHTML(m)}
   ${monthBadgesCardHTML(m)}
   ${''/* 멤버 달력(모임 친구들 사과 출첵)은 숨김 — 추후 홈탭에서 다시 구성 */}`;
 
@@ -5267,12 +5293,12 @@ async function removePeer(id){
 }
 function drawCal(){
   const m=view(),set=new Set(m.reads),first=new Date(calY,calM,1).getDay(),dim=new Date(calY,calM+1,0).getDate(),today=todayISO();
-  $('.cal-h span').textContent=`${calY}년 ${calM+1}월`;
+  $('.cal-h span').textContent=calY===new Date().getFullYear()?`${calM+1}월`:`${calY}년 ${calM+1}월`;
   let h='';for(let i=0;i<first;i++)h+='<div class="cell pad"></div>';
   for(let d=1;d<=dim;d++){const iso=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     // r: 사과(읽음) 표시 — 과거 기록 그대로 보임 / tap: 클릭(출첵) 가능 — 이제 '오늘'만 가능
 const r=set.has(iso)&&iso<=today,t=iso===today,tap=false; // 캘린더 클릭 출첵 비활성화 — 출첵은 '저장하고 출석체크' 버튼으로만
-    h+=`<div class="cell ${r?'read':''} ${t?'today':''} ${tap?'tap':''}" data-d="${iso}"><span>${d}</span></div>`;}
+    h+=`<div class="cell ${r?'read':''} ${t?'today':''} ${tap?'tap':''}" data-d="${iso}">${r?CHECK_SVG(13):`<span>${d}</span>`}</div>`;}
   $('#grid').innerHTML=h;
   if(isMe())$('#grid').querySelectorAll('.tap').forEach(c=>c.onclick=()=>toggleRead(c.dataset.d));
   $('#peerCals')&&($('#peerCals').innerHTML=activeMembers().filter(x=>x.id!==S.meId).map(miniCalHTML).join(''));
