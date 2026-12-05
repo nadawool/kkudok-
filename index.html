@@ -4257,7 +4257,7 @@ function renderAlbum(){
       return `<div class="alb-mh"><b>${g.label}</b></div>
         <div class="alb-cols">${cols.map(c=>`<div class="alb-col">${c.map(polHTML).join('')}</div>`).join('')}</div>`;}).join('')
       +(_alb&&_alb.more?`<button class="alb-more" id="albMore">이전 사진 더 보기</button>`:'');
-  $('#s-feed').innerHTML=`<div class="alb-top"><b>독서방 앨범</b><button id="albBack">피드로 ${chevR().replace('<svg','<svg style="width:12px;height:12px;vertical-align:-1px"')}</button></div>${body}`;
+  $('#s-feed').innerHTML=`<div class="alb-top"><b>독서방 앨범</b><button id="albBack">모임 탭으로 ${chevR().replace('<svg','<svg style="width:12px;height:12px;vertical-align:-1px"')}</button></div>${body}`;
   $('#albBack').onclick=()=>{albumMode=false;renderFeed();window.scrollTo&&$('.scroll')&&($('.scroll').scrollTop=0);};
   $('#albMore')&&($('#albMore').onclick=()=>{_albLimit+=ALB_PAGE;loadAlbum();});
   $('#s-feed').querySelectorAll('.pol[data-pid]').forEach(el=>el.onclick=()=>openPhoto(el.dataset.pid));
