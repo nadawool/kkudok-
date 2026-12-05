@@ -1522,6 +1522,7 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 /* 메달 코인(프로필·완주 팝업)도 같은 주황 채움으로 */
 .mcoin.on{background:var(--honey);color:#fff;border:0;box-shadow:none}
 .mcoin.cur{border:1.5px dashed var(--honey);color:var(--honey-d)}
+.hr-card{padding:12px 14px 14px}
 </style>
 
 </head>
@@ -4362,15 +4363,25 @@ function lvLineHTML(m){
     <span class="lv-go">랭킹 ${chevR()}</span></div>`;
 }
 /* 독서 랭킹 시트 — [2026 완독 탑 | 독서 등급] */
-function openRankSheet(t){
+function rankBodyHTML(t){   // 독서 랭킹 공통: [완독 탑 | 독서 등급] 탭 + 설명 + 내용 (책장 시트 · 홈 카드)
   const year=new Date().getFullYear(), members=activeMembers();
   const rows=withRanks(members.map(m=>({m,v:yearDone(m,year)})).filter(r=>r.v>=2).sort((a,b)=>b.v-a.v)).slice(0,10);
   const body=t===0?(rows.length?`<div class="bt-card" style="padding:0">${bookTowerHTML(rows)}</div>`:`<div class="home-empty">올해 2권 이상 완독한 멤버가 아직 없어요<br>첫 주인공이 되어보세요</div>`)
     :`<div class="bt-tiers" style="padding:0">${bookTiersHTML(members)}</div>`;
-  $('#sheet').innerHTML=`<h3>독서 랭킹</h3>
-    <div class="lv-tabs"><button class="${t===0?'on':''}" data-t="0">${year} 완독 탑</button><button class="${t===1?'on':''}" data-t="1">독서 등급</button></div>
+  return `<div class="lv-tabs"><button class="${t===0?'on':''}" data-t="0">${year} 완독 탑</button><button class="${t===1?'on':''}" data-t="1">독서 등급</button></div>
     <div class="lv-hint">${t===0?`${year}년에 완독한 책 수 · 2권 이상 · 상위 10명`:`지금까지 완독한 책 수로 정해져요 · ${BOOK_TIERS.slice().reverse().map(x=>`${x.name} ${x.min}권~`).join(' · ')}`}</div>
-    <div style="padding-top:4px">${body}</div>
+    <div style="padding-top:4px">${body}</div>`;
+}
+/* 🏠 홈 맨 아래 — 독서 랭킹 카드 (책장 시트와 같은 내용 · 한 카드 안에서 탭 전환) */
+let _homeRankTab=0;
+function homeRankHTML(){return `<div class="home-sec"><div class="hs-head"><b>독서 랭킹</b></div><div class="card hr-card" id="homeRank">${rankBodyHTML(_homeRankTab)}</div></div>`;}
+function bindHomeRank(){
+  const box=$('#homeRank'); if(!box)return;
+  box.querySelectorAll('.lv-tabs button').forEach(b=>b.onclick=()=>{_homeRankTab=+b.dataset.t; box.innerHTML=rankBodyHTML(_homeRankTab); bindHomeRank();});
+  box.querySelectorAll('.bt-av[data-uid],.bt-tp[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
+}
+function openRankSheet(t){
+  $('#sheet').innerHTML=`<h3>독서 랭킹</h3>${rankBodyHTML(t)}
     <button class="btn ghost" id="rkX" style="margin-top:14px">닫기</button>`;
   if(!$('#ov').classList.contains('on'))openOv();
   $('#rkX').onclick=closeOv;
@@ -4467,7 +4478,7 @@ function renderHome(){
       : `<div class="card"><div class="home-empty">아직 공유된 문장이 없어요<br>모임 탭에서 첫 문장을 나눠보세요</div></div>`}
   </div>`;
 
-  $('#s-home').innerHTML=feeHomeHTML()+miniRoomHTML(members)+attHTML+streakHTML+monthStatusHTML(members)+drawHomeHTML()+nextMeetHTML();   // (2026-12-05) 모임·지정도서·읽는 책·앨범·완독 탑·독서 등급은 '모임' 탭으로 // (최근 피드 섹션 제거)
+  $('#s-home').innerHTML=feeHomeHTML()+miniRoomHTML(members)+attHTML+streakHTML+monthStatusHTML(members)+drawHomeHTML()+nextMeetHTML()+homeRankHTML();   // (2026-12-05) 모임·지정도서·읽는 책·앨범·완독 탑·독서 등급은 '모임' 탭으로 // (최근 피드 섹션 제거)
 
   $('#nmGo')&&($('#nmGo').onclick=()=>{go('feed');setTimeout(()=>{const el=document.querySelector('#s-feed .mt-card');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);});
   $('#rfAll')&&($('#rfAll').onclick=()=>go('feed'));
@@ -4486,6 +4497,7 @@ function renderHome(){
     $('#sheet').querySelectorAll('.rb-li').forEach(li=>li.onclick=()=>{closeOv();setTimeout(()=>openMemberProfile(li.dataset.uid),250);});
   });
   bindDrawHome();
+  bindHomeRank();
   bindMyFee();
   applyPresenceDots();
 }
