@@ -1463,14 +1463,18 @@ h1,h2,h3,.hs-head b,.hd .t,.sec-t,.mytime-v,.pstep .pin input,.mq-n,.mqw h3{font
 .sk-v{font-size:13px;font-weight:700;color:#A0521A}
 .sk-pb{width:100%;border-radius:10px 10px 0 0;display:flex;justify-content:center;padding-top:6px;box-sizing:border-box}
 .sk-pb em{font-style:normal;font-size:15px;font-weight:700;color:#C9A57E}
-.sk-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-top:1px solid #F1ECE3;padding-top:10px}
-.sk-chips::-webkit-scrollbar{display:none}
-.sk-ch{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:#F7F4EE;border-radius:20px;padding:3px 9px 3px 4px;cursor:pointer}
+.sk-pages{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;border-top:1px solid #F1ECE3;padding-top:8px}
+.sk-pages::-webkit-scrollbar{display:none}
+.sk-pg{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;align-content:start}
+.sk-ch{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:9px;cursor:pointer;min-width:0}
 .sk-ch.me{background:#FCEBD8}
-.sk-ch em{font-style:normal;font-size:11px;font-weight:700;color:var(--soft);min-width:12px;text-align:center}
-.sk-mini{width:22px;height:22px;border-radius:50%;overflow:hidden;background:var(--honey-s);border:1.5px solid #fff}
-.sk-ch span{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
-.sk-ch b{font-size:11px;font-weight:700;color:var(--honey-d);display:flex;align-items:center;gap:1px;white-space:nowrap}
+.sk-ch em{font-style:normal;font-size:11px;font-weight:700;color:var(--soft);min-width:14px;text-align:center}
+.sk-mini{flex:0 0 22px;width:22px;height:22px;border-radius:50%;overflow:hidden;background:var(--honey-s);border:1.5px solid #fff}
+.sk-ch span{flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-ch b{font-size:12px;font-weight:700;color:var(--honey-d);white-space:nowrap}
+.sk-dots{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.sk-dots i{width:5px;height:5px;border-radius:3px;background:#E6DED2;transition:width .2s,background .2s}
+.sk-dots i.on{width:14px;background:var(--honey)}
 
 /* 모임 탭 (2026-12-05) */
 .fd-sec-h{margin-top:8px}
@@ -4527,6 +4531,8 @@ function renderHome(){
   bindMiniRoom();
   $('#mqsTog')&&($('#mqsTog').onclick=()=>{_mqsOpen=!_mqsOpen;$('#mqsList').style.display=_mqsOpen?'':'none';$('#mqsTog').textContent=_mqsOpen?'목록 접기':'목록 보기';});
   $('#s-home').querySelectorAll('.rc-av[data-uid],.rl-ch[data-uid],.bt-av[data-uid],.bt-tp[data-uid],.sk-av[data-uid],.sk-ch[data-uid]').forEach(el=>el.onclick=()=>openMemberProfile(el.dataset.uid));
+  const skP=$('#s-home .sk-pages'), skD=$('#s-home .sk-dots');
+  if(skP&&skD)skP.onscroll=()=>{const k=Math.round(skP.scrollLeft/skP.clientWidth);skD.querySelectorAll('i').forEach((d,n)=>d.classList.toggle('on',n===k));};
   $('#s-home').querySelectorAll('.rc-more[data-uids]').forEach(el=>el.onclick=()=>{   // 보드 칸: 1명=프로필, 여러 명=명단
     const ids=el.dataset.uids.split(',').filter(Boolean); if(!ids.length)return;
     if(ids.length===1){openMemberProfile(ids[0]);return;}
@@ -5363,7 +5369,8 @@ function streakPodiumHTML(rows){
       <div class="sk-av${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}" style="width:${big?44:36}px;height:${big?44:36}px">${avatarTiny(r.m)}</div>
       <span class="sk-nm">${escT(r.m.name)}</span><b class="sk-v">${r.v}일</b></div>
       <div class="sk-pb" style="height:${PH[i]}px;background:${PB[i]}"><em>${r.rank}</em></div></div>`;}).join('');
-  const chips=rest.length?`<div class="sk-chips">${rest.map(r=>`<div class="sk-ch${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}"><em>${r.rank}</em><div class="sk-mini">${avatarTiny(r.m)}</div><span>${escT(r.m.name)}</span><b>${FLAME_SVG(12)}${r.v}일</b></div>`).join('')}</div>`:'';
+  const pg=[];for(let k=0;k<rest.length;k+=4)pg.push(rest.slice(k,k+4));   // 4위부터 4명씩 한 장 · 옆으로 넘기기
+  const chips=rest.length?`<div class="sk-pages">${pg.map(p=>`<div class="sk-pg">${p.map(r=>`<div class="sk-ch${r.m.id===S.meId?' me':''}" data-uid="${r.m.id}"><em>${r.rank}</em><div class="sk-mini">${avatarTiny(r.m)}</div><span>${escT(r.m.name)}</span><b>${r.v}일</b></div>`).join('')}</div>`).join('')}</div>${pg.length>1?`<div class="sk-dots">${pg.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}`:'';
   return `<div class="sk-podium">${pod}</div>${chips}`;
 }
 const BT_COLORS=['#E07B2C','#F2C76A','#8FAAD6','#9CC3A8','#E9A38E','#B9A5E0','#C9B79C'];
