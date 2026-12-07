@@ -4481,8 +4481,8 @@ function renderHome(){
     </div></div>
   </div>`;
 
-  // 3) 연속 독서 랭킹 (1일은 제외하고 2일 이상만 노출)
-  const stRows=withRanks(members.map(m=>({m,v:streak(m)})).filter(r=>r.v>1).sort((a,b)=>b.v-a.v));
+  // 3) 연속 독서 랭킹 (1일 이상 노출)
+  const stRows=withRanks(members.map(m=>({m,v:streak(m)})).filter(r=>r.v>=1).sort((a,b)=>b.v-a.v));
   const stMax=Math.max(1,...stRows.map(r=>r.v));
   const streakHTML=`<div class="home-sec">
     <div class="hs-head"><b>연속 독서 랭킹</b></div>
