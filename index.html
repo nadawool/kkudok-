@@ -141,6 +141,16 @@ input,textarea,select{font-family:inherit;font-weight:500}
 .cibtn{width:100%;border:none;border-radius:16px;background:linear-gradient(90deg,var(--honey),var(--honey-d));color:#fff;font-size:15px;font-weight:600;padding:15px;cursor:pointer;box-shadow:0 6px 18px rgba(242,153,74,.32)}
 .cibtn:active{filter:brightness(.96)}
 .cibtn.done{background:#F1ECE3;color:var(--sub);box-shadow:none}   /* 완료 상태 = 차분한 회색 */
+.ci-done{text-align:right;margin:-8px 2px 10px}
+.ci-done button{border:none;background:none;padding:2px 0;font:inherit;font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bdc{text-align:center;padding:6px 4px 2px}
+.bdc-cv{width:56px;height:78px;margin:0 auto 14px;border-radius:4px;background:#EDE6DA center/cover no-repeat}
+.bdc h3{font-size:16px;font-weight:600;margin:0 0 6px;line-height:1.45}
+.bdc p{font-size:13px;color:var(--soft);line-height:1.6;margin:0 0 18px}
+.bdc-row{display:flex;gap:8px}
+.bdc-row button{flex:1;border-radius:12px;padding:13px;font-size:14px;font-family:inherit;cursor:pointer}
+.bdc-no{border:1px solid var(--line);background:#fff;color:var(--sub)}
+.bdc-yes{border:none;background:var(--honey);color:#fff;font-weight:600}
 .cistat{text-align:center;font-size:13px;font-weight:500;color:var(--soft);margin-top:12px}
 .cistat.ok{color:var(--soft);font-weight:500}
 .cisteps{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
@@ -3962,6 +3972,7 @@ function renderCheckin(){
       <div class="pin"><input id="pInput" type="number" inputmode="numeric" value="${sel.cur||0}"><span>${isEbook(sel)?'%':'p'}</span></div>
       <button id="pPlus">+</button>
     </div>
+    <div class="ci-done"><button id="ciDone">다 읽었어요</button></div>
     <button class="cibtn ${readToday?'done':''}" id="ciSave">${readToday?'오늘 출석 완료':'저장하고 출석체크'}</button>
     <div class="cistat ${readToday?'ok':''}" id="ciCond">${readToday?'오늘 출석했어요 · 진도를 갱신할 수 있어요':'조건 확인 중…'}</div>
   </div>`:`
@@ -3987,15 +3998,16 @@ function renderCheckin(){
     $('#pPlus').onclick=()=>{pin.value=clamp((+pin.value||0)+step);};
     pin.onblur=()=>{pin.value=clamp(pin.value);};
   }
-  $('#ciSave')&&($('#ciSave').onclick=async()=>{
+  const doSave=async(force)=>{ // force = '다 읽었어요'로 완독 처리
     const b=me().books.find(x=>x.id===checkinBookId);
     let justDone=false, gained=0, complete=false;
     if(b&&pin){
       const prevCur=b.cur||0;                 // 저장 전 진도 (2p 이상 늘었는지 판정용)
       b.cur=clamp(pin.value);
+      if(force){b.cur=ebook?100:(pages||b.cur);pin.value=b.cur;}   // 다 읽었어요 → 진도 끝까지
       gained=b.cur-prevCur;                    // 이번에 늘린 페이지(전자책은 %)
       b.lastTs=Date.now(); // 홈탭 '읽고 있는 책' 최신순 정렬용
-      complete=!!(ebook?(b.cur>=100):(b.pages&&b.cur>=b.pages));
+      complete=!!(force||(ebook?(b.cur>=100):(b.pages&&b.cur>=b.pages)));
       // 완독 처리는 출석이 확정된 뒤에 (조건 미달이면 책을 '읽는 중'에 남겨둬야 나중에 출첵 가능)
     }
     const t=todayISO();
@@ -4037,6 +4049,19 @@ function renderCheckin(){
     else if(justDone)toast(`완독했어요! 책장에 꽂혔어요${extra?' · '+extra+'캐시':''}`);
     else if(extra)toast(`출석 완료! ${extra}캐시`);
     else toast(gotCheckin?'출석 완료! +1캐시':'출석 완료!');
+  };
+  $('#ciSave')&&($('#ciSave').onclick=()=>doSave(false));
+  $('#ciDone')&&($('#ciDone').onclick=()=>{
+    const b=me().books.find(x=>x.id===checkinBookId); if(!b)return;
+    $('#sheet').innerHTML=`<div class="bdc">
+      <div class="bdc-cv" style="${b.cover?`background-image:url(${cleanCov(b.cover)})`:''}"></div>
+      <h3>『${esc(b.title)}』<br>완독할까요?</h3>
+      <p>진도를 끝까지 채우고 출석체크해요<br>완독한 책은 책장으로 옮겨져요</p>
+      <div class="bdc-row"><button class="bdc-no" id="bdcNo">취소</button><button class="bdc-yes" id="bdcYes">완독하고 출첵</button></div>
+    </div>`;
+    openOv();
+    $('#bdcNo').onclick=closeOv;
+    $('#bdcYes').onclick=()=>{closeOv();doSave(true);};
   });
   // 출첵 조건 안내 (평일·주말 동일: 디스코드 정규시간 10분)
   if($('#ciCond')&&!readToday){
