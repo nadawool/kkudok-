@@ -3964,7 +3964,12 @@ function renderCheckin(){
     </div>
     <button class="cibtn ${readToday?'done':''}" id="ciSave">${readToday?'오늘 출석 완료':'저장하고 출석체크'}</button>
     <div class="cistat ${readToday?'ok':''}" id="ciCond">${readToday?'오늘 출석했어요 · 진도를 갱신할 수 있어요':'조건 확인 중…'}</div>
-  </div>`:''}
+  </div>`:`
+  <div class="card" style="margin-top:14px">
+    <div class="ci-lbl">읽는 책이 없어도 출석할 수 있어요</div>
+    <button class="cibtn ${readToday?'done':''}" id="ciSave">${readToday?'오늘 출석 완료':'출석체크'}</button>
+    <div class="cistat ${readToday?'ok':''}" id="ciCond">${readToday?'오늘 출석했어요':'조건 확인 중…'}</div>
+  </div>`}
   ${myTimeCardHTML(m)}
   ${monthBadgesCardHTML(m)}
   ${''/* 멤버 달력(모임 친구들 사과 출첵)은 숨김 — 추후 홈탭에서 다시 구성 */}`;
@@ -3984,14 +3989,14 @@ function renderCheckin(){
   }
   $('#ciSave')&&($('#ciSave').onclick=async()=>{
     const b=me().books.find(x=>x.id===checkinBookId);
-    let justDone=false, gained=0;
+    let justDone=false, gained=0, complete=false;
     if(b&&pin){
       const prevCur=b.cur||0;                 // 저장 전 진도 (2p 이상 늘었는지 판정용)
       b.cur=clamp(pin.value);
       gained=b.cur-prevCur;                    // 이번에 늘린 페이지(전자책은 %)
       b.lastTs=Date.now(); // 홈탭 '읽고 있는 책' 최신순 정렬용
-      const complete=ebook?(b.cur>=100):(b.pages&&b.cur>=b.pages);
-      if(complete&&!b.end){b.end=todayISO();justDone=true;}
+      complete=!!(ebook?(b.cur>=100):(b.pages&&b.cur>=b.pages));
+      // 완독 처리는 출석이 확정된 뒤에 (조건 미달이면 책을 '읽는 중'에 남겨둬야 나중에 출첵 가능)
     }
     const t=todayISO();
     const alreadyIn=me().reads.includes(t);
@@ -4010,6 +4015,7 @@ function renderCheckin(){
       return;
     }
 
+    if(b&&complete&&!b.end){b.end=todayISO();justDone=true;}   // 출석 확정 → 이제 완독 처리
     const ageBefore=age(me());                    // 출첵 전 나이 (생일 판정용)
     if(!me().reads.includes(t))me().reads.push(t);
     me().lastReadTs=Date.now(); // 홈탭 '오늘 출석한 멤버' 순서용
