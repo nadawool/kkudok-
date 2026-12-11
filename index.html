@@ -3833,7 +3833,9 @@ setInterval(()=>{if(S&&S.meId)renderNotice();},60*1000);   // 12시간 지남 ·
 /* ---------- HOME ---------- */
 let calY,calM;
 /* ---------- 출첵 조건: 평일=디스코드+페이지 / 주말=페이지만 ---------- */
-const DISCORD_GOAL=10; // 출첵에 필요한 디스코드 음성 최소 분 (평일·주말 동일 · 봇이 정규시간 안의 분만 기록)
+const DISCORD_GOAL=10; // 출첵에 필요한 디스코드 음성 최소 분 (attendance.minutes = 평일 정규시간 안의 분 · 주말·공휴일은 전부)
+/* ⏱️ 2026-12-11 규칙: 누적 독서시간(totalMinutes)·오늘 읽은 분(todayMin)은 24시간 전부 · 출석 인정(attendance.minutes)은 평일 정규시간만
+   평일 출석 인정: 06:30–09:30 · 12:00–13:00 · 20:30–24:00 (봇 REGULAR_WINDOWS) */
 const PAGE_GOAL=2;     // (참고용) 오늘 누적 진도 — 지금은 출첵 조건 아님. 조건은 디스코드 정규시간 10분뿐
 /* 오늘 누적 진도 — 하루 중 여러 번 나눠 저장해도 합산 (다음 날이면 0부터) */
 /* 오늘 피드에 '문장 공유' 글을 올렸는지 (책 추천 글은 제외) — 지금은 출첵 조건 아님(참고용) */
@@ -4166,21 +4168,22 @@ function renderCheckin(){
 /* ✅ 출첵 방법 단계 안내 (출첵 버튼 아래) — 1 디스코드 10분 → 2 페이지 올리고 출첵 */
 function ciStepsHTML(min){
   min=Math.max(0,Math.floor(min||0));
+  const tr=todayRead(me()), all=Math.max(min,tr?tr.min:0);   // 오늘 전체 독서 분(24시간) — 봇 todayMin
   const dOK=min>=DISCORD_GOAL;
   const ck=on=>`<span class="ck ${on?'on':''}">${on?IC('check',13):''}</span>`;
   return `<div class="cisteps">
     <div class="cirow ${dOK?'done':''}">${ck(dOK)}<div class="tx"><div class="ln"><span>디스코드 ${DISCORD_GOAL}분 읽고 종료하기</span>${infoI(`디스코드 독서방에서 ${DISCORD_GOAL}분 이상 읽은 뒤\n종료(나가기) 버튼을 눌러야 시간이 잡혀요`)}</div>
-      <div class="sub">${dOK?`오늘 ${min}분`:`오늘 ${min} / ${DISCORD_GOAL}분`}</div></div></div>
+      <div class="sub">${dOK?`출석 인정 ${min}분`:`출석 인정 ${min} / ${DISCORD_GOAL}분`}${all>min?` · 오늘 독서 ${all}분`:''}</div></div></div>
     <div class="cirow">${ck(false)}<div class="tx"><div class="ln"><span>2p 이상 진도 올리고 출첵하기</span>${infoI('읽은 페이지를 2p 이상 올리고\n출첵 버튼을 누르면 출석 완료예요')}</div></div></div>
   </div>
-  <div class="cinote">${isFreeDay()?`오늘은 ${freeDayLabel()}이라 24시간 아무 때나 디스코드 시간이 들어가요`
-      :`평일 정규시간은 오전 7–9시 · 오후 9–11시예요<br>디스코드 시간 체크는 오전 6:30–9:30 · 오후 8:30–12:00에 돼요`}</div>`;
+  <div class="cinote">${isFreeDay()?`오늘은 ${freeDayLabel()}이라 24시간 아무 때나 출석 시간이 들어가요`
+      :`평일 정규시간은 오전 7–9시 · 점심 12–1시 · 오후 9–11시예요<br>출석 시간 체크는 오전 6:30–9:30 · 점심 12–1시 · 오후 8:30–12:00에 돼요<br>그 밖에 읽은 시간도 누적 독서시간엔 다 쌓여요`}</div>`;
 }
 /* ⏱️ 내 누적 독서시간 (출첵 탭 · 본인만 보임 — 다른 멤버 시간은 안 보여줌) */
 function myTimeCardHTML(m){
   const v=minTotal(m);
   return `<div class="card mytime">
-    <div class="mytime-l"><div class="mq-t">내 누적 독서시간${infoI('디스코드에서 읽은 시간이 쌓여요 · 나만 보여요')}</div></div>
+    <div class="mytime-l"><div class="mq-t">내 누적 독서시간${infoI('디스코드에서 읽은 시간이 24시간 언제든 쌓여요 · 나만 보여요')}</div></div>
     <div class="mytime-v">${v?fmtDur(v):'0분'}</div>
   </div>`;
 }
@@ -4192,12 +4195,12 @@ function openDiscordWarn(min, saved){
     <div class="dw-ic">${IC('clock',30)}</div>
     <h3>디스코드 ${DISCORD_GOAL}분이<br>아직 안 채워졌어요</h3>
     <div class="dw-box">
-      <div class="dw-row"><span>오늘 디스코드</span><b>${min}<small> / ${DISCORD_GOAL}분</small></b></div>
+      <div class="dw-row"><span>오늘 출석 인정</span><b>${min}<small> / ${DISCORD_GOAL}분</small></b></div>
       <div class="dw-bar"><i style="width:${pct}%"></i></div>
       <div class="dw-left">${left}분만 더 읽으면 출석할 수 있어요</div>
     </div>
     ${isFreeDay()?`<p>오늘은 <b>${freeDayLabel()}</b>이라 <b>24시간 아무 때나</b><br>디스코드 음성방에서 읽은 시간이 들어가요.</p>`
-      :`<p>평일 정규시간은 <b>오전 7–9시 · 오후 9–11시</b>예요.<br>디스코드 시간 체크는 <b>오전 6:30–9:30 · 오후 8:30–12:00</b>에 돼요.<br>다 읽고 <b>종료 버튼</b>을 눌러야 시간이 잡혀요.<br><span style="font-size:12px">주말·공휴일은 24시간 아무 때나 돼요</span></p>`}
+      :`<p>평일 정규시간은 <b>오전 7–9시 · 점심 12–1시 · 오후 9–11시</b>예요.<br>출석 시간 체크는 <b>오전 6:30–9:30 · 점심 12–1시 · 오후 8:30–12:00</b>에 돼요.<br>그 밖에 읽은 시간은 누적 독서시간에만 쌓여요.<br>다 읽고 <b>종료 버튼</b>을 눌러야 시간이 잡혀요.<br><span style="font-size:12px">주말·공휴일은 24시간 아무 때나 돼요</span></p>`}
     ${saved?'<div class="dw-saved">오늘 읽은 페이지는 저장됐어요</div>':''}
     <button class="btn" id="dwOk">확인</button>
     <div class="dw-help">디스코드에서 읽었는데 0분이라면 상점 설정에서 <b>디스코드 유저명</b> 연동을 확인해 주세요</div>
@@ -4224,7 +4227,7 @@ function tickReadings(){ // 전체 리렌더 없이 '분째' 숫자만 갱신
   document.querySelectorAll('.att-min[data-live],.mr-min[data-live]').forEach(function(el){
     el.textContent='📖 '+liveMin(+el.getAttribute('data-base')||0,+el.getAttribute('data-live')||0)+'분';});}
 /* ===== 오늘 접속 시각 · 오늘 읽은 분 (모두에게 공개 · 누적 시간은 본인만) =====
-   봇이 participants/{uid} 에 todayDate('YYYY-MM-DD') · todayFirstAt(첫 접속, epoch ms 또는 'HH:MM') · todayMin(오늘 끝난 세션 분 합) 을 적어줌 */
+   봇이 participants/{uid} 에 todayDate('YYYY-MM-DD') · todayFirstAt(첫 접속, epoch ms 또는 'HH:MM') · todayMin(오늘 끝난 세션 분 합 · 2026-12-11부터 24시간 전부) 을 적어줌 */
 function todayRead(m){
   if(!m||m.todayDate!==todayISO())return null;
   const f=m.todayFirstAt; let first='';
@@ -4271,7 +4274,8 @@ function mrSceneHTML(list,o){
       <div class="mr-pages">${pg}</div>${pages.length>1?`<div class="mr-dots">${pages.map(()=>'<i></i>').join('')}</div>`:''}
     </div>`;
 }
-/* 📸 사진: 방 전체 기준 오전(12시 전) 3장 · 오후 3장 — 문서 id = 날짜_am1 처럼 자리 번호라 동시에 눌러도 2장 넘게 안 생김 */
+/* 📸 사진: 방 전체 기준 오전(12시 전) 3장 · 오후 3장 — 문서 id = 날짜_am1 처럼 자리 번호라 동시에 눌러도 2장 넘게 안 생김
+   + 봇 자동 사진(2026-12-11): 오전·오후마다 방별로 가장 많이 모였을 때 1장(2명 이상) · id 날짜_amauto_서버ID · auto:true · 위 3장과 따로 셈 */
 const PHOTO_PER_HALF=3;
 function photoHalf(t){return new Date(t||Date.now()).getHours()<12?'am':'pm';}
 /* 🏠 방 = 디스코드 서버 (봇이 readingRoom=서버ID · readingRoomName=서버이름 을 적어줌) · 봇 업데이트 전 기록은 '' */
@@ -4280,7 +4284,7 @@ function roomKeyOf(m){return String(m.readingRoom||'');}
 function roomTheme(name){return /모임/.test(String(name||''))?'table':'';}
 function photoRoomKey(p){return String(p.room||'');}
 function photosLeft(rk){const d=todayISO(),h=photoHalf();
-  return PHOTO_PER_HALF-(S.photosToday||[]).filter(p=>p.date===d&&p.half===h&&photoRoomKey(p)===String(rk||'')).length;}
+  return PHOTO_PER_HALF-(S.photosToday||[]).filter(p=>!p.auto&&p.date===d&&p.half===h&&photoRoomKey(p)===String(rk||'')).length;}
 function photoCol(){return window._fb?window._fb.db.collection('rooms').doc(window._fb.roomId).collection('photos'):null;}
 const _mrShownRooms=new Set();
 function miniRoomHTML(members){
@@ -4360,7 +4364,7 @@ function albumList(){const m=new Map();((_alb&&_alb.list)||[]).forEach(p=>m.set(
 const _albDel=new Set();
 const WD=['일','월','화','수','목','금','토'];
 function photoCapHTML(p){const d=new Date(p.at||0), hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  return `<div class="pol-cap"><b>${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} (${WD[d.getDay()]})</b><span>${p.roomName?escT(p.roomName)+' · ':''}${p.half==='am'?'오전':'오후'} ${hm} · ${(p.seats||[]).length}명</span></div>`;}
+  return `<div class="pol-cap"><b>${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} (${WD[d.getDay()]})</b><span>${p.roomName?escT(p.roomName)+' · ':''}${p.half==='am'?'오전':'오후'} ${hm} · ${(p.seats||[]).length}명${p.auto?' · 자동':''}</span></div>`;}
 function photoSceneHTML(p){
   const list=(p.seats||[]).map(x=>({m:{id:x.id,name:x.name,gender:x.gender,char:x.char,items:JSON.parse(JSON.stringify(x.items||{}))}}));
   return mrSceneHTML(list,{theme:p.theme||''});}
