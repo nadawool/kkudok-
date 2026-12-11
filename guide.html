@@ -1,198 +1,193 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>꾸독 가이드북</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
-:root{--bg:#FBF6EE;--card:#fff;--ink:#232220;--soft:#8A857C;--line:#EFE6D8;--honey:#F2994A;--honey-d:#E07B2C;--honey-s:#FCEBD8;--moss:#5FA17E;--moss-s:#E2F0E8;--red:#ea321f;--purple:#7A5EA8;--purple-s:#EEE9F4;--blue:#2F72B8;--blue-s:#E3EEF7}
+:root{--bg:#FBFAF7;--card:#fff;--ink:#232220;--sub:#5F5A53;--soft:#86827A;--line:#EFE9DF;--honey:#F2994A;--honey-d:#E07B2C;--honey-s:#FCEBD8}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#FBF6EE;font-family:'Noto Sans CJK KR','Noto Color Emoji',sans-serif;color:var(--ink);word-break:keep-all}
-.s{width:1080px;height:1350px;background:var(--bg);position:relative;overflow:hidden;padding:68px 76px 70px;display:flex;flex-direction:column;margin-bottom:0}
-.top{display:flex;align-items:center;justify-content:space-between;font-size:30px;font-weight:700;color:var(--soft);margin-bottom:34px}
-.top .brand{display:flex;align-items:center;gap:12px;color:var(--honey-d);font-weight:900}
-.top .pg{background:#fff;border:2px solid var(--line);border-radius:40px;padding:6px 22px;font-size:26px}
-.kick{font-size:34px;font-weight:800;color:var(--honey-d);margin-bottom:14px}
-h2{font-size:72px;font-weight:900;line-height:1.16;letter-spacing:-2px;margin-bottom:30px}
-.lead{font-size:36px;line-height:1.5;color:#5F5A52;font-weight:500;margin-bottom:44px}
-.lead b{color:var(--ink)}
-.box{background:#fff;border:2px solid var(--line);border-radius:36px;padding:32px 40px;box-shadow:0 10px 30px rgba(60,45,30,.07)}
-.stack{display:flex;flex-direction:column;gap:22px}
-.row{display:flex;align-items:center;gap:30px}
-.ic{width:104px;height:104px;border-radius:30px;background:var(--honey-s);display:grid;place-items:center;font-size:56px;flex:none}
-.t1{font-size:40px;font-weight:900;line-height:1.3}
-.t2{font-size:31px;color:#6B665E;line-height:1.45;margin-top:6px;font-weight:500}
-.t2 b{color:var(--ink)}
-.num{width:78px;height:78px;border-radius:50%;background:var(--honey);color:#fff;font-size:40px;font-weight:900;display:grid;place-items:center;flex:none}
-.foot{margin-top:auto;padding-top:18px;font-size:29px;color:var(--soft);line-height:1.5;font-weight:500}
-.foot b{color:var(--honey-d)}
-.note{background:var(--ink);color:#FCEBD8;border-radius:30px;padding:30px 36px;font-size:31px;line-height:1.5;font-weight:500}
-.note b{color:#fff}
-.pill{display:inline-block;background:var(--honey-s);color:var(--honey-d);font-weight:900;border-radius:40px;padding:8px 22px;font-size:30px}
-.big{font-size:64px;font-weight:900;letter-spacing:-1px}
-.plus{font-size:50px;font-weight:900;color:var(--honey);text-align:center;margin:-14px 0;line-height:1}
-table{width:100%;border-collapse:separate;border-spacing:0 16px}
-td{font-size:33px;padding:0 10px;vertical-align:middle}
-.cash{font-size:44px;font-weight:900;color:var(--honey-d);text-align:right;white-space:nowrap}
-.coin{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#FFD874,#F5A623);color:#fff;font-size:26px;font-weight:900;vertical-align:4px;margin-right:6px}
-.apples{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 16px;margin:4px 0 0}
-.apples span{font-size:54px;text-align:center;line-height:1.15}
-.apples span.off{filter:grayscale(1);opacity:.25}
-.twocol{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.mini{background:#fff;border:2px solid var(--line);border-radius:30px;padding:24px 26px;text-align:center}
-.mini .e{font-size:54px;line-height:1.1}
-.mini .h{font-size:38px;font-weight:900;margin-top:8px}
-.mini .d{font-size:28px;color:#6B665E;margin-top:6px;line-height:1.4}
-.tl{display:flex;align-items:stretch;gap:0;margin-top:6px}
-.tl .st{flex:1;text-align:center;position:relative}
-.tl .dot{width:120px;height:120px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font-size:54px;background:var(--purple-s)}
-.tl .st.hl .dot{background:var(--honey)}
-.tl .d1{font-size:38px;font-weight:900}
-.tl .d2{font-size:28px;color:#6B665E;margin-top:6px;line-height:1.35}
-.tl .ar{font-size:50px;color:#CFC6B8;align-self:center;margin-top:-80px}
+.s{width:1080px;height:1350px;background:var(--bg);position:relative;overflow:hidden;padding:76px 80px 72px;display:flex;flex-direction:column;color:var(--ink);font-weight:500;letter-spacing:-.4px}
+.hd{display:flex;justify-content:space-between;align-items:center;font-size:25px;color:var(--soft);font-weight:600;margin-bottom:56px}
+.hd .br{display:flex;align-items:center;gap:12px;color:var(--ink)}
+.hd .br i{width:14px;height:14px;border-radius:50%;background:var(--honey)}
+.kick{font-size:28px;font-weight:600;color:var(--honey-d);margin-bottom:16px}
+h2{font-size:62px;font-weight:700;line-height:1.24;letter-spacing:-2px;margin-bottom:22px}
+.lead{font-size:30px;color:var(--sub);line-height:1.5;margin-bottom:40px}
+.lead b{color:var(--ink);font-weight:600}
+.card{background:#fff;border:2px solid var(--line);border-radius:28px;padding:34px 40px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;align-items:center;gap:28px}
+.ic{width:76px;height:76px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:var(--ink);background:#fff}
+.ic.hl{border-color:var(--honey);color:var(--honey-d);background:#FFF8F0}
+.t1{font-size:34px;font-weight:600;line-height:1.3}
+.t2{font-size:28px;color:var(--sub);line-height:1.45;margin-top:4px}
+.t2 b,.t1 b{color:var(--honey-d);font-weight:600}
+.n{width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;font-size:28px;font-weight:600;display:grid;place-items:center;flex:none}
+.steps .row{padding:26px 0;border-bottom:2px solid var(--line);align-items:flex-start}
+.steps .row:last-child{border-bottom:0}
+.tight .row{padding:20px 0}
+.steps .n{margin-top:2px}
+.tag{display:inline-block;border:2px solid var(--line);background:#fff;border-radius:40px;padding:6px 20px;font-size:25px;font-weight:600;color:var(--sub);margin:4px 6px 0 0}
+.tag.on{border-color:var(--honey);color:var(--honey-d);background:#FFF8F0}
+.note{margin-top:auto;display:flex;gap:16px;align-items:flex-start;font-size:26px;color:var(--soft);line-height:1.5;padding-top:24px;border-top:2px solid var(--line)}
+.note svg{flex:none;margin-top:4px}
+.note b{color:var(--ink);font-weight:600}
+.dark{background:var(--ink);color:#fff;border-radius:28px;padding:30px 40px;display:flex;align-items:center;gap:24px}
+.dark .t1{color:#fff}.dark .t2{color:#CFC9C0}
+.dark .ic{background:transparent;border-color:#4A4643;color:#fff}
+.tri{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
+.tri>div{padding:6px 10px;border-left:2px solid var(--line)}
+.tri>div:first-child{border-left:0}
+.tri .lb{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;color:var(--sub);font-weight:600}
+.tri .big{font-size:58px;font-weight:700;letter-spacing:-1.5px;margin:6px 0 4px}
+.tri .sm{font-size:24px;color:var(--honey-d);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mini{background:#fff;border:2px solid var(--line);border-radius:24px;padding:28px 30px}
+.mini .h{display:flex;align-items:center;gap:14px;font-size:31px;font-weight:600}
+.mini .d{font-size:26px;color:var(--sub);line-height:1.45;margin-top:10px}
+.mini .h svg{color:var(--honey-d)}
+.dots15{display:grid;grid-template-columns:repeat(15,1fr);gap:10px;margin:8px 0 6px}
+.dots15 i{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-style:normal;font-size:18px;color:var(--soft);font-weight:600}
+.dots15 i.on{border-color:var(--honey);color:var(--honey-d);background:#FFF8F0}
+.dots15 i.goal{border-color:var(--ink);color:var(--ink)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:18px}
+.months i{height:74px;border-radius:18px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:26px;color:var(--soft);font-weight:600;background:#fff}
+.months i.on{background:var(--honey);border-color:var(--honey);color:#fff}
+.lst .li{display:flex;justify-content:space-between;align-items:center;padding:17px 0;border-bottom:2px solid var(--line);font-size:29px}
+.lst .li:last-child{border-bottom:0}
+.lst .li span{color:var(--sub);font-size:25px;margin-left:12px}
+.lst .li em{font-style:normal;font-weight:600;color:var(--honey-d);white-space:nowrap}
+.sec{font-size:26px;font-weight:600;color:var(--soft);margin:30px 0 10px}
+.tl{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tl .st{flex:1;text-align:center}
+.tl .c{width:96px;height:96px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin:0 auto 14px;background:#fff}
+.tl .st.hl .c{border-color:var(--honey);color:var(--honey-d);background:#FFF8F0}
+.tl .a{color:#CFC6B8}
+.tl .d1{font-size:30px;font-weight:600}.tl .d2{font-size:24px;color:var(--sub);margin-top:4px}
+.prize{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;text-align:center}
+.prize>div{background:#fff;border:2px solid var(--line);border-radius:24px;padding:28px 12px}
+.prize .r{font-size:24px;color:var(--soft);font-weight:600}
+.prize .v{font-size:36px;font-weight:700;margin-top:6px}
+.prize .x{font-size:23px;color:var(--sub);margin-top:4px}
 /* cover */
-.cover{background:linear-gradient(170deg,#F7B36A 0%,#F2994A 45%,#E07B2C 100%);color:#fff;justify-content:center;align-items:center;text-align:center}
-.cover .ap{font-size:220px;line-height:1;filter:drop-shadow(0 18px 30px rgba(120,50,0,.28))}
-.cover h1{font-size:118px;font-weight:900;letter-spacing:-3px;margin-top:40px}
-.cover .sub{font-size:44px;font-weight:700;margin-top:18px;opacity:.95}
-.cover .tag{margin-top:60px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);border-radius:60px;padding:18px 40px;font-size:34px;font-weight:700}
-.cover .toc{margin-top:70px;display:grid;grid-template-columns:repeat(4,auto);gap:14px 18px;justify-content:center}
-.cover .toc span{background:#fff;color:var(--honey-d);border-radius:40px;padding:10px 24px;font-size:28px;font-weight:800}
-.cover .date{position:absolute;bottom:70px;left:0;right:0;font-size:28px;opacity:.85}
-.end{background:var(--ink);color:#fff;justify-content:center;align-items:center;text-align:center}
-.end h2{color:#fff}
-.end .lk{background:#fff;color:var(--ink);border-radius:30px;padding:30px 40px;font-size:34px;font-weight:700;margin-top:18px;width:100%;text-align:left;line-height:1.5}
-.end .lk small{display:block;font-size:26px;color:var(--soft);font-weight:700}
+.cover{padding:96px 80px 80px}
+.cover .logo{width:120px;height:120px;border-radius:34px;background:var(--honey);display:grid;place-items:center;color:#fff}
+.cover h1{font-size:120px;font-weight:700;letter-spacing:-4px;margin-top:56px;line-height:1}
+.cover .sub{font-size:40px;font-weight:600;margin-top:22px}
+.cover .tg{font-size:30px;color:var(--sub);margin-top:14px}
+.toc{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:40px;border-top:2px solid var(--ink)}
+.toc div{display:flex;gap:22px;align-items:baseline;font-size:30px;font-weight:600;padding:22px 0;border-bottom:2px solid var(--line)}
+.toc div span{font-size:24px;color:var(--honey-d);width:36px}
+.cover .date{font-size:24px;color:var(--soft);margin-top:24px}
 
-html,body{margin:0;height:100%;overflow:hidden;font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic','Noto Color Emoji',sans-serif}
-.wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F3ECE1}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR','Apple SD Gothic Neo',sans-serif}
+.wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#EDE7DC}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .track::-webkit-scrollbar{display:none}
 .cell{flex:none;scroll-snap-align:center;display:flex;justify-content:center;overflow:hidden}
-.cell .s{transform-origin:0 0;border-radius:40px;flex:none}
+.cell .s{transform-origin:0 0;border-radius:36px;flex:none}
 .nav{display:flex;align-items:center;gap:14px;margin-top:10px}
-.arr{width:34px;height:34px;border-radius:50%;border:none;background:#fff;box-shadow:0 2px 8px rgba(60,45,30,.15);font-size:18px;color:#E07B2C;cursor:pointer;font-family:inherit}
+.arr{width:34px;height:34px;border-radius:50%;border:1px solid #E2DACE;background:#fff;font-size:18px;color:#232220;cursor:pointer;font-family:inherit}
 .arr:disabled{opacity:.35;cursor:default}
 .dots{display:flex;gap:6px}
-.dots i{width:7px;height:7px;border-radius:10px;background:#D9CFC0;transition:.2s;cursor:pointer}
-.dots i.on{width:20px;background:#F2994A}
+.dots i{width:6px;height:6px;border-radius:10px;background:#D9CFC0;transition:.2s;cursor:pointer}
+.dots i.on{width:18px;background:#232220}
 </style></head><body>
-<div class="wrap"><div class="track" id="tr"><div class="cell"><div class="s cover" id="c1">
-  <div class="ap">🍎</div>
-  <h1>꾸독 가이드북</h1>
+<div class="wrap"><div class="track" id="tr"><div class="cell"><div id="c1" class="s cover">
+  <div class="logo"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13M12 6v13M21 6v13"/></svg></div>
+  <h1>꾸독</h1>
   <div class="sub">지식의 열매를 매일 한 입씩</div>
-  <div class="tag">꾸준한 독서 습관을 만드는 온라인 독서 모임</div>
-  <div class="toc"><span>출석</span><span>월 15일</span><span>캐시·선물</span><span>행운의 뽑기</span><span>독서모임</span><span>지정도서 투표</span><span>회비</span><span>시작하기</span></div>
-  <div class="date">2026년 12월 기준 · 옆으로 넘겨보세요 →</div>
-</div></div><div class="cell"><div class="s" id="c2">
-  <div class="top"><div class="brand">🍎 꾸독 가이드</div><div class="pg">2 / 9</div></div>
+  <div class="tg">꾸준한 독서 습관을 만드는 온라인 독서 모임</div>
+  <div class="toc"><div><span>02</span>처음 시작하기</div><div><span>03</span>매일 출석</div><div><span>04</span>출첵 순서</div><div><span>05</span>월 15일 완주</div><div><span>06</span>책장 등록</div><div><span>07</span>캐시 & 선물</div><div><span>08</span>행운의 뽑기</div><div><span>09</span>독서모임</div><div><span>10</span>지정도서 투표</div><div><span>11</span>회비 · 쉬어가기</div></div>
+  <div class="date">2026년 12월 기준 · 옆으로 넘겨보세요</div>
+</div></div><div class="cell"><div id="c2" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>02 / 11</div></div>
+  <div class="kick">처음 시작하기</div>
+  <h2>네 단계면<br>준비 끝</h2>
+  <div class="card steps" style="padding:8px 40px"><div class="row"><div class="n">1</div><div><div class="t1">디스코드 가입</div><div class="t2">꾸독 디스코드 채널에 들어와요</div></div></div><div class="row"><div class="n">2</div><div><div class="t1">꾸독앱 구글 로그인</div><div class="t2">이름은 실명으로 · 캐릭터를 골라요</div></div></div><div class="row"><div class="n">3</div><div><div class="t1">디스코드 유저명 연동</div><div class="t2">상점 → 설정에서 소문자 @아이디 등록<br>이걸 해야 독서 시간이 자동으로 기록돼요</div></div></div><div class="row"><div class="n">4</div><div><div class="t1">홈 화면에 앱 추가</div><div class="t2">앱처럼 바로 열 수 있어요</div></div></div></div>
+  <div class="note"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z"/><path d="M11 4h2M12 17v.01"/></svg><div>카카오톡 안에서 열면 구글 로그인이 안 돼요<br><b>사파리 · 크롬</b>으로 열어 주세요 · kkudok.vercel.app</div></div>
+</div></div><div class="cell"><div id="c3" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>03 / 11</div></div>
   <div class="kick">매일 출석</div>
-  <h2 style="margin-bottom:24px">매일 디스코드에서<br>10분만 읽으면 출석 인정</h2>
-  <div class="box" style="margin-bottom:22px;padding:24px 30px;display:flex;justify-content:space-around;text-align:center">
-    <div><div class="t2" style="margin:0">🌞 오전</div><div class="big">7–9시</div><div class="t2" style="margin:4px 0 0;font-size:26px;color:var(--honey);font-weight:700">인정 6:30–9:30</div></div>
-    <div style="width:2px;background:var(--line)"></div>
-    <div><div class="t2" style="margin:0">🍱 점심</div><div class="big">12–1시</div><div class="t2" style="margin:4px 0 0;font-size:26px;color:var(--honey);font-weight:700">인정 12–1시</div></div>
-    <div style="width:2px;background:var(--line)"></div>
-    <div><div class="t2" style="margin:0">🌙 오후</div><div class="big">9–11시</div><div class="t2" style="margin:4px 0 0;font-size:26px;color:var(--honey);font-weight:700">인정 8:30–12:00</div></div>
+  <h2>매일 디스코드에서<br>10분만 읽으면 출석 인정</h2>
+  <div class="card tri" style="padding:30px 10px;margin:14px 0 18px">
+    <div><div class="lb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M3 12h1M12 3v1M20 12h1M12 20v1M5.6 5.6l.7.7M18.4 5.6l-.7.7M17.7 17.7l.7.7M6.3 17.7l-.7.7"/></svg>오전</div><div class="big">7–9시</div><div class="sm">인정 6:30–9:30</div></div>
+    <div><div class="lb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a1 1 0 0 1 1 1v.5c0 1.5-2.517 5.573-4 6.5v1a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1c-1.687-1.054-4-5-4-6.5v-.5a1 1 0 0 1 1-1z"/><path d="M12 4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2M16 4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2M8 4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2"/></svg>점심</div><div class="big">12–1시</div><div class="sm">인정 12–1시</div></div>
+    <div><div class="lb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1-8.313-12.454z"/></svg>오후</div><div class="big">9–11시</div><div class="sm">인정 8:30–12:00</div></div>
   </div>
-  <div class="stack" style="gap:18px">
-    <div class="box row" style="border-color:var(--honey);background:#FFF8F0;padding:24px 36px"><div class="ic">⏰</div><div><div class="t1">앞뒤 30분은 여유 시간</div><div class="t2">조금 일찍 오거나 늦게 끝나도 괜찮도록<br><b>앞뒤 30분</b>까지 출석 인정 · 점심은 딱 12–1시</div></div></div>
-    <div class="box row" style="padding:24px 36px"><div class="ic">📚</div><div><div class="t1">그 밖의 시간은 누적으로</div><div class="t2">인정 시간 밖에 읽은 시간도 <b>누적 독서시간</b>엔<br>24시간 다 쌓여요 · 출석 인정 시간에는 안 들어가요</div></div></div>
+  <div class="stack">
+    <div class="card row"><div class="ic hl"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><div><div class="t1">앞뒤 30분은 여유 시간</div><div class="t2">조금 일찍 오거나 늦게 끝나도 괜찮도록<br>앞뒤 30분까지 출석 인정 · 점심은 딱 12–1시</div></div></div>
+    <div class="card row"><div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13M12 6v13M21 6v13"/></svg></div><div><div class="t1">그 밖의 시간은 누적으로</div><div class="t2">인정 시간 밖에 읽은 시간도 누적 독서시간엔<br>24시간 다 쌓여요 · 출석 인정 시간에는 안 들어가요</div></div></div>
   </div>
-  <div class="note" style="margin-top:20px;font-size:30px;padding:22px 32px">🗓️ <b>주말·공휴일은 24시간 아무 때나!</b><br>언제든 디스코드 10분이면 출석돼요</div>
-</div></div><div class="cell"><div class="s" id="c3">
-  <div class="top"><div class="brand">🍎 꾸독 가이드</div><div class="pg">3 / 9</div></div>
+  <div class="dark" style="margin-top:18px"><div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2z"/><path d="M16 3v4M8 3v4M4 11h16"/></svg></div><div><div class="t1">주말 · 공휴일은 24시간 아무 때나</div><div class="t2">언제든 디스코드 10분이면 출석돼요</div></div></div>
+</div></div><div class="cell"><div id="c4" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>04 / 11</div></div>
   <div class="kick">출첵 순서</div>
-  <h2>사과 도장 받는 법 🍎</h2>
-  <div class="stack" style="gap:20px">
-    <div class="box row"><div class="num">1</div><div><div class="t1">디스코드 입장</div><div class="t2">음소거 · 카메라 ON · 10분 이상 독서</div></div></div>
-    <div class="box row"><div class="num">2</div><div><div class="t1">출첵 탭에서 페이지 입력</div><div class="t2">읽고 있는 책을 고르고 오늘 읽은 곳까지</div></div></div>
-    <div class="box row" style="border-color:var(--honey);background:#FFF8F0"><div class="num">3</div><div><div class="t1">🍎 저장하고 출석체크</div><div class="t2">디스코드 10분이 ✅면 출석 도장 쾅!</div></div></div>
-    <div class="box row"><div class="num">+</div><div><div class="t1">모임 탭 피드에 문장 나누기 (선택)</div><div class="t2">출석과 별개 · 올리면 하루 1번 +1캐시</div></div></div>
+  <h2>읽고, 나가고,<br>출첵 버튼 누르기</h2>
+  <div class="card steps" style="padding:8px 40px"><div class="row"><div class="n">1</div><div><div class="t1">디스코드 음성방에서 10분 이상</div><div class="t2">음소거 · 카메라 켜기 (책상만 보여도 괜찮아요)</div></div></div><div class="row"><div class="n">2</div><div><div class="t1">다 읽으면 음성방 나가기</div><div class="t2">나가야 시간이 잡혀요</div></div></div><div class="row"><div class="n">3</div><div><div class="t1">출첵 탭에서 진도 입력</div><div class="t2">읽는 책을 고르고 2p 이상 올리기</div></div></div><div class="row"><div class="n">4</div><div><div class="t1">저장하고 출석체크</div><div class="t2">출석 달력 오늘 날짜에 체크가 찍혀요</div></div></div></div>
+  <div class="note"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10-10"/></svg><div>다 읽은 책은 <b>다 읽었어요</b>를 누르면 완독으로 처리돼요<br>출석은 <b>오늘 날짜만</b> 가능해요 · 디스코드 이름은 나이/실명으로</div></div>
+</div></div><div class="cell"><div id="c5" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>05 / 11</div></div>
+  <div class="kick">월 15일 완주</div>
+  <h2>한 달에 15일,<br>완주 기록 모으기</h2>
+  <div class="lead">평일 · 주말 상관없이 한 달에 <b>15일 이상</b> 출석해요</div>
+  <div class="card"><div class="t1" style="display:flex;justify-content:space-between">이번 달 출석<span style="color:var(--honey-d)">9 / 15일</span></div><div class="dots15" style="margin-top:20px"><i class="on">1</i><i class="on">2</i><i class="on">3</i><i class="on">4</i><i class="on">5</i><i class="on">6</i><i class="on">7</i><i class="on">8</i><i class="on">9</i><i class="">10</i><i class="">11</i><i class="">12</i><i class="">13</i><i class="">14</i><i class=" goal">15</i></div></div>
+  <div class="card" style="margin-top:18px"><div class="t1">완주 기록</div><div class="t2">15일을 채운 달이 주황으로 채워지고 프로필에 쌓여요</div><div class="months"><i class="">1월</i><i class="">2월</i><i class="">3월</i><i class="">4월</i><i class="">5월</i><i class="">6월</i><i class="">7월</i><i class="">8월</i><i class="">9월</i><i class="on">10월</i><i class="on">11월</i><i class="">12월</i></div></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="mini"><div class="h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10M17 4v8a5 5 0 0 1-10 0v-8"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/></svg>15일 완주 +20</div><div class="d">16일째부터 출석마다 +1캐시</div></div>
+    <div class="mini"><div class="h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c2-2.96 0-7-1-8c0 3.038-1.773 4.741-3 6c-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5c-1.786 3-2.791 3-4 2z"/></svg>7일 연속 +1</div><div class="d">7 · 14 · 21일째마다 +1캐시</div></div>
   </div>
-  <div class="foot">출석은 <b>오늘 날짜만</b> 가능해요 · 디스코드 이름은 나이/실명으로</div>
-</div></div><div class="cell"><div class="s" id="c4">
-  <div class="top"><div class="brand">🍎 꾸독 가이드</div><div class="pg">4 / 9</div></div>
-  <div class="kick">월 15일 필수 출석</div>
-  <h2>한 달에 사과<br>15개 모으기</h2>
-  <div class="lead" style="margin:-14px 0 22px;font-size:32px">10월부터 · 평일·주말 상관없이 <b>한 달 15일</b></div>
-  <div class="box" style="margin-bottom:20px;padding:26px 40px">
-    <div class="apples"><span>🍎</span><span>🍎</span><span>🍎</span><span>🍎</span><span>🍎</span><span>🍎</span><span>🍎</span><span>🍎</span><span>🍎</span><span class="off">🍎</span><span class="off">🍎</span><span class="off">🍎</span><span class="off">🍎</span><span class="off">🍎</span><span class="off">🍎</span></div>
-    <div class="t2" style="text-align:center;margin-top:10px;font-size:28px">출첵 탭 맨 위 출석 달력에서 진행 상황을 확인해요</div>
-  </div>
-  <div class="twocol" style="margin-bottom:26px">
-    <div class="mini"><div class="e">🏅</div><div class="h">완주 기록</div><div class="d">15일 채운 달이<br>주황으로 채워져요</div></div>
-    <div class="mini"><div class="e">💰</div><div class="h">+20캐시</div><div class="d">16일째부터는<br>출석마다 +1</div></div>
-  </div>
-  <div class="note" style="font-size:28px;padding:24px 32px;line-height:1.45">🙋 <b>1~14일에 가입</b>하면 그 달부터 월 15일 출석이 시작돼요.<br><b>15일 이후에 가입</b>하면 그 달은 회비 없이, 출석 부담 없이 <b>연습</b>해요. <b>다음 달 1일부터</b> 회비·월 15일 출석·캐시가 시작돼요.</div>
-</div></div><div class="cell"><div class="s" id="c5">
-  <div class="top"><div class="brand">🍎 꾸독 가이드</div><div class="pg">5 / 9</div></div>
+  <div class="note"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18l-6.921-14.612a2.3 2.3 0 0 0-4.158 0l-6.921 14.612z"/><path d="M7.5 11l2 2.5l2.5-2.5l2 3l2.5-2"/></svg><div>홈 <b>이번 달 완주 현황</b>에서 멤버들이 산을 오르는 모습으로 함께 봐요<br>1~14일 가입은 그 달부터 · 15일 이후 가입은 다음 달부터 시작</div></div>
+</div></div><div class="cell"><div id="c6" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>06 / 11</div></div>
+  <div class="kick">책장 등록</div>
+  <h2>읽는 책은<br>책장에 먼저 등록해요</h2>
+  <div class="card steps" style="padding:8px 40px"><div class="row"><div class="n">1</div><div><div class="t1">책장 탭 → + 책 기록하기</div><div class="t2">오른쪽 위 버튼을 눌러요</div></div></div><div class="row"><div class="n">2</div><div><div class="t1">제목으로 검색해서 고르기</div><div class="t2">검색에 없으면 직접 입력해도 돼요</div></div></div><div class="row"><div class="n">3</div><div><div class="t1">상태 고르기</div><div class="t2"><span class="tag on">읽는 중</span><span class="tag">읽고 싶음</span><span class="tag">완독</span></div></div></div><div class="row"><div class="n">4</div><div><div class="t1">전체 페이지 입력</div><div class="t2">검색엔 쪽수가 안 나와요 · 전자책은 진도 %로</div></div></div></div>
+  <div class="card row" style="margin-top:18px"><div class="ic hl"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 5h3v15H4zM9 8h3v12H9zM14 7l3-.6 2.6 13-3 .6z"/></svg></div><div><div class="t1">읽는 중인 책만 출첵 탭에 나와요</div><div class="t2">완독하면 책장에 꽂히고 <b>+1캐시</b></div></div></div>
+  <div class="note"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13M12 6v13M21 6v13"/></svg><div>완독한 책이 쌓이면 독서 등급이 올라가요<br><b>새싹</b> 2권 · <b>애독가</b> 10권 · <b>책벌레</b> 30권 · <b>도서관</b> 50권</div></div>
+</div></div><div class="cell"><div id="c7" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>07 / 11</div></div>
   <div class="kick">캐시 & 선물</div>
-  <h2 style="margin-bottom:6px">열심히 할수록 쌓이는 캐시</h2>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">✍️</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">문장 공유 · 책 추천</b><small style="font-size:20px;color:var(--soft)">둘 다 하면 하루 +2</small></span><b class="cash" style="font-size:28px">각 +1</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">❤️</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">좋아요</b><small style="font-size:20px;color:var(--soft)">남의 글에 · 하루 1번</small></span><b class="cash" style="font-size:32px">+1</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">🏅</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">월 15일 완주</b><small style="font-size:20px;color:var(--soft)">한 달 1번</small></span><b class="cash" style="font-size:32px">+20</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">🔥</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">완주 보너스</b><small style="font-size:20px;color:var(--soft)">16일째부터 출석마다</small></span><b class="cash" style="font-size:32px">+1</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">📅</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">7일 연속 출석</b><small style="font-size:20px;color:var(--soft)">7일마다</small></span><b class="cash" style="font-size:32px">+1</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">🎂</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">생일 선물</b><small style="font-size:20px;color:var(--soft)">독서 30일마다</small></span><b class="cash" style="font-size:32px">+5</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">👥</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">독서모임 참여</b><small style="font-size:20px;color:var(--soft)">1회마다</small></span><b class="cash" style="font-size:32px">+2</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">📚</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">완독</b><small style="font-size:20px;color:var(--soft)">1권마다</small></span><b class="cash" style="font-size:32px">+1</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">🙌</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">신규 가입</b><small style="font-size:20px;color:var(--soft)">가입할 때 1번</small></span><b class="cash" style="font-size:32px">+10</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">💌</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">친구 초대</b><small style="font-size:20px;color:var(--soft)">모임장이 지급</small></span><b class="cash" style="font-size:32px">+10</b></div></div>
-  <div class="kick" style="margin-bottom:10px;font-size:32px">🎁 상점에서 선물로 교환</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">☕</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">스벅 아아</b><small style="font-size:20px;color:var(--soft)">월말 일괄 · 번호 입력</small></span><b style="font-size:28px;white-space:nowrap"><span class="coin">C</span>50</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">🛍️</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">올리브영 1만원</b><small style="font-size:20px;color:var(--soft)">모바일 상품권 · 번호 입력</small></span><b style="font-size:28px;white-space:nowrap"><span class="coin">C</span>120</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">📚</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">2만원 이내 책</b><small style="font-size:20px;color:var(--soft)">신청 후 2일 · 제목 검색</small></span><b style="font-size:28px;white-space:nowrap"><span class="coin">C</span>200</b></div><div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px"><span style="font-size:38px">📚</span><span style="flex:1;min-width:0"><b style="display:block;font-size:26px;line-height:1.2">3만원 이내 책</b><small style="font-size:20px;color:var(--soft)">신청 후 2일 · 제목 검색</small></span><b style="font-size:28px;white-space:nowrap"><span class="coin">C</span>300</b></div></div>
-  <div class="foot" style="font-size:27px">상점 → 🎁구매 탭에서 구매 → <b>MY 탭에서 교환 신청</b><br>번호는 모임장만 보고, 다음 교환 땐 자동으로 채워져요</div>
-</div></div><div class="cell"><div class="s" id="c6">
-  <div class="top"><div class="brand">🍎 꾸독 가이드</div><div class="pg">6 / 9</div></div>
+  <h2>모은 캐시로<br>선물 받기</h2>
+  <div class="card lst" style="padding:10px 40px"><div class="li"><div>문장 공유 · 책 추천<span>각각 하루 1번</span></div><em>+1</em></div><div class="li"><div>남의 글에 좋아요<span>하루 1번</span></div><em>+1</em></div><div class="li"><div>월 15일 완주<span>한 달 1번</span></div><em>+20</em></div><div class="li"><div>완주 후 출석<span>16일째부터</span></div><em>+1</em></div><div class="li"><div>7일 연속 출석<span>7일마다</span></div><em>+1</em></div><div class="li"><div>완독<span>책마다</span></div><em>+1</em></div><div class="li"><div>독서모임 참여<span>모임마다</span></div><em>+2</em></div><div class="li"><div>생일<span>출석 30일마다</span></div><em>+5</em></div></div>
+  <div class="sec">상점 → 구매 탭에서 교환</div>
+  <div class="card lst" style="padding:6px 40px"><div class="li"><div>스타벅스 아메리카노<span>월말 발송</span></div><em>50캐시</em></div><div class="li"><div>올리브영 1만원<span>월말 발송</span></div><em>120캐시</em></div><div class="li"><div>2만원 이내 책<span>2일 안에</span></div><em>200캐시</em></div><div class="li"><div>3만원 이내 책<span>2일 안에</span></div><em>300캐시</em></div></div>
+</div></div><div class="cell"><div id="c8" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>08 / 11</div></div>
   <div class="kick">월말 이벤트</div>
-  <h2>🍀 행운의 뽑기</h2>
-  <div class="lead">15일 완주하면 <b>자동으로 응모</b>돼요.<br>따로 신청할 필요 없어요!</div>
-  <div class="box" style="background:var(--ink);border-color:var(--ink);color:#fff;text-align:center;padding:50px 40px;margin-bottom:28px">
-    <div style="font-size:34px;color:#FCEBD8;font-weight:700">매달 말일 룰렛 추첨 · 중복 없이</div>
-    <div style="font-size:120px;font-weight:900;line-height:1.2">3명</div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:8px"><span style="background:rgba(255,255,255,.12);border-radius:40px;padding:10px 26px;font-size:36px;font-weight:800">📚 책 1권</span><span style="background:rgba(255,255,255,.12);border-radius:40px;padding:10px 26px;font-size:36px;font-weight:800">🪙 +50캐시</span><span style="background:rgba(255,255,255,.12);border-radius:40px;padding:10px 26px;font-size:36px;font-weight:800">🪙 +10캐시</span></div>
+  <h2>15일 완주하면<br>행운의 룰렛 자동 응모</h2>
+  <div class="lead">매달 말일, 운영진이 룰렛을 돌려 <b>3명</b>을 뽑아요</div>
+  <div class="prize">
+    <div><div class="r">1명</div><div class="v">책 1권</div><div class="x">2만원 이내</div></div>
+    <div><div class="r">1명</div><div class="v">50캐시</div><div class="x">자동 적립</div></div>
+    <div><div class="r">1명</div><div class="v">10캐시</div><div class="x">자동 적립</div></div>
   </div>
-  <div class="stack" style="gap:18px">
-    <div class="box row" style="padding:28px 36px"><div class="ic" style="width:88px;height:88px;font-size:46px">🏠</div><div class="t1" style="font-size:34px">홈 탭에 당첨자 발표</div></div>
-    <div class="box row" style="padding:28px 36px"><div class="ic" style="width:88px;height:88px;font-size:46px">🛍️</div><div><div class="t1" style="font-size:34px">책은 MY 탭에서 고르고, 캐시는 자동 적립</div><div class="t2" style="font-size:27px">책 당첨되면 MY 탭에서 <b>교환 신청</b> → 받고 싶은 책 검색</div></div></div>
+  <div class="stack" style="margin-top:18px">
+    <div class="card row"><div class="ic hl"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4v-3a2 2 0 0 1 2-2"/></svg></div><div><div class="t1">따로 신청할 필요 없어요</div><div class="t2">15일을 채우면 바로 응모 명단에 들어가요</div></div></div>
+    <div class="card row"><div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l-2 0l9-9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></svg></div><div><div class="t1">홈 탭에서 발표</div><div class="t2">책은 MY 탭에서 받고 싶은 책을 검색해 신청해요</div></div></div>
   </div>
-  <div class="foot"><b>15일 완주</b>가 응모 조건이에요 · 따로 신청할 필요 없어요</div>
-</div></div><div class="cell"><div class="s" id="c7">
-  <div class="top"><div class="brand">🍎 꾸독 가이드</div><div class="pg">7 / 9</div></div>
-  <div class="kick">독서모임 · 월 2회</div>
-  <h2>함께 읽고<br>이야기 나누기</h2>
-  <div class="stack" style="gap:18px;margin-bottom:26px">
-    <div class="box row" style="padding:30px 38px"><div class="ic">💬</div><div><div class="t1">주제 토크 <span style="color:var(--soft);font-size:32px">(주토)</span></div><div class="t2">정해진 주제로 각자의 생각을 나눠요</div></div></div>
-    <div class="box" style="padding:30px 38px">
-      <div class="row" style="margin-bottom:18px"><div class="ic">📖</div><div><div class="t1">월말 독서 토론</div><div class="t2">지정 독서(지독)와 자유 독서(자독)를 번갈아요</div></div></div>
-      <div class="twocol" style="gap:16px"><div class="pill" style="text-align:center">짝수 달 · 지독</div><div class="pill" style="text-align:center;background:var(--moss-s);color:#2F6B4D">홀수 달 · 자독</div></div>
-    </div>
+</div></div><div class="cell"><div id="c9" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>09 / 11</div></div>
+  <div class="kick">독서모임</div>
+  <h2>한 달에 두 번,<br>함께 이야기해요</h2>
+  <div class="grid2"><div class="mini"><div class="h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l1.3-3.9c-2.324-3.437-1.426-7.872 2.1-10.374c3.526-2.501 8.59-2.296 11.845.48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235-7.615 4.215-11.574 2.293l-4.7 1"/></svg>주제 토크</div><div class="d">생각을 노션에 적어 와서<br>1시간 동안 대화해요</div></div><div class="mini"><div class="h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13M12 6v13M21 6v13"/></svg>지정 독서</div><div class="d">짝수 달 · 투표로 정한<br>한 권을 함께 읽어요</div></div><div class="mini"><div class="h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>자유 독서</div><div class="d">홀수 달 · 각자 읽은<br>책으로 이야기해요</div></div><div class="mini"><div class="h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>오프 · 온라인</div><div class="d">가끔 열려요 · 달력에<br>모임 이름으로 떠요</div></div></div>
+  <div class="card steps tight" style="margin-top:18px" style="padding:8px 40px"><div class="row"><div class="n">1</div><div><div class="t1">모임 탭 달력에서 일정 누르기</div><div class="t2">참석하기를 누르면 신청 완료 · 정원은 보통 8명</div></div></div><div class="row"><div class="n">2</div><div><div class="t1">정원이 찼다면 대기 신청</div><div class="t2">자리가 나면 대기 순서대로 자동 참석돼요<br>못 오게 되면 꼭 미리 취소해 주세요</div></div></div></div>
+  <div class="dark" style="margin-top:18px"><div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l4 6l5-4l-2 10h-14l-2-10l5 4z"/></svg></div><div><div class="t1">10회 참여하면 토론왕</div><div class="t2">토론왕 배지 + 다음 달 회비 1회 면제 · 참여마다 +2캐시</div></div></div>
+</div></div><div class="cell"><div id="c10" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>10 / 11</div></div>
+  <div class="kick">지정도서 투표</div>
+  <h2>짝수 달에 함께 읽을 책,<br>투표로 정해요</h2>
+  <div class="card tl" style="padding:40px 30px;margin-top:20px">
+    <div class="st hl"><div class="c"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3l8-8"/><path d="M20 12v6a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2h9"/></svg></div><div class="d1">1–2일</div><div class="d2">투표</div></div>
+    <div class="a"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6"/></svg></div>
+    <div class="st"><div class="c"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10-10"/></svg></div><div class="d1">3일</div><div class="d2">자동 선정</div></div>
+    <div class="a"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6"/></svg></div>
+    <div class="st"><div class="c"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l1.3-3.9c-2.324-3.437-1.426-7.872 2.1-10.374c3.526-2.501 8.59-2.296 11.845.48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235-7.615 4.215-11.574 2.293l-4.7 1"/></svg></div><div class="d1">월말</div><div class="d2">지정 독서 모임</div></div>
   </div>
-  <div class="twocol" style="margin-bottom:26px">
-    <div class="mini"><div class="e">🪑</div><div class="h">정원 8명</div><div class="d">모임 탭 달력에서<br>선착순 참석 신청</div></div>
-    <div class="mini"><div class="e">👑</div><div class="h">토론왕</div><div class="d">10회 참여하면<br>회비 1회 면제</div></div>
+  <div class="stack" style="margin-top:18px">
+    <div class="card row"><div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13M12 6v13M21 6v13"/></svg></div><div><div class="t1">후보 3~4권</div><div class="t2">운영진이 미리 골라서 올려요</div></div></div>
+    <div class="card row"><div class="ic hl"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3l8-8"/><path d="M20 12v6a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2h9"/></svg></div><div><div class="t1">1인 1표</div><div class="t2">기간 안에는 다른 책으로 바꿀 수 있어요</div></div></div>
   </div>
-  <div class="foot">못 오게 되면 꼭 <b>미리 취소</b>해 주세요<br>📍 가끔 <b>오프모임</b>·<b>온라인 모임</b>도 열려요 · 달력에 이름으로 떠요</div>
-</div></div><div class="cell"><div class="s" id="c8">
-  <div class="top"><div class="brand">🍎 꾸독 가이드</div><div class="pg">8 / 9</div></div>
-  <div class="kick">짝수 달 지정도서</div>
-  <h2>📚 함께 읽을 책,<br>투표로 정해요</h2>
-  <div class="box" style="padding:46px 30px;margin-bottom:28px">
-    <div class="tl">
-      <div class="st"><div class="dot">🗳️</div><div class="d1">1~2일</div><div class="d2">투표</div></div>
-      <div class="ar">›</div>
-      <div class="st hl"><div class="dot">🏆</div><div class="d1">3일</div><div class="d2">자동 선정</div></div>
-      <div class="ar">›</div>
-      <div class="st"><div class="dot">💬</div><div class="d1">월말</div><div class="d2">지독 모임</div></div>
-    </div>
+  <div class="note"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2z"/><path d="M16 3v4M8 3v4M4 11h16"/></svg><div>모임 탭 독서모임 달력 아래 <b>투표 카드</b>에서 참여해요<br>가장 많이 받은 책이 선정 · 동점이면 운영진이 정해요</div></div>
+</div></div><div class="cell"><div id="c11" class="s"><div class="hd"><div class="br"><i></i>꾸독 가이드</div><div>11 / 11</div></div>
+  <div class="kick">회비 · 쉬어가기</div>
+  <h2>매달 1만원,<br>5일까지</h2>
+  <div class="card steps" style="padding:8px 40px"><div class="row"><div class="n">1</div><div><div class="t1">홈 맨 위 회비 카드에서 계좌 복사</div><div class="t2">납부할 회비가 있을 때만 보여요</div></div></div><div class="row"><div class="n">2</div><div><div class="t1">입금 후 입금했어요 누르기</div><div class="t2">확인 중으로 바뀌어요</div></div></div><div class="row"><div class="n">3</div><div><div class="t1">모임장 확인</div><div class="t2">완료로 바뀌면 끝</div></div></div></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="mini"><div class="h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>가입한 달</div><div class="d">1~7일 1만원<br>8~14일 5천원 · 15일~ 면제</div></div>
+    <div class="mini"><div class="h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l4 6l5-4l-2 10h-14l-2-10l5 4z"/></svg>토론왕</div><div class="d">모임 10회 참여하면<br>다음 달 1회 면제</div></div>
   </div>
-  <div class="twocol" style="margin-bottom:26px">
-    <div class="mini"><div class="e">📋</div><div class="h">후보 3~4권</div><div class="d">운영진이 미리<br>골라서 올려요</div></div>
-    <div class="mini"><div class="e">✅</div><div class="h">1인 1표</div><div class="d">기간 안에는<br>다른 책으로 바꿀 수 있어요</div></div>
-  </div>
-  <div class="foot">모임 탭 독서모임 달력 아래 <b>투표 카드</b>에서 참여해요.<br>가장 많이 받은 책이 선정 · 동점이면 운영진이 정해요</div>
-</div></div><div class="cell"><div class="s" id="c9">
-  <div class="top"><div class="brand">🍎 꾸독 가이드</div><div class="pg">9 / 9</div></div>
-  <div class="kick">회비</div>
-  <h2>💳 매달 <span style="color:var(--honey-d)">1만원</span><br>5일까지</h2>
-  <div class="stack" style="gap:14px;margin-bottom:20px">
-    <div class="box row" style="padding:26px 36px"><div class="num">1</div><div class="t1" style="font-size:34px">홈 맨 위 회비 카드에서 계좌 복사</div></div>
-    <div class="box row" style="padding:26px 36px"><div class="num">2</div><div class="t1" style="font-size:34px">입금 후 <span class="pill">입금했어요</span> 누르기</div></div>
-    <div class="box row" style="padding:26px 36px"><div class="num">3</div><div class="t1" style="font-size:34px">모임장 확인 → ‘완료’로 바뀌어요</div></div>
-  </div>
-  <div class="note" style="margin-bottom:20px;padding:22px 34px;font-size:29px">🙋 가입한 달 회비 · <b>1~7일 1만원</b> · <b>8~14일 5천원</b> · <b>15일~ 면제</b><br>👑 토론왕(모임 10회)은 다음 달 <b>1회 면제</b><br>🌙 <b>한 달 쉬어가기</b> · 1년 2번 · 5일까지 회비 카드 아래에서<br><span style="font-size:25px;opacity:.75">쉬는 달은 회비 없음 · 캐시·완주 메달·뽑기도 없음</span></div>
-  <div class="box" style="background:var(--honey-s);border-color:#F6DDBF;padding:28px 36px">
-    <div class="t1" style="font-size:34px">🔗 처음이라면</div>
-    <div class="t2" style="font-size:29px">디스코드 가입 → 꾸독앱 구글 로그인 → 상점 ⚙️에서 <b>디스코드 유저명 연동</b><br>꾸독앱: <b>kkudok.vercel.app</b> · 카톡 말고 사파리·크롬으로 열어요</div>
-  </div>
+  <div class="dark" style="margin-top:18px"><div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1zM16 5h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/></svg></div><div><div class="t1">한 달 쉬어가기 · 1년 2번</div><div class="t2">5일까지 회비 카드 아래에서 신청 · 그달은 회비도 캐시도 없어요</div></div></div>
+  <div class="note"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l1.3-3.9c-2.324-3.437-1.426-7.872 2.1-10.374c3.526-2.501 8.59-2.296 11.845.48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235-7.615 4.215-11.574 2.293l-4.7 1"/></svg><div>궁금한 점은 언제든 운영진에게 물어봐 주세요</div></div>
 </div></div></div>
 <div class="nav"><button class="arr" id="pv" aria-label="이전">‹</button><div class="dots" id="dt"></div><button class="arr" id="nx" aria-label="다음">›</button></div></div>
 <script>
