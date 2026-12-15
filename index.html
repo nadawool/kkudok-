@@ -2400,6 +2400,7 @@ let _lastSavedJSON='';
          · 캐시: 늘리거나 줄인 만큼만 반영  · 안 바꾼 칸(봇이 쓰는 디스코드 시간 등): 서버 값 그대로
    비용: 저장 1번마다 문서 읽기 1번 추가 */
 const _srvBase={};
+let _pendingWrite=null;   // 저장 중인 내 문서 (실시간 리스너가 내 저장을 다른 기기 변경으로 착각하지 않게)
 function _stab(v){ if(Array.isArray(v))return '['+v.map(_stab).join(',')+']';
   if(v&&typeof v==='object')return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+_stab(v[k])).join(',')+'}';
   return JSON.stringify(v===undefined?null:v); }
@@ -2441,28 +2442,42 @@ function _merge3(base,local,remote,key){
   }
   return _clone(local);
 }
-function mergeDoc(base,local,remote){
+function mergeDoc(base,local,remote,noDup){
   const out={};
   new Set([...Object.keys(remote||{}),...Object.keys(local||{}),...Object.keys(base||{})]).forEach(k=>{
     const v=_merge3((base||{})[k],(local||{})[k],(remote||{})[k],k); if(v!==undefined)out[k]=v; });
+  /* 🛡️ 하루 1번 캐시 중복 막기 (2026-12-16): 이 기기와 서버(다른 기기·다른 화면)가 같은 날 같은 보상을
+     각각 받았으면 캐시가 두 번 더해지므로 한 번만 남김 */
+  if(!noDup)try{
+    const bl=(base||{}).cashLog||{}, ll=(local||{}).cashLog||{}, rl=(remote||{}).cashLog||{};
+    let dup=0;
+    Object.keys(DAILY_CASH_AMT).forEach(k=>{
+      if(ll[k]&&ll[k]===rl[k]&&bl[k]!==ll[k]&&typeof (local||{}).cash==='number'&&typeof (remote||{}).cash==='number'&&(remote||{}).cash!==(base||{}).cash)dup+=DAILY_CASH_AMT[k]();
+    });
+    if(dup>0&&typeof out.cash==='number')out.cash=Math.max(0,out.cash-dup);
+  }catch(e){}
   return out;
 }
+// earnDaily 로 하루 1번 주는 보상과 금액 (mergeDoc 중복 체크용)
+const DAILY_CASH_AMT={social:()=>1,streak:()=>STREAK_CASH,birthday:()=>BIRTHDAY_CASH,bookDone:()=>BOOKDONE_CASH,mqBonus:()=>MQ_BONUS};
 // 멤버 문서를 안전하게 저장 → 실제로 저장된(병합된) 문서를 돌려줌
 async function safeWriteMember(id,obj){
   if(!window._fb){ await window.storage.set('member:'+id,JSON.stringify(obj),true); return obj; }
   const {db,roomId}=window._fb;
   const ref=db.collection('rooms').doc(roomId).collection('participants').doc(id);
   const base=_srvBase[id];
-  const out=await db.runTransaction(async tx=>{
+  let out;
+  try{ out=await db.runTransaction(async tx=>{
     const snap=await tx.get(ref);
     let doc=obj;
     if(snap.exists&&base)doc=mergeDoc(base,obj,snap.data()||{});
     else if(snap.exists){ const r=snap.data()||{}, rs=Array.isArray(r.reads)?r.reads:[];   // 비교 기준이 없으면 최소한 출석 날짜는 지키기
       doc=_clone(obj); doc.reads=Array.from(new Set([...(doc.reads||[]),...rs])); }
+    _pendingWrite=doc;   // 지금 쓰는 문서 — 이 저장의 실시간 소식이 먼저 와도 '내가 쓴 것'으로 알아보게
     tx.set(ref,doc);
     return doc;
-  });
-  setSrvBase(id,out);
+  }); } finally { if(out===undefined)_pendingWrite=null; }   // 저장 실패 시 표시 지우기
+  setSrvBase(id,out); _pendingWrite=null;
   return out;
 }
 // 병합 결과를 화면 데이터에 반영 (서버에서 온 값만 — 저장 안 한 꾸미기는 그대로)
@@ -7682,8 +7697,14 @@ function subscribeRealtime(){
     qs.docChanges().forEach(ch=>{
       const id=ch.doc.id;
       if(ch.type==='removed'){ delete S.members[id]; if(S.viewId===id)S.viewId=S.meId; return; }
-      try{ const mm=ch.doc.data()||{}; if(!mm.id)mm.id=id; if(!mm.char||!CH[mm.char])mm.char=CHKEYS[0]; ensureItems(mm); setSrvBase(id,mm);
+      try{ const raw=ch.doc.data()||{}; let mm=_clone(raw); if(!mm.id)mm.id=id; if(!mm.char||!CH[mm.char])mm.char=CHKEYS[0]; ensureItems(mm);
+        let oldBase=_srvBase[id];
+        if(id===S.meId&&_pendingWrite&&_stab(raw)===_stab(_pendingWrite))oldBase=_clone(mm);   // 방금 내가 저장한 문서 → 합칠 것 없음
+        setSrvBase(id,mm);
         if(mm.id===S.meId&&DRESS_BASE&&S.members[mm.id]){ DRESS_BASE=lookOf(mm); applyLook(mm,lookOf(S.members[mm.id])); }   // 저장 안 한 꾸미기 유지(서버 모습=새 기준)
+        /* 🛡️ 내 문서 (2026-12-16): 서버 문서로 통째로 바꾸면 아직 저장 전인 내 변경(좋아요 캐시·'오늘 받음' 표시 등)이 사라져
+           좋아요를 취소했다 다시 누르면 캐시가 또 나왔음 → 이 기기에서 바꾼 것은 남기고 서버 최신 값과 합침 */
+        if(mm.id===S.meId&&S.members[mm.id]&&oldBase){ mm=mergeDoc(oldBase,_clone(S.members[mm.id]),mm,true); if(!mm.id)mm.id=id; ensureItems(mm); }
         S.members[mm.id]=mm; }catch(e){}
     });
     rerender();
