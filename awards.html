@@ -384,8 +384,8 @@ function showCert(a,w,no){
     <div class="sign">꾸독 모임장 ${esc(HOST?HOST.name:'')}</div>
     <div class="seal" id="seal">꾸독<br>모임</div></div>`;
   void wrap.offsetWidth;wrap.classList.add('on');
-  setTimeout(()=>{$('#seal').classList.add('on');setTimeout(thud,330);},1500);
 }
+function stampCert(){const s=$('#seal');if(!s)return;s.classList.add('on');setTimeout(thud,330);}
 function hideCert(){$('#certWrap').classList.remove('on');}
 
 /* ---------- 진행 순서 ---------- */
@@ -433,18 +433,19 @@ function awardSteps(a,i){
     await walkTo(c,WIN_POS.x,WIN_POS.y);
     clearInterval(follow);
     spot(795,395,190);hush();
-    // 상장 건네기
-    const hc=chars.get(HOST&&HOST.id);
-    if(hc){const sc=document.createElement('div');sc.className='scroll';layer.appendChild(sc);
-      sc.style.left=(hc.x+30)+'px';sc.style.top=(hc.y-48)+'px';
-      await sc.animate([{left:(hc.x+30)+'px',top:(hc.y-48)+'px',opacity:0},{opacity:1,offset:.15},{left:(WIN_POS.x-30)+'px',top:(WIN_POS.y-48)+'px',opacity:1}],{duration:900,easing:'ease-in-out',fill:'forwards'}).finished;
-      pop();await wait(250);sc.remove();hop(hc);}
-    hop(c);await wait(400);
-    fanfare();fireworks(6);confetti(160,800,900,1.4);everyone('cheer',true);
+    // 상장이 먼저 펼쳐지고 모임장이 낭독 → 다음 버튼에서 도장·축하
+    hop(c);await wait(500);
     showCert(a,w,i+1);
+  });
+  STEPS.push(async()=>{                       // ③ "수여합니다!" → 도장 쾅 + 팡파레
+    if(!w)return;
+    stampCert();await wait(380);
+    const c=chars.get(w.id), hc=chars.get(HOST&&HOST.id);
+    fanfare();fireworks(6);confetti(160,800,900,1.4);everyone('cheer',true);
+    if(c)hop(c);if(hc)hop(hc);
     await wait(2400);everyone('cheer',false);
   });
-  STEPS.push(async()=>{                       // ③ 상장 닫고 자리로
+  STEPS.push(async()=>{                       // ④ 상장 닫고 자리로
     hideCert();spotOff();
     if(!w)return;const c=chars.get(w.id);
     say('다음 상으로 넘어갈게요!');
@@ -467,7 +468,7 @@ async function next(){
   try{await STEPS[idx]();}catch(e){console.error(e);}
   busy=false;updProg();
 }
-function updProg(){const n=AWARDS.length;const cur=idx<=0?0:Math.min(n,Math.ceil(idx/3));$('#prog').textContent=idx<0?'준비':(idx>=STEPS.length-1?'끝':`${cur} / ${n}`)+(busy?' …':'');}
+function updProg(){const n=AWARDS.length;const cur=idx<=0?0:Math.min(n,Math.ceil(idx/4));$('#prog').textContent=idx<0?'준비':(idx>=STEPS.length-1?'끝':`${cur} / ${n}`)+(busy?' …':'');}
 function fs(){const d=document.documentElement;if(!document.fullscreenElement)d.requestFullscreen&&d.requestFullscreen();else document.exitFullscreen();}
 addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(!$('#cover').classList.contains('hide'))start();else next();}
   if(e.key==='f'||e.key==='F')fs();});
