@@ -171,7 +171,7 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 <script>
 /* ======================================================================
    ✏️ 상 목록 — 27일 재집계 후 여기만 고치면 돼요
-   winner = 상품 받는 사람(무대에 올라옴) · honor = 명예의 전당 1위(객석에서 왕관만, winner와 같으면 생략)
+   winner = 상 받는 사람(무대에 올라옴)
    같은 이름이 둘이면(희영) 'name#가입일앞자리' 처럼 쓰거나, 그냥 이름만 쓰면 먼저 가입한 분으로 골라요
    ====================================================================== */
 const AWARDS=[
@@ -181,22 +181,22 @@ const AWARDS=[
   {title:'엉덩이 장인상', crit:'누적 독서시간 1위', winner:'영찬', gift:'커피 쿠폰',
    intro:'의자에 가장 오래\n앉아 있던 분은…',
    cert:'위 사람은 누적 독서시간 50시간을 넘기며 의자를 자기 모양으로 눌러 놓았으므로, 앉아서 마실 커피와 함께 이 상장을 수여합니다.'},
-  {title:'문장 수집가상', crit:'문장 공유', honor:'현민', winner:'희영', gift:'50캐시',
+  {title:'문장 수집가상', crit:'문장 공유', winner:'희영', gift:'50캐시',
    intro:'좋은 문장을 가장 많이\n나눠 준 분은…',
    cert:'위 사람은 좋은 문장을 보면 그냥 지나치지 못하고 꼬박꼬박 피드에 옮겨 적어 꾸독 피드를 풍성하게 하였으므로 이 상장을 수여합니다.'},
-  {title:'얼리버드상', crit:'아침 출석', honor:'영찬', winner:'미희', gift:'모닝커피 쿠폰',
+  {title:'얼리버드상', crit:'아침 출석', winner:'미희', gift:'모닝커피 쿠폰',
    intro:'해보다 먼저 일어나\n책을 편 분은…',
    cert:'위 사람은 해보다 먼저 일어나 책을 펴고 꾸독의 아침 공기를 데워 놓았으므로, 모닝커피와 함께 이 상장을 수여합니다.'},
-  {title:'올빼미상', crit:'밤 출석', honor:'희영', winner:'동엽', gift:'디카페인 라떼 쿠폰',
+  {title:'올빼미상', crit:'밤 출석', winner:'동엽', gift:'디카페인 라떼 쿠폰',
    intro:'모두가 잠든 밤,\n홀로 책장을 넘긴 분은…',
    cert:'위 사람은 모두가 잠든 밤 홀로 책장을 넘기며 꾸독의 야간 경비를 성실히 수행하였으므로, 잠 안 깨는 디카페인 라떼와 함께 이 상장을 수여합니다.'},
-  {title:'개근 메달상', crit:'15일 완주 횟수', honor:'현민', winner:'승렬', gift:'30캐시',
+  {title:'개근 메달상', crit:'15일 완주 횟수', winner:'승렬', gift:'30캐시',
    intro:'15일 완주를\n가장 많이 해낸 분은…',
    cert:'위 사람은 15일 완주를 네 번이나 해내며 조용히 메달을 모으다 목이 무거워졌으므로 이 상장을 수여합니다.'},
-  {title:'하트 요정상', crit:'좋아요 누른 수', honor:'현민', winner:'윤미', gift:'50캐시',
+  {title:'하트 요정상', crit:'좋아요 누른 수', winner:'윤미', gift:'50캐시',
    intro:'남의 글에 하트를\n가장 많이 날려 준 분은…',
    cert:'위 사람은 멤버들의 글마다 부지런히 하트를 날려 꾸독 피드를 난방 없이도 따뜻하게 만들었으므로 이 상장을 수여합니다.'},
-  {title:'캐시 부자상', crit:'보유 캐시', honor:'영찬', winner:'송아', gift:'보유 캐시 2배',
+  {title:'캐시 부자상', crit:'보유 캐시', winner:'송아', gift:'보유 캐시 2배',
    intro:'캐시를 한 푼도 안 쓰고\n모아 둔 분은…',
    cert:'위 사람은 모은 캐시를 쓰지 않고 차곡차곡 쌓아 꾸독 저축왕이 되었으므로, 부자는 더 부자가 된다는 세상의 이치에 따라 보유 캐시를 2배로 불려 드립니다.'},
   {title:'신인상', crit:'11월 이후 가입', winner:'은정', gift:'20캐시',
@@ -399,7 +399,7 @@ async function opening(){
   await wait(2600);everyone('cheer',false);
 }
 function awardSteps(a,i){
-  const w=findMember(a.winner), h=a.honor&&a.honor!==a.winner?findMember(a.honor):null;
+  const w=findMember(a.winner), h=null;   // 명예의 전당 순서는 뺌(2026-12-15)
   STEPS.push(async()=>{                       // ① 상 소개 + 명예의 전당
     hush();fameEl.classList.remove('on');
     setBanner(`AWARD ${String(i+1).padStart(2,'0')} · ${esc(a.crit)}`,esc(a.title),'');
