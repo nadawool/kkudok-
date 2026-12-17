@@ -1066,7 +1066,7 @@ svg.ico{display:inline-block;vertical-align:-0.2em;flex:none;stroke-width:1.6}
 .alb-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:14px}
 .alb-col{display:flex;flex-direction:column;gap:12px}
 .pol{background:#fff;border-radius:6px;padding:7px 7px 9px;box-shadow:0 4px 14px rgba(60,45,30,.13);cursor:pointer}
-.alb-col .pol:nth-child(odd){transform:rotate(-1.1deg)}.alb-col .pol:nth-child(even){transform:rotate(.9deg)}
+.pol-sc{-webkit-font-smoothing:antialiased}   /* (2026-12-17) 목록 사진을 비스듬히 돌리던 것 제거 — 돌리면 휴대폰에서 그림이 뿌옇게 보임 */
 .pol-ph{position:relative;width:100%;overflow:hidden;border-radius:2px;aspect-ratio:352/324}
 .pol.wide .pol-ph{aspect-ratio:352/178}
 .pol-sc{position:absolute;left:0;top:0;width:352px;transform-origin:0 0}
@@ -4356,7 +4356,7 @@ async function takeRoomPhoto(rk){
   const room=document.querySelector(`.mroom[data-room="${CSS.escape(rk)}"]`); if(room){const f=document.createElement('div');f.className='mr-flash';room.appendChild(f);setTimeout(()=>f.remove(),700);}
   try{
     await window._fb.db.runTransaction(async t=>{const d=await t.get(ref);if(d.exists)throw new Error('taken');t.set(ref,data);});
-    toast(' 앨범에 저장했어요');
+    toast('앨범에 저장했어요');
   }catch(e){toast(String(e&&e.message)==='taken'?'방금 다른 멤버가 찍었어요 · 다시 눌러보세요':'사진을 저장하지 못했어요');console.warn('photo',e);}
   _shooting=false;
 }
@@ -4366,14 +4366,20 @@ function bindMiniRoom(){
 /* ===== 📸 독서방 앨범 (피드 탭 위 '독서방 앨범' 칸 → 앨범 화면) =====
    열 때 최근 ALB_PAGE장만 한 번 읽음 + 오늘 사진은 실시간(S.photosToday) */
 const ALB_PAGE=12;   // 한 번에 12장(=3쪽)씩 읽음
-let albumMode=false, _alb=null, _albLimit=ALB_PAGE, _albBusy=false;
+let albumMode=false, _alb=null, _albLimit=ALB_PAGE, _albBusy=false, _albAt=0, _albDay='', _albFail=0;
+/* (2026-12-17) 예전엔 앱을 켤 때 한 번만 읽고, 한 번 실패하면 끝까지 빈 앨범(오늘 사진만 보임)이었음
+   → 실패하면 몇 초 뒤 다시 시도(최대 3번) · 날짜가 바뀌거나 10분 지나면 새로 읽음 · 실패해도 이미 읽은 사진은 그대로 */
 async function loadAlbum(){
   const col=photoCol(); if(!col||_albBusy)return; _albBusy=true;
-  try{const qs=await col.orderBy('at','desc').limit(_albLimit).get();
-    _alb={list:qs.docs.map(d=>Object.assign({id:d.id},d.data())),more:qs.size>=_albLimit};}
-  catch(e){console.warn('album',e);_alb={list:[],more:false,err:true};}
+  try{const qs=await col.orderBy('at','desc').limit(_albLimit).get({source:'server'}).catch(()=>col.orderBy('at','desc').limit(_albLimit).get());
+    _alb={list:qs.docs.map(d=>Object.assign({id:d.id},d.data())),more:qs.size>=_albLimit}; _albFail=0;}
+  catch(e){console.warn('album',e); _albFail++;
+    if(!_alb||!(_alb.list||[]).length)_alb={list:[],more:false,err:true};
+    if(_albFail<=3)setTimeout(()=>loadAlbum(),2500*_albFail);}
+  _albAt=Date.now(); _albDay=todayISO();
   _albBusy=false; if(S&&(tab==='home'||tab==='feed'))rerenderTab();
 }
+function albumStale(){return !_alb||_albDay!==todayISO()||Date.now()-_albAt>10*60e3;}
 function albumList(){const m=new Map();((_alb&&_alb.list)||[]).forEach(p=>m.set(p.id,p));(S.photosToday||[]).forEach(p=>m.set(p.id,p));
   return [...m.values()].filter(p=>!(_albDel.has(p.id))).sort((a,b)=>(b.at||0)-(a.at||0));}
 const _albDel=new Set();
@@ -4387,11 +4393,12 @@ function polHTML(p){const wide=(p.seats||[]).length<=4;
   return `<div class="pol ${wide?'wide':'tall'}" data-pid="${p.id}"><div class="pol-ph"><div class="pol-sc">${photoSceneHTML(p)}</div></div>${photoCapHTML(p)}</div>`;}
 function fitPolScenes(root){(root||document).querySelectorAll('.pol-ph').forEach(ph=>{const sc=ph.querySelector('.pol-sc');if(sc&&ph.clientWidth)sc.style.transform=`scale(${ph.clientWidth/352})`;});}
 function renderAlbum(){
-  if(!_alb)loadAlbum();
+  if(albumStale()&&!_albBusy)loadAlbum();
   const ps=albumList(), months=[];
   ps.forEach(p=>{const d=new Date(p.at||0),k=d.getFullYear()+'-'+d.getMonth();let g=months[months.length-1];
     if(!g||g.k!==k){g={k,label:(d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월',ps:[]};months.push(g);}g.ps.push(p);});
   const body=!_alb&&!ps.length?`<div class="card"><div class="home-empty">앨범을 불러오는 중이에요</div></div>`
+    :!ps.length&&_alb&&_alb.err?`<div class="card"><div class="home-empty">앨범을 불러오지 못했어요<br><button class="alb-more" id="albRetry" style="margin:10px 0 0">다시 불러오기</button></div></div>`
     :!ps.length?`<div class="card"><div class="home-empty">아직 사진이 없어요<br>디스코드 독서방에 들어가면 홈에서 단체 사진을 찍을 수 있어요</div></div>`
     :months.map((g,gi)=>{const cols=[[],[]],hgt=[0,0];
       g.ps.forEach(p=>{const c=hgt[0]<=hgt[1]?0:1;cols[c].push(p);hgt[c]+=((p.seats||[]).length<=4?0.62:1);});
@@ -4401,6 +4408,7 @@ function renderAlbum(){
   $('#s-feed').innerHTML=`<div class="alb-top"><b>독서방 앨범</b><button id="albBack">모임 탭으로 ${chevR().replace('<svg','<svg style="width:12px;height:12px;vertical-align:-1px"')}</button></div>${body}`;
   $('#albBack').onclick=()=>{albumMode=false;renderFeed();window.scrollTo&&$('.scroll')&&($('.scroll').scrollTop=0);};
   $('#albMore')&&($('#albMore').onclick=()=>{_albLimit+=ALB_PAGE;loadAlbum();});
+  $('#albRetry')&&($('#albRetry').onclick=()=>{_albFail=0;loadAlbum();});
   $('#s-feed').querySelectorAll('.pol[data-pid]').forEach(el=>el.onclick=()=>openPhoto(el.dataset.pid));
   requestAnimationFrame(()=>fitPolScenes($('#s-feed')));
 }
@@ -4470,13 +4478,13 @@ async function savePhotoImage(p){
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});}catch(e){}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
   }catch(e){console.warn(e);toast('이미지를 만들지 못했어요');}
-  box.remove(); if(btn){btn.textContent='⬇️ 이미지로 저장';btn.disabled=false;}
+  box.remove(); if(btn){btn.textContent='이미지로 저장';btn.disabled=false;}
 }
 
 /* 홈 '📸 독서방 앨범' — 4장씩, 아래 숫자로 넘김 · 사진 없으면 섹션 숨김 */
 const ALB_PER=4; let _albPage=0;
 function homeAlbumHTML(){
-  if(!_alb&&!_albBusy)loadAlbum();
+  if(albumStale()&&!_albBusy)loadAlbum();
   const ps=albumList(); if(!ps.length)return '';
   const pages=Math.ceil(ps.length/ALB_PER); if(_albPage>=pages)_albPage=pages-1;
   const cur=ps.slice(_albPage*ALB_PER,_albPage*ALB_PER+ALB_PER), cols=[[],[]], hgt=[0,0];
@@ -7761,7 +7769,9 @@ function subscribeRealtime(){
   }, e=>console.warn('bookNoms snapshot',e));
 
   // 📸 오늘 사진만 실시간 (남은 장수 계산용 · 앨범 전체는 열 때 한 번만 읽음)
-  const u7=roomRef.collection('photos').where('date','>=',todayISO()).onSnapshot(qs=>{
+  // (2026-12-17) 어제 사진도 실시간에 포함 — 앨범 전체 읽기가 늦거나 실패해도 어제 찍은 사진이 사라져 보이지 않게
+  const _yd=new Date(); _yd.setDate(_yd.getDate()-1);
+  const u7=roomRef.collection('photos').where('date','>=',isoLocal(_yd)).onSnapshot(qs=>{
     if(!S)return;
     S.photosToday=qs.docs.map(d=>Object.assign({id:d.id},d.data()));
     rerender();
