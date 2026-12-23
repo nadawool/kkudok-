@@ -142,6 +142,14 @@ const ITEMS={
     {id:'ops_longsleeve_008',name:'긴팔원피스8',img:CHARP+'cloth/ops/ops_longsleeve_008.png',cost:1,d:'2026-11-08'},
     {id:'ops_longsleeve_009',name:'긴팔원피스9',img:CHARP+'cloth/ops/ops_longsleeve_009.png',cost:1,d:'2026-11-08'},
     {id:'ops_longsleeve_010',name:'긴팔원피스10',img:CHARP+'cloth/ops/ops_longsleeve_010.png',cost:1,d:'2026-11-08'},
+    // ▼ 드레스·턱시도 (한 벌)
+    {id:'ops_dress_001',name:'오프숄더드레스(블랙)',img:CHARP+'cloth/ops/ops_dress_001.png',cost:1,d:'2026-12-23'},
+    {id:'ops_dress_002',name:'오프숄더드레스(화이트)',img:CHARP+'cloth/ops/ops_dress_002.png',cost:1,d:'2026-12-23'},
+    {id:'ops_dress_003',name:'오프숄더드레스(레드)',img:CHARP+'cloth/ops/ops_dress_003.png',cost:1,d:'2026-12-23'},
+    {id:'ops_dress_004',name:'끈드레스(화이트)',img:CHARP+'cloth/ops/ops_dress_004.png',cost:1,d:'2026-12-23'},
+    {id:'ops_dress_005',name:'끈드레스(하늘)',img:CHARP+'cloth/ops/ops_dress_005.png',cost:1,d:'2026-12-23'},
+    {id:'ops_dress_006',name:'끈드레스(핑크)',img:CHARP+'cloth/ops/ops_dress_006.png',cost:1,d:'2026-12-23'},
+    {id:'ops_suit_001',name:'턱시도',img:CHARP+'cloth/ops/ops_suit_001.png',cost:1,d:'2026-12-23'},
     // ▼ 크리스마스 (상의)
     {id:'christmas_001',name:'산타상의1',img:CHARP+'cloth/top/christmas_001.png',cost:35,d:'2026-11-06'},
     {id:'christmas_002',name:'산타상의2',img:CHARP+'cloth/top/christmas_002.png',cost:35,d:'2026-11-06'},
@@ -324,6 +332,16 @@ const ITEMS={
     {id:'shoes_2',name:'갈색구두',img:CHARP+'shoes/shoes_002.png', cost:1},
     // ▼ 어그
     {id:'ugg_001',name:'어그부츠',img:CHARP+'shoes/ugg_001.png',cost:10,d:'2026-11-06'},
+    // ▼ 구두·힐
+    {id:'shoes_26_001',name:'검정구두',img:CHARP+'shoes/shoes_26_001.png',cost:1,d:'2026-12-23'},
+    {id:'shoes_26_002',name:'리본힐(핑크)',img:CHARP+'shoes/shoes_26_002.png',cost:1,d:'2026-12-23'},
+    {id:'shoes_26_003',name:'리본힐(화이트)',img:CHARP+'shoes/shoes_26_003.png',cost:1,d:'2026-12-23'},
+    {id:'shoes_26_004',name:'리본힐(블랙)',img:CHARP+'shoes/shoes_26_004.png',cost:1,d:'2026-12-23'},
+    {id:'shoes_26_005',name:'리본힐(레드)',img:CHARP+'shoes/shoes_26_005.png',cost:1,d:'2026-12-23'},
+    {id:'shoes_26_006',name:'힐(레드)',img:CHARP+'shoes/shoes_26_006.png',cost:1,d:'2026-12-23'},
+    {id:'shoes_26_007',name:'힐(옐로)',img:CHARP+'shoes/shoes_26_007.png',cost:1,d:'2026-12-23'},
+    {id:'shoes_26_008',name:'힐(화이트)',img:CHARP+'shoes/shoes_26_008.png',cost:1,d:'2026-12-23'},
+    {id:'shoes_26_009',name:'힐(브라운)',img:CHARP+'shoes/shoes_26_009.png',cost:1,d:'2026-12-23'},
   ],
   // 가방 — 신발과 별도 슬롯이라 신발+가방 동시 착용 가능
   bag:[
@@ -495,6 +513,11 @@ const ACC_TYPES=[
   // 목걸이
   {key:'neck',name:'목걸이',items:[
     {id:'neck_1',name:'하트목걸이',img:CHARP+'acc/neck_001.png'},
+    // ▼ 진주 목걸이
+    {id:'neck_26_001',name:'진주목걸이1',img:CHARP+'acc/neck_26_001.png',cost:1,d:'2026-12-23'},
+    {id:'neck_26_002',name:'진주목걸이2',img:CHARP+'acc/neck_26_002.png',cost:1,d:'2026-12-23'},
+    {id:'neck_26_003',name:'볼드진주목걸이(핑크)',img:CHARP+'acc/neck_26_003.png',cost:1,d:'2026-12-23'},
+    {id:'neck_26_004',name:'볼드진주목걸이(블랙)',img:CHARP+'acc/neck_26_004.png',cost:1,d:'2026-12-23'},
   ]},
   // 목도리 — 목걸이와 별개 타입 (목걸이 위에 그려짐)
   {key:'neckwarm',name:'목도리',items:[
