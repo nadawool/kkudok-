@@ -58,6 +58,14 @@ const ITEMS={
     {id:'hair_14',name:'양갈래땋은머리',img:CHARP+'hair/hair_014.png',ear:true,cost:3,d:'2026-11-08'},
     {id:'hair_15',name:'웨이브긴머리',img:CHARP+'hair/hair_015.png',ear:true,cost:3,d:'2026-11-08'},
     {id:'hair_16',name:'가르마숏컷',img:CHARP+'hair/hair_016.png',ear:true,cost:3,d:'2026-11-08'},
+    // ▼ 신규 헤어 (12월)
+    {id:'hair_17',name:'올림머리',img:CHARP+'hair/hair_017.png',cost:1,d:'2026-12-23'},
+    {id:'hair_18',name:'웨이브반묶음',img:CHARP+'hair/hair_018.png',cost:1,d:'2026-12-23'},
+    {id:'hair_19',name:'뱅단발',img:CHARP+'hair/hair_019.png',cost:1,d:'2026-12-23'},
+    {id:'hair_20',name:'뱅땋은머리',img:CHARP+'hair/hair_020.png',cost:1,d:'2026-12-23'},
+    {id:'hair_21',name:'웨이브반머리',img:CHARP+'hair/hair_021.png',ear:true,cost:1,d:'2026-12-23'},
+    {id:'hair_22',name:'넘긴단발',img:CHARP+'hair/hair_022.png',ear:true,cost:1,d:'2026-12-23'},
+    {id:'hair_23',name:'히메컷',img:CHARP+'hair/hair_023.png',ear:true,cost:1,d:'2026-12-23'},
   ],
   cloth_top:[
     {id:'top_1', name:'상의1', img:CHARP+'cloth/top/top_001.png'},
