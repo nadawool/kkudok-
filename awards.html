@@ -518,7 +518,7 @@ function awardSteps(a,i){
   if(noms.length<=1)STEPS.push({ai:i,kind:'drum',fn:drumReveal});
   if(noms.length>1)STEPS.push({ai:i,kind:'nom',fn:async()=>{   // ①-2 후보 소개
     awCard.classList.remove('on');bannerNoms(a,noms);
-    say(`후보는 모두\n<b>${NUMKO[noms.length]||noms.length} 분</b>입니다!`);
+    say(`이번 상은 후보가\n<b>${NUMKO[noms.length]||noms.length} 분</b>으로~`);
     await wait(1600);
     for(const m of noms){const c=chars.get(m.id);if(!c)continue;spot(c.x,c.y-50,95);await wait(450);nomChip(c);hop(c);pop();
       say(`<b>${esc(m.name)}님!</b>`);await wait(1200);}
