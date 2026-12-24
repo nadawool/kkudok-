@@ -233,8 +233,21 @@ function layersOf(m){
   [false,true].forEach(ov=>ACC_TYPES.forEach(t=>{if(!t.under&&!!t.over===ov)accList(m,t.key).forEach(id=>{const it=accItem(t.key,id);if(it)L.push({src:it.img});});}));
   return L;
 }
-const _img=new Map();
-function loadImg(src){if(!_img.has(src))_img.set(src,new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;}));return _img.get(src);}
+/* 이미지 불러오기 — 한꺼번에 수십 장을 요청하면 일부가 실패할 수 있어서(2026-12-25 캐릭터가 민머리·맨몸으로 보임)
+   ① 동시에 8장까지만 받고 ② 실패하면 주소를 살짝 바꿔 최대 4번 다시 받고 ③ 끝내 실패한 건 저장해 두지 않음 */
+const _img=new Map(); let _active=0; const _queue=[];
+function _pump(){while(_active<8&&_queue.length){const job=_queue.shift();_active++;job().finally(()=>{_active--;_pump();});}}
+function _fetchImg(src){return new Promise(done=>{_queue.push(()=>new Promise(fin=>{let tries=0;
+  const go=()=>{const i=new Image();let end=false;
+    const fail=()=>{if(end)return;end=true;clearTimeout(t);tries++;if(tries>4){done(null);fin();return;}setTimeout(go,500*tries);};
+    const t=setTimeout(fail,8000);   // 응답이 안 오면 8초 뒤 다시
+    i.onload=()=>{if(end)return;end=true;clearTimeout(t);done(i);fin();};
+    i.onerror=fail;
+    i.src=tries?src+(src.includes('?')?'&':'?')+'r='+tries:src;};
+  go();}));_pump();});}
+function loadImg(src){
+  if(!_img.has(src)){const p=_fetchImg(src).then(im=>{if(!im)_img.delete(src);return im;});_img.set(src,p);}
+  return _img.get(src);}
 function hairTint(im,W,H,hex){
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
   const d=x.getImageData(0,0,W,H),p=d.data,n=parseInt(hex.slice(1),16),mr=((n>>16)&255)/255,mg=((n>>8)&255)/255,mb=(n&255)/255,k=.3,dr=mr*k,dg=mg*k,db=mb*k,cl=v=>v<0?0:v>1?1:v;
@@ -242,8 +255,9 @@ function hairTint(im,W,H,hex){
     const t=p[i+3]/255*3,kk=Math.min(2,Math.floor(t)),av=kk===0?0:kk===1?(t-1):1;
     p[i]=255*(dr+r*(mr-dr));p[i+1]=255*(dg+g*(mg-dg));p[i+2]=255*(db+b*(mb-db));p[i+3]=255*av;}
   x.putImageData(d,0,0);return c;}
-async function composeAvatar(m){
+async function composeAvatar(m,attempt){
   const L=layersOf(m),W=280,H=400,ims=await Promise.all(L.map(l=>loadImg(l.src)));
+  if(ims.some(im=>!im)&&(attempt||0)<3){await new Promise(r=>setTimeout(r,2000));return composeAvatar(m,(attempt||0)+1);}   // 빠진 그림이 있으면 잠시 뒤 다시
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   ims.forEach((im,i)=>{if(!im)return;x.drawImage(L[i].hex?hairTint(im,W,H,L[i].hex):im,0,0,W,H);});
   return c.toDataURL('image/png');
