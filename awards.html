@@ -82,6 +82,10 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #spot{position:absolute;inset:0;pointer-events:none;z-index:2500;opacity:0;transition:opacity .5s,--sx .9s ease,--sy .9s ease,--sr .9s ease;
   background:radial-gradient(circle at var(--sx) var(--sy),rgba(255,248,220,.12) 0,rgba(255,248,220,.05) var(--sr),rgba(10,8,6,.62) calc(var(--sr) + 30px))}
 #spot.on{opacity:1}
+#spot.dark{background:radial-gradient(circle at var(--sx) var(--sy),rgba(255,248,220,.16) 0,rgba(255,248,220,.06) var(--sr),rgba(6,5,4,.86) calc(var(--sr) + 24px))}   /* 두구두구 동안 객석 조명 끄기 */
+#flash{position:absolute;inset:0;z-index:2600;pointer-events:none;background:radial-gradient(circle at var(--fx) var(--fy),#fffbe8 0,rgba(255,246,210,.85) 120px,rgba(255,240,200,0) 520px);opacity:0}
+#flash.on{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 
 /* 손에 든 상장(두루마리) */
 .awcard{position:absolute;left:50%;top:350px;width:820px;transform:translate(-50%,20px) scale(.92);opacity:0;z-index:3500;background:#fff;border:3px solid #2a2a2a;border-radius:22px;
@@ -153,7 +157,7 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
   <div class="stair"></div>
   <div class="podium"></div>
   <div id="layer"></div>
-  <div id="spot"></div>
+  <div id="spot"></div><div id="flash"></div>
   <canvas id="fx" width="1600" height="900"></canvas>
   <div id="certWrap"></div>
   <div id="cover">
@@ -188,31 +192,31 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
    ====================================================================== */
 const AWARDS=[   // 시상 순서 = 이 배열 순서 (가벼운 상 → 대상). nominees = 비등비등한 후보(수상자 포함, 2명 이상일 때만 후보 소개)
   {title:'신인상', crit:'11월 이후 가입', winner:'은정', gift:'20캐시',
-   desc:'이 상은 11월 이후 새로 꾸독에 들어온 멤버 중 가장 열심히 활동한 분께 드리는 상입니다. 들어오자마자 기존 멤버들을 긴장하게 만든, 무서운 신입을 찾았습니다.',
+   desc:'이 상은 11월 이후 새로 꾸독에 들어온 멤버 중 가장 열심히 활동한 분께 드리는 상입니다. 들어오자마자 기존 멤버들을 긴장하게 만든 신인상의 주인공은~ 바로…',
    cert:'위 사람은 꾸독에 들어온 지 한 달 남짓 만에 31일을 출석하여 신입인 척하는 고인물이라는 의심을 받고 있으므로, 앞으로의 활약을 기대하며 이 상장을 수여합니다.'},
   {title:'캐시 부자상', crit:'보유 캐시', winner:'재영', nominees:['동엽','윤미','재영'], gift:'보유 캐시 2배',
-   desc:'이 상은 열심히 활동해서 모은 캐시를 차곡차곡 쌓아 둔 분께 드리는 상입니다. 상점의 유혹을 이겨 내고 지갑을 지켜 낸, 꾸독의 짠테크 고수를 모십니다.',
+   desc:'이 상은 열심히 활동해서 모은 캐시를 차곡차곡 쌓아 둔 분께 드리는 상입니다. 상점의 유혹을 이겨 내고 지갑을 지켜 낸 꾸독의 짠테크 고수, 이번 상의 후보는~',
    cert:'위 사람은 모은 캐시를 함부로 쓰지 않고 차곡차곡 쌓아 꾸독 저축왕이 되었으므로, 부자는 더 부자가 된다는 세상의 이치에 따라 보유 캐시를 2배로 불려 드립니다.'},
   {title:'하트 요정상', crit:'좋아요 누른 수', winner:'윤미', nominees:['미희','송아','윤미'], gift:'50캐시',
-   desc:'이 상은 다른 멤버들의 글에 좋아요를 가장 많이 눌러 준 분께 드리는 상입니다. 내 글보다 남의 글을 더 열심히 읽고 응원해 준, 꾸독의 숨은 응원단장입니다.',
+   desc:'이 상은 다른 멤버들의 글에 좋아요를 가장 많이 눌러 준 분께 드리는 상입니다. 내 글보다 남의 글을 더 열심히 읽고 응원해 준 꾸독의 숨은 응원단장, 이번 상의 후보는~',
    cert:'위 사람은 멤버들의 글마다 부지런히 하트를 날려 꾸독 피드를 난방 없이도 따뜻하게 만들었으므로 이 상장을 수여합니다.'},
   {title:'문장 수집가상', crit:'문장 공유', winner:'희영', gift:'50캐시',
-   desc:'이 상은 책을 읽다 마음에 꽂힌 문장을 피드에 가장 많이 나눠 준 분께 드리는 상입니다. 이분 덕분에 우리는 안 읽은 책의 명문장까지 덤으로 얻었습니다.',
+   desc:'이 상은 책을 읽다 마음에 꽂힌 문장을 피드에 가장 많이 나눠 준 분께 드리는 상입니다. 덕분에 우리는 안 읽은 책의 명문장까지 덤으로 얻었는데요. 문장 수집가상의 주인공은~ 바로…',
    cert:'위 사람은 좋은 문장을 보면 그냥 지나치지 못하고 꼬박꼬박 피드에 옮겨 적어 꾸독 피드를 풍성하게 하였으므로 이 상장을 수여합니다.'},
   {title:'얼리버드상', crit:'아침 출석', winner:'미희', gift:'모닝커피 쿠폰',
-   desc:'이 상은 알람보다 먼저 일어나 아침 독서 시간에 가장 자주 출석한 분께 드리는 상입니다. 남들이 이불 속에서 5분만을 외칠 때, 조용히 책장을 넘기던 아침형 독서가입니다.',
+   desc:'이 상은 알람보다 먼저 일어나 아침 독서 시간에 가장 자주 출석한 분께 드리는 상입니다. 남들이 이불 속에서 5분만을 외칠 때 조용히 책장을 넘기던 얼리버드상의 주인공은~ 바로…',
    cert:'위 사람은 해보다 먼저 일어나 책을 펴고 꾸독의 아침 공기를 데워 놓았으므로, 모닝커피와 함께 이 상장을 수여합니다.'},
   {title:'올빼미상', crit:'밤 출석', winner:'승렬', nominees:['동엽','세훈','승렬'], gift:'디카페인 라떼 쿠폰',
-   desc:'이 상은 하루를 마치고 밤 독서 시간에 가장 자주 출석한 분께 드리는 상입니다. 모두가 잠든 밤, 꾸독 독서방의 불을 끝까지 지켜 준 야행성 독서가입니다.',
+   desc:'이 상은 하루를 마치고 밤 독서 시간에 가장 자주 출석한 분께 드리는 상입니다. 모두가 잠든 밤, 꾸독 독서방의 불을 끝까지 지켜 준 야행성 독서가, 이번 상의 후보는~',
    cert:'위 사람은 모두가 잠든 밤 홀로 책장을 넘기며 꾸독의 야간 경비를 성실히 수행하였으므로, 잠 안 깨는 디카페인 라떼와 함께 이 상장을 수여합니다.'},
   {title:'개근 메달상', crit:'15일 완주 횟수', winner:'송아', gift:'30캐시',
-   desc:'이 상은 한 달에 15일 출석하는 완주를 가장 많이 해낸 분께 드리는 상입니다. 한두 번은 누구나 할 수 있지만, 달마다 꾸준히 해낸 건 진짜 실력입니다.',
+   desc:'이 상은 한 달에 15일 출석하는 완주를 가장 많이 해낸 분께 드리는 상입니다. 한두 번은 누구나 할 수 있지만, 달마다 꾸준히 해낸 개근 메달상의 주인공은~ 바로…',
    cert:'위 사람은 15일 완주를 세 번이나 해내며 조용히 메달을 모아 온 성실함을 인정받아 이 상장을 수여합니다.'},
   {title:'엉덩이 장인상', crit:'누적 독서시간', winner:'영찬', nominees:['영찬','현민'], gift:'커피 쿠폰',
-   desc:'이 상은 출석 횟수가 아니라, 얼마나 오래 앉아 있었는지를 보는 상입니다. 독서방에 쌓인 누적 독서시간이 가장 긴 분, 한번 앉으면 일어날 줄 모르는 강철 엉덩이의 주인공입니다.',
+   desc:'이 상은 출석 횟수가 아니라, 얼마나 오래 앉아 있었는지를 보는 상입니다. 독서방에 쌓인 누적 독서시간이 가장 긴, 한번 앉으면 일어날 줄 모르는 강철 엉덩이! 이번 상의 후보는~',
    cert:'위 사람은 누적 독서시간 50시간을 넘기며 의자를 자기 모양으로 눌러 놓았으므로, 앉아서 마실 커피와 함께 이 상장을 수여합니다.'},
   {title:'올해의 꾸독왕', crit:'대상 · 출석일', winner:'현민', nominees:['영찬','현민'], gift:'책 1권', grand:true,
-   desc:'오늘의 대상입니다. 이 상은 1년 365일 중 꾸독에 가장 많이 출석한 분께 드리는 상입니다. 비가 오나 눈이 오나 디스코드 독서방에 들어와 책을 편, 꾸독의 터줏대감을 모십니다.',
+   desc:'오늘의 대상입니다. 이 상은 1년 365일 중 꾸독에 가장 많이 출석한 분께 드리는 상입니다. 비가 오나 눈이 오나 독서방에 들어와 책을 편 꾸독의 터줏대감, 대상 후보는~',
    cert:'위 사람은 2026년 한 해 동안 무려 180일을 출석하여 1년의 절반을 꾸독에서 보냈으므로, 주소지를 디스코드로 옮길 것을 권하며 이 상장을 수여합니다.'},
 ];
 const CEREMONY_DATE='2026년 12월 27일';
@@ -360,7 +364,11 @@ function hush(){bubbleEl.classList.remove('on');}
 const awCard=document.createElement('div');awCard.className='awcard';layer.appendChild(awCard);
 const fameEl=document.createElement('div');fameEl.className='fame';layer.appendChild(fameEl);
 function spot(x,y,r){const s=$('#spot');s.style.setProperty('--sx',x+'px');s.style.setProperty('--sy',y+'px');s.style.setProperty('--sr',r+'px');s.classList.add('on');}
-function spotOff(){$('#spot').classList.remove('on');}
+function spotOff(){$('#spot').classList.remove('on','dark');}
+function lightsOut(){$('#spot').classList.add('dark');spot(800,560,10);}       // 조명이 꺼지고 작은 빛만 객석을 훑음
+function lightsOn(c){const s=$('#spot'),f=$('#flash');s.style.transition='none';s.classList.remove('dark');spot(c.x,c.y-50,120);void s.offsetWidth;setTimeout(()=>s.style.transition='',60);   // 탁! 수상자 쪽으로 조명이 켜짐
+  f.style.setProperty('--fx',c.x+'px');f.style.setProperty('--fy',(c.y-50)+'px');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=90;g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.12);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.13);}catch(e){}}
 function setBanner(t1,t2,pill){const b=$('#banner');b.classList.add('out');setTimeout(()=>{
   $('#bannerIn').innerHTML=`<div class="t1">${t1}</div><div class="t2">${t2}</div>${pill?`<div class="pill">${pill}</div>`:''}`;b.classList.remove('out');},350);}
 function everyone(name,on){chars.forEach(c=>{if(!HOST||c.m.id!==HOST.id)cls(c,name,on);});}
@@ -473,24 +481,24 @@ function awardSteps(a,i){
   }});
   if(noms.length>1)STEPS.push({ai:i,kind:'nom',fn:async()=>{   // ①-2 후보 소개
     awCard.classList.remove('on');
-    say(`이번 상에는 후보가\n<b>${NUMKO[noms.length]||noms.length} 분</b> 계신데요~`);
+    say(`후보는 모두\n<b>${NUMKO[noms.length]||noms.length} 분</b>입니다!`);
     await wait(1600);
     for(const m of noms){const c=chars.get(m.id);if(!c)continue;spot(c.x,c.y-50,95);await wait(450);nomChip(c);hop(c);pop();
       say(`<b>${esc(m.name)}님!</b>`);await wait(1200);}
     spot(800,640,620);
-    say(noms.map(m=>`<b>${esc(m.name)}님</b>`).join(', ')+'입니다!\n큰 박수 부탁드립니다!');
+    say(noms.map(m=>`<b>${esc(m.name)}님</b>`).join(', ')+`!\n이 중 <b>${esc(a.title)}</b>의 주인공은~ 바로…`);
   }});
   STEPS.push({ai:i,kind:'drum',fn:async()=>{          // ② 두구두구 → 호명 → 걸어 나오며 상장 낭독
     awCard.classList.remove('on');
-    spot(800,640,620);say(`<b>${esc(a.title)}</b>, 수상자는…`);
+    hush();lightsOut();say('<b>두구두구두구…</b>');
     const drum=play('drum'), t0=performance.now();
     const drumMs=((isFinite(drum.duration)&&drum.duration)||6.4)*1000;
     if(!w){await wait(drumMs);say(`앗, ${esc(a.winner)}님을 못 찾았어요`);return;}
     const c=chars.get(w.id);
     const pool=noms.length>1?noms.map(m=>chars.get(m.id)).filter(Boolean):[...chars.values()].filter(x=>x.seat&&x.m.id!==(HOST&&HOST.id));
-    while(performance.now()-t0<drumMs-900){const p=pool[Math.floor(Math.random()*pool.length)];spot(p.x,p.y-50,90);await wait(noms.length>1?520:380);}
-    spot(c.x,c.y-50,90);await wait(Math.max(0,drumMs-(performance.now()-t0)-150));
-    clearNoms();
+    while(performance.now()-t0<drumMs-900){const p=pool[Math.floor(Math.random()*pool.length)];spot(p.x,p.y-50,72);await wait(noms.length>1?520:380);}
+    spot(800,560,0);await wait(Math.max(0,drumMs-(performance.now()-t0)-150));   // 마지막 순간엔 완전히 깜깜하게
+    clearNoms();lightsOn(c);
     say(`<b>${esc(w.name)}님</b>입니다!\n축하드립니다!`);hop(c);confetti(60,c.x,c.y-60,1.2);
     play('clap',.85);
     await wait(900);
