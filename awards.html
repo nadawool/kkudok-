@@ -24,14 +24,22 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 .wall:after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:#7FB97C}
 .floor{position:absolute;left:0;top:300px;width:1600px;height:600px;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 80px),repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 2px,transparent 2px 80px),#EBDDBF}
-.banner{position:absolute;left:400px;top:22px;width:800px;height:232px;background:#fff;border-radius:10px;
+.banner{position:absolute;left:400px;top:22px;width:800px;height:232px;z-index:2700;   /* 조명이 꺼져도 현수막(후보 얼굴)은 밝게 */background:#fff;border-radius:10px;
   box-shadow:0 6px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .banner .t1{font-size:24px;font-weight:700;color:var(--honey-d);letter-spacing:.06em}
 .banner .t2{font-size:74px;font-weight:900;color:#2f6b3a;letter-spacing:-.02em;line-height:1.12;margin-top:4px}
 .banner .pill{margin-top:12px;background:#3d8a4a;color:#fff;font-size:26px;font-weight:800;padding:8px 40px;border-radius:40px}
+.banner .faces{display:flex;justify-content:center;gap:40px;margin-top:12px}
+.banner .nf{display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .4s,transform .4s}
+.banner .nf .ring{width:122px;height:122px;border-radius:50%;background:#FCEBD8;overflow:hidden;position:relative;border:4px solid #fff;box-shadow:0 0 0 3px #3d8a4a}
+.banner .nf .ring img{position:absolute;left:50%;top:-19.8%;height:155%;width:auto;max-width:none;transform:translateX(-50%)}
+.banner .nf span{font-size:22px;font-weight:800;color:#2f6b3a}
+.banner .nf.win{transform:scale(1.12)}
+.banner .nf.win .ring{box-shadow:0 0 0 5px var(--honey)}
+.banner .nf.lose{opacity:.3}
 .banner .swap{transition:opacity .35s,transform .35s}
 .banner.out .swap{opacity:0;transform:translateY(10px)}
-.bulbs{position:absolute;left:400px;top:22px;width:800px;height:232px;pointer-events:none}
+.bulbs{position:absolute;left:400px;top:22px;width:800px;height:232px;pointer-events:none;z-index:2701}
 .bulbs i{position:absolute;width:12px;height:12px;border-radius:50%;background:#FFD66B;box-shadow:0 0 8px #FFD66B;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.35}}
 .stage{position:absolute;left:290px;top:262px;width:1020px;height:218px;background:#E7897C;border-radius:12px 12px 6px 6px;box-shadow:0 14px 0 #C96B60}
@@ -371,6 +379,10 @@ function lightsOn(c){const s=$('#spot'),f=$('#flash');s.style.transition='none';
   try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=90;g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.12);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.13);}catch(e){}}
 function setBanner(t1,t2,pill){const b=$('#banner');b.classList.add('out');setTimeout(()=>{
   $('#bannerIn').innerHTML=`<div class="t1">${t1}</div><div class="t2">${t2}</div>${pill?`<div class="pill">${pill}</div>`:''}`;b.classList.remove('out');},350);}
+function bannerNoms(a,noms){const b=$('#banner');b.classList.add('out');setTimeout(()=>{
+  $('#bannerIn').innerHTML=`<div class="t1">${esc(a.title)} 후보</div><div class="faces">${noms.map(m=>`<div class="nf" data-id="${m.id}"><div class="ring">${m._av?`<img src="${m._av}" alt="">`:''}</div><span>${esc(m.name)}</span></div>`).join('')}</div>`;
+  b.classList.remove('out');},350);}
+function markNomWinner(w){document.querySelectorAll('#bannerIn .nf').forEach(n=>n.classList.add(n.dataset.id===w.id?'win':'lose'));}
 function everyone(name,on){chars.forEach(c=>{if(!HOST||c.m.id!==HOST.id)cls(c,name,on);});}
 
 /* ---------- 소리 ---------- */
@@ -479,16 +491,7 @@ function awardSteps(a,i){
     awCard.innerHTML=`<div class="no">${a.grand?'GRAND PRIZE':'AWARD '+String(i+1).padStart(2,'0')}</div><div class="tt">${esc(a.title)}</div><div class="cr">${esc(a.crit)}</div>${a.desc?`<div class="ds">${esc(a.desc)}</div>`:''}`;
     awCard.classList.add('on');pop();
   }});
-  if(noms.length>1)STEPS.push({ai:i,kind:'nom',fn:async()=>{   // ①-2 후보 소개
-    awCard.classList.remove('on');
-    say(`후보는 모두\n<b>${NUMKO[noms.length]||noms.length} 분</b>입니다!`);
-    await wait(1600);
-    for(const m of noms){const c=chars.get(m.id);if(!c)continue;spot(c.x,c.y-50,95);await wait(450);nomChip(c);hop(c);pop();
-      say(`<b>${esc(m.name)}님!</b>`);await wait(1200);}
-    spot(800,640,620);
-    say(noms.map(m=>`<b>${esc(m.name)}님</b>`).join(', ')+`!\n이 중 <b>${esc(a.title)}</b>의 주인공은~ 바로…`);
-  }});
-  STEPS.push({ai:i,kind:'drum',fn:async()=>{          // ② 두구두구 → 호명 → 걸어 나오며 상장 낭독
+  const drumReveal=async()=>{                         // ② 두구두구 → 호명 → 걸어 나오며 상장 낭독
     awCard.classList.remove('on');
     hush();lightsOut();say('<b>두구두구두구…</b>');
     const drum=play('drum'), t0=performance.now();
@@ -498,7 +501,7 @@ function awardSteps(a,i){
     const pool=noms.length>1?noms.map(m=>chars.get(m.id)).filter(Boolean):[...chars.values()].filter(x=>x.seat&&x.m.id!==(HOST&&HOST.id));
     while(performance.now()-t0<drumMs-900){const p=pool[Math.floor(Math.random()*pool.length)];spot(p.x,p.y-50,72);await wait(noms.length>1?520:380);}
     spot(800,560,0);await wait(Math.max(0,drumMs-(performance.now()-t0)-150));   // 마지막 순간엔 완전히 깜깜하게
-    clearNoms();lightsOn(c);
+    clearNoms();lightsOn(c);markNomWinner(w);
     say(`<b>${esc(w.name)}님</b>입니다!\n축하드립니다!`);hop(c);confetti(60,c.x,c.y-60,1.2);
     play('clap',.85);
     await wait(900);
@@ -511,6 +514,18 @@ function awardSteps(a,i){
     await walkTo(c,WIN_POS.x,WIN_POS.y);
     unevery(follow);
     spot(795,395,190);hush();hop(c);
+  };
+  if(noms.length<=1)STEPS.push({ai:i,kind:'drum',fn:drumReveal});
+  if(noms.length>1)STEPS.push({ai:i,kind:'nom',fn:async()=>{   // ①-2 후보 소개
+    awCard.classList.remove('on');bannerNoms(a,noms);
+    say(`후보는 모두\n<b>${NUMKO[noms.length]||noms.length} 분</b>입니다!`);
+    await wait(1600);
+    for(const m of noms){const c=chars.get(m.id);if(!c)continue;spot(c.x,c.y-50,95);await wait(450);nomChip(c);hop(c);pop();
+      say(`<b>${esc(m.name)}님!</b>`);await wait(1200);}
+    spot(800,640,620);
+    say(noms.map(m=>`<b>${esc(m.name)}님</b>`).join(', ')+`!\n이 중 <b>${esc(a.title)}</b>의 주인공은~ 바로…`);
+    await wait(1800);
+    await drumReveal();                              // 버튼 없이 바로 두구두구로 이어짐
   }});
   STEPS.push({ai:i,kind:'stamp',fn:async()=>{         // ③ "수여합니다!" → 도장 → 상장 전달
     if(!w)return;
