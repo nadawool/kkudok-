@@ -88,11 +88,10 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 .scroll:after{content:'';position:absolute;left:18px;top:-2px;width:8px;height:20px;background:#D9473F}
 
 /* ---------- 상장 ---------- */
-#certWrap{position:absolute;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:rgba(20,16,12,0);pointer-events:none;transition:background .4s}
-#certWrap.on{background:rgba(20,16,12,.55)}
-.cert{width:600px;height:820px;background:#FFFBF1;border-radius:6px;position:relative;padding:44px 56px 40px;font-family:'Noto Serif KR',serif;color:#2b2118;
+#certWrap{position:absolute;inset:0;z-index:4000;display:flex;align-items:center;justify-content:flex-end;padding-right:34px;pointer-events:none}   /* 상장은 오른쪽 옆에 — 수상자가 걸어 나오는 모습이 같이 보이게 */
+.cert{width:600px;height:820px;background:#FFFBF1;border-radius:6px;position:relative;transform-origin:100% 50%;padding:44px 56px 40px;font-family:'Noto Serif KR',serif;color:#2b2118;
   box-shadow:0 30px 80px rgba(0,0,0,.45);transform:scale(.2) rotate(-14deg);opacity:0;transition:transform .6s cubic-bezier(.25,1.4,.45,1),opacity .3s}
-#certWrap.on .cert{transform:scale(1) rotate(0);opacity:1}
+#certWrap.on .cert{transform:scale(.72) rotate(0);opacity:1}
 .cert:before{content:'';position:absolute;inset:16px;border:3px solid #C9A04F;border-radius:4px}
 .cert:after{content:'';position:absolute;inset:24px;border:1px solid #C9A04F;border-radius:2px}
 .cert .no{font-size:15px;color:#7a6650;position:relative;z-index:1}
@@ -356,8 +355,13 @@ function everyone(name,on){chars.forEach(c=>{if(!HOST||c.m.id!==HOST.id)cls(c,na
 /* ---------- 소리 ---------- */
 let AC=null;
 function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
-const tada=new Audio('sounds/tada.mp3'), clap=new Audio('sounds/applause.mp3');
-function fanfare(){try{tada.currentTime=0;tada.play();}catch(e){}try{clap.currentTime=0;clap.volume=.8;clap.play();}catch(e){}}
+/* 소리 파일 (2026-12-25 모임장이 보낸 파일): 오프닝 곡 · 두구두구 · 박수 */
+const SND={opening:new Audio('sounds/opening.mp3'),drum:new Audio('sounds/drumroll.mp3'),clap:new Audio('sounds/clap.mp3'),tada:new Audio('sounds/tada.mp3')};
+Object.values(SND).forEach(a=>{a.preload='auto';try{a.load();}catch(e){}});
+function play(k,vol){const a=SND[k];try{a.pause();a.currentTime=0;a.volume=vol??1;a.play().catch(()=>{});}catch(e){}return a;}
+function stop(k,fadeMs){const a=SND[k];if(a.paused)return;if(!fadeMs){a.pause();return;}
+  const v0=a.volume,t0=performance.now(),tk=()=>{const t=(performance.now()-t0)/fadeMs;if(t>=1){a.pause();a.volume=v0;return;}a.volume=v0*(1-t);requestAnimationFrame(tk);};tk();}
+function fanfare(){play('tada');play('clap',.7);}
 function drumroll(sec){
   const a=ac(),t0=a.currentTime,len=a.sampleRate*.08,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
@@ -408,14 +412,14 @@ let busy=false, idx=-1;
 function ready(){return !busy;}
 async function opening(){
   setBanner('꾸준히 독서 송년회','2026 꾸독 어워즈','올해도 꾸준히 읽었다!');
-  everyone('cheer',true);confetti(140,800,900,1.6);fireworks(5);fanfare();
+  everyone('cheer',true);confetti(140,800,900,1.6);fireworks(5);play('opening');
   say('<b>2026 꾸독 어워즈</b>에\n오신 걸 환영해요!');
   await wait(2600);everyone('cheer',false);
 }
 function awardSteps(a,i){
   const w=findMember(a.winner), h=null;   // 명예의 전당 순서는 뺌(2026-12-15)
   STEPS.push(async()=>{                       // ① 상 소개 + 명예의 전당
-    hush();fameEl.classList.remove('on');
+    hush();fameEl.classList.remove('on');stop('opening',800);
     setBanner(`AWARD ${String(i+1).padStart(2,'0')} · ${esc(a.crit)}`,esc(a.title),'');
     await wait(500);
     if(h){const c=chars.get(h.id);
@@ -429,15 +433,18 @@ function awardSteps(a,i){
     fameEl.classList.remove('on');
     if(h){const c=chars.get(h.id);if(c)cls(c,'crowned',false);}
     spot(800,640,620);say(a.intro+'\n<b>두구두구두구…</b>');
-    try{drumroll(2.4);}catch(e){}
-    if(!w){await wait(2600);say(`앗, ${esc(a.winner)}님을 못 찾았어요`);return;}
+    const drum=play('drum'), t0=performance.now();
+    const drumMs=((isFinite(drum.duration)&&drum.duration)||6.4)*1000;
+    if(!w){await wait(drumMs);say(`앗, ${esc(a.winner)}님을 못 찾았어요`);return;}
     const c=chars.get(w.id);
-    // 객석을 훑는 스포트라이트
+    // 두구두구 동안 객석을 훑는 스포트라이트 → 북소리 끝날 때 수상자에서 멈춤
     const pts=[...chars.values()].filter(x=>x.seat&&x.m.id!==(HOST&&HOST.id));
-    for(let k=0;k<6;k++){const p=pts[Math.floor(Math.random()*pts.length)];spot(p.x,p.y-50,90);await wait(400);}
-    spot(c.x,c.y-50,90);await wait(450);
+    while(performance.now()-t0<drumMs-900){const p=pts[Math.floor(Math.random()*pts.length)];spot(p.x,p.y-50,90);await wait(380);}
+    spot(c.x,c.y-50,90);await wait(Math.max(0,drumMs-(performance.now()-t0)-150));
     say(`<b>${esc(w.name)}님!</b> 축하해요!`);hop(c);confetti(60,c.x,c.y-60,1.2);
-    await wait(1300);
+    play('clap',.85);                          // 박수 소리 — 걸어 나오는 동안
+    await wait(900);
+    showCert(a,w,i+1);                         // 걸어 나오는 동안 옆에 상장이 떠서 바로 낭독
     // 무대로 걸어 올라오기
     spot(c.x,c.y-50,110);
     const follow=setInterval(()=>{const r=c.el.getBoundingClientRect(),W=$('#world').getBoundingClientRect(),s=W.width/1600;
@@ -447,20 +454,18 @@ function awardSteps(a,i){
     await walkTo(c,WIN_POS.x,WIN_POS.y);
     clearInterval(follow);
     spot(795,395,190);hush();
-    // 상장이 먼저 펼쳐지고 모임장이 낭독 → 다음 버튼에서 도장·축하
-    hop(c);await wait(500);
-    showCert(a,w,i+1);
+    hop(c);
   });
   STEPS.push(async()=>{                       // ③ "수여합니다!" → 도장 쾅 + 팡파레
     if(!w)return;
-    stampCert();await wait(380);
+    stampCert();await wait(380);stop('clap',600);
     const c=chars.get(w.id), hc=chars.get(HOST&&HOST.id);
     fanfare();fireworks(6);confetti(160,800,900,1.4);everyone('cheer',true);
     if(c)hop(c);if(hc)hop(hc);
     await wait(2400);everyone('cheer',false);
   });
   STEPS.push(async()=>{                       // ④ 상장 닫고 자리로
-    hideCert();spotOff();
+    hideCert();spotOff();stop('clap',800);
     if(!w)return;const c=chars.get(w.id);
     say('다음 상으로 넘어갈게요!');
     await walkTo(c,STAIR.x,STAIR.y,340);
@@ -473,7 +478,7 @@ function buildSteps(){
   AWARDS.forEach(awardSteps);
   STEPS.push(async()=>{hush();spotOff();hideCert();
     setBanner('2026 꾸독 어워즈','모두 수고했어요!','2027년에도 꾸준히 읽어요');
-    everyone('cheer',true);fanfare();fireworks(10);confetti(220,800,900,1.8);
+    everyone('cheer',true);play('opening');play('clap',.6);fireworks(10);confetti(220,800,900,1.8);
     say('올 한 해 함께 읽어 줘서\n<b>고마워요!</b>');});
 }
 async function next(){
