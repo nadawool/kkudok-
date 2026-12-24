@@ -84,7 +84,7 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #spot.on{opacity:1}
 
 /* 손에 든 상장(두루마리) */
-.awcard{position:absolute;left:50%;top:300px;width:820px;transform:translate(-50%,20px) scale(.92);opacity:0;z-index:3500;background:#fff;border:3px solid #2a2a2a;border-radius:22px;
+.awcard{position:absolute;left:50%;top:350px;width:820px;transform:translate(-50%,20px) scale(.92);opacity:0;z-index:3500;background:#fff;border:3px solid #2a2a2a;border-radius:22px;
   padding:30px 44px 32px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.18);transition:opacity .35s,transform .45s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
 .awcard.on{opacity:1;transform:translate(-50%,0) scale(1)}
 .awcard .no{display:inline-block;background:var(--honey);color:#fff;font-weight:800;font-size:18px;padding:6px 18px;border-radius:30px}
@@ -158,12 +158,12 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
   <div id="certWrap"></div>
   <div id="cover">
     <div class="k">꾸준히 독서 · 송년회</div>
-    <div class="big">2026 꾸독 어워즈</div>
+    <div class="big">꾸독 2026 어워드</div>
     <div class="s" id="coverMsg">멤버들을 불러오는 중이에요…</div>
     <button id="startBtn" style="display:none">시상식 시작</button>
-    <div class="note" id="coverNote">스페이스바 · → · 화면 클릭 = 다음 &nbsp;|&nbsp; F = 전체화면</div>
+    <div class="note" id="coverNote">스페이스바 · → · 화면 클릭 = 다음 &nbsp;|&nbsp; ← = 이전 &nbsp;|&nbsp; F = 전체화면</div>
   </div>
-  <div id="ctl"><span id="prog"></span><button id="fsBtn">전체화면</button><button id="nextBtn">다음 ▶</button></div>
+  <div id="ctl"><span id="prog"></span><button id="fsBtn">전체화면</button><button id="prevBtn">◀ 이전</button><button id="nextBtn">다음 ▶</button></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -186,43 +186,34 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
    winner = 상 받는 사람(무대에 올라옴)
    같은 이름이 둘이면(희영) 'name#가입일앞자리' 처럼 쓰거나, 그냥 이름만 쓰면 먼저 가입한 분으로 골라요
    ====================================================================== */
-const AWARDS=[
-  {title:'올해의 꾸독왕', desc:'1년 365일 중 꾸독에 가장 많이 출석한 분께 드리는 상이에요. 비가 오나 눈이 오나 디스코드 독서방에 들어와 책을 편, 꾸독의 터줏대감을 찾습니다.',
-   crit:'출석일 1위', winner:'현민', gift:'책 1권',
-   intro:'올해 가장 꾸준히\n꾸독에 출석한 분은…',
-   cert:'위 사람은 2026년 한 해 동안 무려 169일을 출석하여 1년의 절반 가까이를 꾸독에서 보냈으므로, 주소지를 디스코드로 옮길 것을 권하며 이 상장을 수여합니다.'},
-  {title:'엉덩이 장인상', desc:'출석 횟수가 아니라 얼마나 오래 앉아 있었는지를 보는 상이에요. 독서방에 쌓인 누적 독서시간이 가장 긴 분, 한번 앉으면 일어날 줄 모르는 강철 엉덩이의 주인공입니다.',
-   crit:'누적 독서시간 1위', winner:'영찬', gift:'커피 쿠폰',
-   intro:'의자에 가장 오래\n앉아 있던 분은…',
-   cert:'위 사람은 누적 독서시간 50시간을 넘기며 의자를 자기 모양으로 눌러 놓았으므로, 앉아서 마실 커피와 함께 이 상장을 수여합니다.'},
-  {title:'문장 수집가상', desc:'책을 읽다 마음에 꽂힌 문장을 피드에 가장 많이 나눠 준 분께 드리는 상이에요. 이분 덕분에 우리는 안 읽은 책의 명문장까지 공짜로 얻었습니다.',
-   crit:'문장 공유', winner:'희영', gift:'50캐시',
-   intro:'좋은 문장을 가장 많이\n나눠 준 분은…',
-   cert:'위 사람은 좋은 문장을 보면 그냥 지나치지 못하고 꼬박꼬박 피드에 옮겨 적어 꾸독 피드를 풍성하게 하였으므로 이 상장을 수여합니다.'},
-  {title:'얼리버드상', desc:'알람보다 먼저 일어나 아침 독서 시간에 가장 자주 출석한 분께 드리는 상이에요. 남들이 이불 속에서 5분만을 외칠 때 조용히 책장을 넘기던 아침형 독서가입니다.',
-   crit:'아침 출석', winner:'미희', gift:'모닝커피 쿠폰',
-   intro:'해보다 먼저 일어나\n책을 편 분은…',
-   cert:'위 사람은 해보다 먼저 일어나 책을 펴고 꾸독의 아침 공기를 데워 놓았으므로, 모닝커피와 함께 이 상장을 수여합니다.'},
-  {title:'올빼미상', desc:'하루를 마치고 밤 독서 시간에 가장 자주 출석한 분께 드리는 상이에요. 모두가 잠든 밤, 꾸독 독서방의 불을 끝까지 지킨 야행성 독서가입니다.',
-   crit:'밤 출석', winner:'동엽', gift:'디카페인 라떼 쿠폰',
-   intro:'모두가 잠든 밤,\n홀로 책장을 넘긴 분은…',
-   cert:'위 사람은 모두가 잠든 밤 홀로 책장을 넘기며 꾸독의 야간 경비를 성실히 수행하였으므로, 잠 안 깨는 디카페인 라떼와 함께 이 상장을 수여합니다.'},
-  {title:'개근 메달상', desc:'한 달에 15일 출석하는 완주를 가장 많이 해낸 분께 드리는 상이에요. 한두 번은 누구나 할 수 있지만, 달마다 꾸준히 해낸 건 진짜 실력입니다.',
-   crit:'15일 완주 횟수', winner:'승렬', gift:'30캐시',
-   intro:'15일 완주를\n가장 많이 해낸 분은…',
-   cert:'위 사람은 15일 완주를 네 번이나 해내며 조용히 메달을 모으다 목이 무거워졌으므로 이 상장을 수여합니다.'},
-  {title:'하트 요정상', desc:'다른 멤버들의 글에 좋아요를 가장 많이 눌러 준 분께 드리는 상이에요. 내 글보다 남의 글을 더 열심히 읽고 응원해 준, 꾸독의 숨은 응원단장입니다.',
-   crit:'좋아요 누른 수', winner:'윤미', gift:'50캐시',
-   intro:'남의 글에 하트를\n가장 많이 날려 준 분은…',
+const AWARDS=[   // 시상 순서 = 이 배열 순서 (가벼운 상 → 대상). nominees = 비등비등한 후보(수상자 포함, 2명 이상일 때만 후보 소개)
+  {title:'신인상', crit:'11월 이후 가입', winner:'은정', gift:'20캐시',
+   desc:'이 상은 11월 이후 새로 꾸독에 들어온 멤버 중 가장 열심히 활동한 분께 드리는 상입니다. 들어오자마자 기존 멤버들을 긴장하게 만든, 무서운 신입을 찾았습니다.',
+   cert:'위 사람은 꾸독에 들어온 지 한 달 남짓 만에 31일을 출석하여 신입인 척하는 고인물이라는 의심을 받고 있으므로, 앞으로의 활약을 기대하며 이 상장을 수여합니다.'},
+  {title:'캐시 부자상', crit:'보유 캐시', winner:'재영', nominees:['동엽','윤미','재영'], gift:'보유 캐시 2배',
+   desc:'이 상은 열심히 활동해서 모은 캐시를 차곡차곡 쌓아 둔 분께 드리는 상입니다. 상점의 유혹을 이겨 내고 지갑을 지켜 낸, 꾸독의 짠테크 고수를 모십니다.',
+   cert:'위 사람은 모은 캐시를 함부로 쓰지 않고 차곡차곡 쌓아 꾸독 저축왕이 되었으므로, 부자는 더 부자가 된다는 세상의 이치에 따라 보유 캐시를 2배로 불려 드립니다.'},
+  {title:'하트 요정상', crit:'좋아요 누른 수', winner:'윤미', nominees:['미희','송아','윤미'], gift:'50캐시',
+   desc:'이 상은 다른 멤버들의 글에 좋아요를 가장 많이 눌러 준 분께 드리는 상입니다. 내 글보다 남의 글을 더 열심히 읽고 응원해 준, 꾸독의 숨은 응원단장입니다.',
    cert:'위 사람은 멤버들의 글마다 부지런히 하트를 날려 꾸독 피드를 난방 없이도 따뜻하게 만들었으므로 이 상장을 수여합니다.'},
-  {title:'캐시 부자상', desc:'열심히 활동해서 모은 캐시를 가장 많이 쌓아 둔 분께 드리는 상이에요. 상점의 유혹을 이겨 내고 지갑을 지켜 낸 꾸독의 짠테크 고수입니다.',
-   crit:'보유 캐시', winner:'송아', gift:'보유 캐시 2배',
-   intro:'캐시를 한 푼도 안 쓰고\n모아 둔 분은…',
-   cert:'위 사람은 모은 캐시를 쓰지 않고 차곡차곡 쌓아 꾸독 저축왕이 되었으므로, 부자는 더 부자가 된다는 세상의 이치에 따라 보유 캐시를 2배로 불려 드립니다.'},
-  {title:'신인상', desc:'11월 이후 새로 들어온 멤버 중 가장 열심히 활동한 분께 드리는 상이에요. 들어오자마자 기존 멤버들을 긴장하게 만든 무서운 신입을 찾습니다.',
-   crit:'11월 이후 가입', winner:'은정', gift:'20캐시',
-   intro:'들어오자마자 무섭게\n달린 신입은…',
-   cert:'위 사람은 들어오자마자 17일을 출석하여 신입인 척하는 고인물이라는 의심을 받고 있으므로, 앞으로의 활약을 기대하며 이 상장을 수여합니다.'},
+  {title:'문장 수집가상', crit:'문장 공유', winner:'희영', gift:'50캐시',
+   desc:'이 상은 책을 읽다 마음에 꽂힌 문장을 피드에 가장 많이 나눠 준 분께 드리는 상입니다. 이분 덕분에 우리는 안 읽은 책의 명문장까지 덤으로 얻었습니다.',
+   cert:'위 사람은 좋은 문장을 보면 그냥 지나치지 못하고 꼬박꼬박 피드에 옮겨 적어 꾸독 피드를 풍성하게 하였으므로 이 상장을 수여합니다.'},
+  {title:'얼리버드상', crit:'아침 출석', winner:'미희', gift:'모닝커피 쿠폰',
+   desc:'이 상은 알람보다 먼저 일어나 아침 독서 시간에 가장 자주 출석한 분께 드리는 상입니다. 남들이 이불 속에서 5분만을 외칠 때, 조용히 책장을 넘기던 아침형 독서가입니다.',
+   cert:'위 사람은 해보다 먼저 일어나 책을 펴고 꾸독의 아침 공기를 데워 놓았으므로, 모닝커피와 함께 이 상장을 수여합니다.'},
+  {title:'올빼미상', crit:'밤 출석', winner:'승렬', nominees:['동엽','세훈','승렬'], gift:'디카페인 라떼 쿠폰',
+   desc:'이 상은 하루를 마치고 밤 독서 시간에 가장 자주 출석한 분께 드리는 상입니다. 모두가 잠든 밤, 꾸독 독서방의 불을 끝까지 지켜 준 야행성 독서가입니다.',
+   cert:'위 사람은 모두가 잠든 밤 홀로 책장을 넘기며 꾸독의 야간 경비를 성실히 수행하였으므로, 잠 안 깨는 디카페인 라떼와 함께 이 상장을 수여합니다.'},
+  {title:'개근 메달상', crit:'15일 완주 횟수', winner:'송아', gift:'30캐시',
+   desc:'이 상은 한 달에 15일 출석하는 완주를 가장 많이 해낸 분께 드리는 상입니다. 한두 번은 누구나 할 수 있지만, 달마다 꾸준히 해낸 건 진짜 실력입니다.',
+   cert:'위 사람은 15일 완주를 세 번이나 해내며 조용히 메달을 모아 온 성실함을 인정받아 이 상장을 수여합니다.'},
+  {title:'엉덩이 장인상', crit:'누적 독서시간', winner:'영찬', nominees:['영찬','현민'], gift:'커피 쿠폰',
+   desc:'이 상은 출석 횟수가 아니라, 얼마나 오래 앉아 있었는지를 보는 상입니다. 독서방에 쌓인 누적 독서시간이 가장 긴 분, 한번 앉으면 일어날 줄 모르는 강철 엉덩이의 주인공입니다.',
+   cert:'위 사람은 누적 독서시간 50시간을 넘기며 의자를 자기 모양으로 눌러 놓았으므로, 앉아서 마실 커피와 함께 이 상장을 수여합니다.'},
+  {title:'올해의 꾸독왕', crit:'대상 · 출석일', winner:'현민', nominees:['영찬','현민'], gift:'책 1권', grand:true,
+   desc:'오늘의 대상입니다. 이 상은 1년 365일 중 꾸독에 가장 많이 출석한 분께 드리는 상입니다. 비가 오나 눈이 오나 디스코드 독서방에 들어와 책을 편, 꾸독의 터줏대감을 모십니다.',
+   cert:'위 사람은 2026년 한 해 동안 무려 180일을 출석하여 1년의 절반을 꾸독에서 보냈으므로, 주소지를 디스코드로 옮길 것을 권하며 이 상장을 수여합니다.'},
 ];
 const CEREMONY_DATE='2026년 12월 27일';
 
@@ -353,7 +344,6 @@ function buildScene(){
 }
 
 /* ---------- 연출 도구 ---------- */
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function cls(c,name,on){c.el.classList.toggle(name,on);}
 async function walkTo(c,x,y,speed){
   const d=Math.hypot(x-c.x,y-c.y);if(d<2)return;const dur=d/(speed||260)*1000;
@@ -429,65 +419,95 @@ function showCert(a,w,no){
 function stampCert(){const s=$('#seal');if(!s)return;s.classList.add('on');setTimeout(thud,330);}
 function hideCert(){$('#certWrap').classList.remove('on');}
 
-/* ---------- 진행 순서 ---------- */
+/* ---------- 진행 순서 ----------
+   STEPS[k] = {ai: 상 번호(-1 오프닝, AWARDS.length 마무리), kind, fn}
+   ← 키 = 한 단계 전으로: 무대를 그 단계 시작 모습으로 되돌린 뒤 다시 재생 */
 const STEPS=[];
-let busy=false, idx=-1;
-function ready(){return !busy;}
-async function opening(){
-  setBanner('꾸준히 독서 송년회','2026 꾸독 어워즈','올해도 꾸준히 읽었다!');
-  everyone('cheer',true);confetti(140,800,900,1.6);fireworks(5);play('opening');
-  say('<b>2026 꾸독 어워즈</b>에\n오신 걸 환영해요!');
-  await wait(2600);everyone('cheer',false);
+let busy=false, idx=-1, RUN=0;
+const _intervals=new Set();
+function every(fn,ms){const t=setInterval(fn,ms);_intervals.add(t);return t;}
+function unevery(t){clearInterval(t);_intervals.delete(t);}
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;};
+const ORD=['첫 번째로','두 번째로','세 번째로','네 번째로','다섯 번째로','여섯 번째로','일곱 번째로','여덟 번째로','아홉 번째로','열 번째로'];
+const NUMKO=['','한','두','세','네','다섯'];
+const nomChips=[];
+function clearNoms(){nomChips.forEach(x=>x.remove());nomChips.length=0;}
+function nomChip(c){const el=document.createElement('div');el.className='fame on';el.textContent='후보';el.style.left=c.x+'px';el.style.top=(c.y-112)+'px';layer.appendChild(el);nomChips.push(el);}
+function bannerFor(i){const a=AWARDS[i];setBanner(a.grand?'GRAND PRIZE · 대상':`AWARD ${String(i+1).padStart(2,'0')} · ${esc(a.crit)}`,esc(a.title),'');}
+function addHeld(m){const c=m&&chars.get(m.id);if(c&&!c.el.querySelector('.held')){const held=document.createElement('div');held.className='held';c.el.querySelector('.body').appendChild(held);}}
+
+/* 단계 시작 모습으로 되돌리기 */
+function prep(k){
+  RUN++;
+  document.getAnimations().forEach(an=>{const t=an.effect&&an.effect.target;if(t&&t.closest&&t.closest('#layer'))an.cancel();});
+  _intervals.forEach(t=>clearInterval(t));_intervals.clear();
+  Object.keys(SND).forEach(x=>stop(x));
+  $('#certWrap').classList.remove('on');spotOff();hush();awCard.classList.remove('on');clearNoms();
+  layer.querySelectorAll('.flypaper,.scroll').forEach(x=>x.remove());
+  everyone('cheer',false);
+  layer.querySelectorAll('.held').forEach(x=>x.remove());
+  chars.forEach(c=>{cls(c,'walk',false);cls(c,'idle',true);if(c.seat)place(c,c.seat.x,c.seat.y);});
+  const st=STEPS[k], ai=st.ai;
+  for(let j=0;j<Math.min(ai,AWARDS.length);j++)addHeld(findMember(AWARDS[j].winner));
+  if(ai>=0&&ai<AWARDS.length){
+    bannerFor(ai);
+    const a=AWARDS[ai], w=findMember(a.winner), c=w&&chars.get(w.id);
+    if(c&&(st.kind==='stamp'||st.kind==='back')){place(c,WIN_POS.x,WIN_POS.y);spot(795,395,190);}
+    if(c&&st.kind==='stamp')showCert(a,w,ai+1);
+    if(c&&st.kind==='back')addHeld(w);
+  }
 }
+const wait=ms=>new Promise((ok,no)=>{const r=RUN;setTimeout(()=>r===RUN?ok():no('abort'),ms);});
+
 function awardSteps(a,i){
-  const w=findMember(a.winner), h=null;   // 명예의 전당 순서는 뺌(2026-12-15)
-  STEPS.push(async()=>{                       // ① 상 소개 + 명예의 전당
-    hush();fameEl.classList.remove('on');stop('opening',800);
-    setBanner(`AWARD ${String(i+1).padStart(2,'0')} · ${esc(a.crit)}`,esc(a.title),'');
-    await wait(500);
-    if(h){const c=chars.get(h.id);
-      say(`<b>${esc(a.title)}</b>!\n이 부문 명예의 전당 1위는…`);await wait(1400);
-      if(c){spot(c.x,c.y-50,95);await wait(700);cls(c,'crowned',true);hop(c);pop();
-      }
-      say(`<b>${esc(h.name)}님!</b> 박수 주세요!\n상품은 다음 분께 양보할게요`);
-    }else{
-      awCard.innerHTML=`<div class="no">AWARD ${String(i+1).padStart(2,'0')}</div><div class="tt">${esc(a.title)}</div><div class="cr">${esc(a.crit)}</div>${a.desc?`<div class="ds">${esc(a.desc)}</div>`:''}`;
-      awCard.classList.add('on');pop();
-      hush();
-    }
-  });
-  STEPS.push(async()=>{                       // ② 두구두구 → 수상자 등장 → 상장 수여
-    fameEl.classList.remove('on');awCard.classList.remove('on');
-    if(h){const c=chars.get(h.id);if(c)cls(c,'crowned',false);}
-    spot(800,640,620);say(a.intro+'\n<b>두구두구두구…</b>');
+  const w=findMember(a.winner);
+  const noms=(a.nominees||[]).map(findMember).filter(Boolean);
+  const last=i===AWARDS.length-1;
+  STEPS.push({ai:i,kind:'card',fn:async()=>{          // ① 상 소개
+    stop('opening',800);bannerFor(i);
+    say(last?`마지막으로 오늘의 대상,\n<b>${esc(a.title)}</b>${josa(a.title,'을','를')} 시상하도록 하겠습니다.`
+            :`${ORD[i]} <b>${esc(a.title)}</b>${josa(a.title,'을','를')}\n시상하도록 하겠습니다.`);
+    await wait(900);
+    awCard.innerHTML=`<div class="no">${a.grand?'GRAND PRIZE':'AWARD '+String(i+1).padStart(2,'0')}</div><div class="tt">${esc(a.title)}</div><div class="cr">${esc(a.crit)}</div>${a.desc?`<div class="ds">${esc(a.desc)}</div>`:''}`;
+    awCard.classList.add('on');pop();
+  }});
+  if(noms.length>1)STEPS.push({ai:i,kind:'nom',fn:async()=>{   // ①-2 후보 소개
+    awCard.classList.remove('on');
+    say(`이번 상에는 후보가\n<b>${NUMKO[noms.length]||noms.length} 분</b> 계신데요~`);
+    await wait(1600);
+    for(const m of noms){const c=chars.get(m.id);if(!c)continue;spot(c.x,c.y-50,95);await wait(450);nomChip(c);hop(c);pop();
+      say(`<b>${esc(m.name)}님!</b>`);await wait(1200);}
+    spot(800,640,620);
+    say(noms.map(m=>`<b>${esc(m.name)}님</b>`).join(', ')+'입니다!\n큰 박수 부탁드립니다!');
+  }});
+  STEPS.push({ai:i,kind:'drum',fn:async()=>{          // ② 두구두구 → 호명 → 걸어 나오며 상장 낭독
+    awCard.classList.remove('on');
+    spot(800,640,620);say(`<b>${esc(a.title)}</b>, 수상자는…`);
     const drum=play('drum'), t0=performance.now();
     const drumMs=((isFinite(drum.duration)&&drum.duration)||6.4)*1000;
     if(!w){await wait(drumMs);say(`앗, ${esc(a.winner)}님을 못 찾았어요`);return;}
     const c=chars.get(w.id);
-    // 두구두구 동안 객석을 훑는 스포트라이트 → 북소리 끝날 때 수상자에서 멈춤
-    const pts=[...chars.values()].filter(x=>x.seat&&x.m.id!==(HOST&&HOST.id));
-    while(performance.now()-t0<drumMs-900){const p=pts[Math.floor(Math.random()*pts.length)];spot(p.x,p.y-50,90);await wait(380);}
+    const pool=noms.length>1?noms.map(m=>chars.get(m.id)).filter(Boolean):[...chars.values()].filter(x=>x.seat&&x.m.id!==(HOST&&HOST.id));
+    while(performance.now()-t0<drumMs-900){const p=pool[Math.floor(Math.random()*pool.length)];spot(p.x,p.y-50,90);await wait(noms.length>1?520:380);}
     spot(c.x,c.y-50,90);await wait(Math.max(0,drumMs-(performance.now()-t0)-150));
-    say(`<b>${esc(w.name)}님!</b> 축하해요!`);hop(c);confetti(60,c.x,c.y-60,1.2);
-    play('clap',.85);                          // 박수 소리 — 걸어 나오는 동안
+    clearNoms();
+    say(`<b>${esc(w.name)}님</b>입니다!\n축하드립니다!`);hop(c);confetti(60,c.x,c.y-60,1.2);
+    play('clap',.85);
     await wait(900);
-    showCert(a,w,i+1);                         // 걸어 나오는 동안 옆에 상장이 떠서 바로 낭독
-    // 무대로 걸어 올라오기
+    showCert(a,w,i+1);
     spot(c.x,c.y-50,110);
-    const follow=setInterval(()=>{const r=c.el.getBoundingClientRect(),W=$('#world').getBoundingClientRect(),s=W.width/1600;
+    const follow=every(()=>{const r=c.el.getBoundingClientRect(),W=$('#world').getBoundingClientRect(),s=W.width/1600;
       spot((r.left+r.width/2-W.left)/s,(r.top+r.height*.45-W.top)/s,110);},60);
     await walkTo(c,c.x<AISLE_X?AISLE_X-40:AISLE_X+40,c.y);
     await walkTo(c,STAIR.x,STAIR.y);
     await walkTo(c,WIN_POS.x,WIN_POS.y);
-    clearInterval(follow);
-    spot(795,395,190);hush();
-    hop(c);
-  });
-  STEPS.push(async()=>{                       // ③ "수여합니다!" → 도장 쾅 + 팡파레
+    unevery(follow);
+    spot(795,395,190);hush();hop(c);
+  }});
+  STEPS.push({ai:i,kind:'stamp',fn:async()=>{         // ③ "수여합니다!" → 도장 → 상장 전달
     if(!w)return;
     stampCert();await wait(900);stop('clap',600);
     const c=chars.get(w.id), hc=chars.get(HOST&&HOST.id);
-    // 상장이 접히듯 작아져 모임장 손으로 → 모임장이 수상자 앞으로 가서 건넴
     const cert=$('#certWrap .cert'), W=$('#world').getBoundingClientRect(), s=W.width/1600;
     const r=cert?cert.getBoundingClientRect():null;
     const fp=document.createElement('div');fp.className='flypaper';layer.appendChild(fp);
@@ -499,48 +519,56 @@ function awardSteps(a,i){
     await fp.animate([{left:sx+'px',top:sy+'px',width:sw+'px',height:sh+'px',transform:'translate(-50%,-50%) rotate(0)'},
       {left:p0.x+'px',top:p0.y+'px',width:'30px',height:'38px',transform:'translate(-50%,-50%) rotate(-370deg)'}],{duration:850,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished;
     pop();
-    if(hc){const follow=setInterval(()=>{const q=hand();fp.style.left=q.x+'px';fp.style.top=q.y+'px';},16);
-      fp.getAnimations().forEach(an=>an.cancel());fp.style.width='30px';fp.style.height='38px';fp.style.transform='translate(-50%,-50%) rotate(-10deg)';
-      await walkTo(hc,WIN_POS.x-92,WIN_POS.y,220);clearInterval(follow);}
-    // 두 손으로 전달
+    if(hc){fp.getAnimations().forEach(an=>an.cancel());fp.style.width='30px';fp.style.height='38px';fp.style.transform='translate(-50%,-50%) rotate(-10deg)';
+      const follow=every(()=>{const q=hand();fp.style.left=q.x+'px';fp.style.top=q.y+'px';},16);
+      await walkTo(hc,WIN_POS.x-92,WIN_POS.y,220);unevery(follow);}
     p0=hand();const p1={x:WIN_POS.x,y:WIN_POS.y-68};
     await fp.animate([{left:p0.x+'px',top:p0.y+'px'},{left:(p0.x+p1.x)/2+'px',top:(p1.y-26)+'px'},{left:p1.x+'px',top:p1.y+'px'}],{duration:520,easing:'ease-out',fill:'forwards'}).finished;
-    fp.remove();
-    if(c){const held=document.createElement('div');held.className='held';c.el.querySelector('.body').appendChild(held);}
-    fanfare();fireworks(6);confetti(160,800,900,1.4);everyone('cheer',true);
+    fp.remove();addHeld(w);
+    fanfare();fireworks(a.grand?12:6);confetti(a.grand?260:160,800,900,1.4);everyone('cheer',true);
+    say(`<b>${esc(w.name)}님</b>, 축하드립니다!`);
     if(c)hop(c);
     if(hc){await wait(500);await walkTo(hc,HOST_POS.x,HOST_POS.y,240);}
     await wait(1600);everyone('cheer',false);
-  });
-  STEPS.push(async()=>{                       // ④ 상장 닫고 자리로
+  }});
+  STEPS.push({ai:i,kind:'back',fn:async()=>{          // ④ 자리로
     hideCert();spotOff();stop('clap',800);
     if(!w)return;const c=chars.get(w.id);
-    say('다음 상으로 넘어갈게요!');
+    say('다시 한번 큰 박수 부탁드립니다!');
     await walkTo(c,STAIR.x,STAIR.y,340);
     await walkTo(c,c.seat.x<AISLE_X?AISLE_X-40:AISLE_X+40,c.seat.y,340);
     await walkTo(c,c.seat.x,c.seat.y,340);
-  });
+  }});
 }
 function buildSteps(){
-  STEPS.push(opening);
+  STEPS.push({ai:-1,kind:'open',fn:async()=>{
+    setBanner('꾸준히 독서 송년회','꾸독 2026 어워드','올해도 꾸준히 읽었다!');
+    everyone('cheer',true);confetti(140,800,900,1.6);fireworks(5);play('opening');
+    say('그럼 바로 시상을 시작하도록 하겠습니다.\n<b>꾸독 2026 어워드!</b>');
+    await wait(2600);everyone('cheer',false);
+  }});
   AWARDS.forEach(awardSteps);
-  STEPS.push(async()=>{hush();spotOff();hideCert();
-    setBanner('2026 꾸독 어워즈','모두 수고했어요!','2027년에도 꾸준히 읽어요');
+  STEPS.push({ai:AWARDS.length,kind:'end',fn:async()=>{
+    setBanner('꾸독 2026 어워드','모두 수고했어요!','2027년에도 꾸준히 읽어요');
     everyone('cheer',true);play('opening');play('clap',.6);fireworks(10);confetti(220,800,900,1.8);
-    say('올 한 해 함께 읽어 줘서\n<b>고마워요!</b>');});
+    say('이상으로 <b>꾸독 2026 어워드</b>를\n모두 마치겠습니다. 감사합니다!');}});
 }
-async function next(){
-  if(busy||idx>=STEPS.length-1)return;
-  busy=true;idx++;updProg();
-  try{await STEPS[idx]();}catch(e){console.error(e);}
-  busy=false;updProg();
+async function runStep(k){
+  idx=k;busy=true;updProg();const my=RUN;
+  try{await STEPS[k].fn();}catch(e){if(e!=='abort'&&!(e&&e.name==='AbortError'))console.error(e);}
+  if(my===RUN){busy=false;updProg();}
 }
-function updProg(){const n=AWARDS.length;const cur=idx<=0?0:Math.min(n,Math.ceil(idx/4));$('#prog').textContent=idx<0?'준비':(idx>=STEPS.length-1?'끝':`${cur} / ${n}`)+(busy?' …':'');}
+function next(){if(busy||idx>=STEPS.length-1)return;runStep(idx+1);}
+function prev(){if(idx<=0)return;const k=idx-1;prep(k);busy=false;runStep(k);}
+function updProg(){const st=STEPS[idx];const n=AWARDS.length;
+  $('#prog').textContent=idx<0?'준비':!st?'':st.ai<0?'오프닝':st.ai>=n?'끝':`${st.ai+1} / ${n}`+(busy?' …':'');}
 function fs(){const d=document.documentElement;if(!document.fullscreenElement)d.requestFullscreen&&d.requestFullscreen();else document.exitFullscreen();}
 addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(!$('#cover').classList.contains('hide'))start();else next();}
+  if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();if($('#cover').classList.contains('hide'))prev();}
   if(e.key==='f'||e.key==='F')fs();});
 $('#world').addEventListener('click',e=>{if(e.target.closest('#ctl')||e.target.closest('#cover'))return;if($('#cover').classList.contains('hide'))next();});
 $('#nextBtn').onclick=()=>{if(!$('#cover').classList.contains('hide'))start();else next();};
+$('#prevBtn').onclick=()=>{if($('#cover').classList.contains('hide'))prev();};
 $('#fsBtn').onclick=fs;
 let started=false,loaded=false;
 function start(){if(started||!loaded)return;started=true;ac();$('#cover').classList.add('hide');next();}
@@ -551,7 +579,7 @@ async function boot(){
   try{
     if(DEMO)loadDemo();else await loadReal();
     buildScene();buildSteps();loaded=true;updProg();
-    setBanner('꾸준히 독서 송년회','2026 꾸독 어워즈','올해도 꾸준히 읽었다!');
+    setBanner('꾸준히 독서 송년회','꾸독 2026 어워드','올해도 꾸준히 읽었다!');
     const miss=AWARDS.flatMap(a=>[a.winner,a.honor]).filter(n=>n&&!findMember(n));
     $('#coverMsg').textContent=`멤버 ${MEMBERS.length}명 입장 완료`+(miss.length?` · 못 찾은 이름: ${[...new Set(miss)].join(', ')}`:'');
     $('#startBtn').style.display='';
