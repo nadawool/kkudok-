@@ -146,7 +146,7 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #cover .s{font-size:24px;opacity:.85}
 #cover button{margin-top:36px;font:inherit;font-size:26px;font-weight:800;background:var(--honey);color:#fff;border:0;border-radius:50px;padding:16px 54px;cursor:pointer}
 #cover .note{margin-top:18px;font-size:17px;opacity:.6}
-#fx{position:absolute;inset:0;z-index:4500;pointer-events:none}
+#fx{position:absolute;inset:0;z-index:4900;pointer-events:none}
 /* ---------- 퀴즈 ---------- */
 #quiz{position:absolute;inset:0;z-index:4800;display:none;background:#F6EFE2;
   background-image:radial-gradient(#e9dcc3 1.2px,transparent 1.3px);background-size:22px 22px}
@@ -201,6 +201,13 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #quiz .result .p .stand span{font-size:28px}
 #quiz .result .p .stand small{font-size:20px;color:#8a7f72}
 #quiz .result .p .stand .prize{margin-top:8px;background:var(--honey);color:#fff;font-size:20px;padding:4px 14px;border-radius:20px}
+#quiz .result{margin-top:110px}
+#quiz .result .p .imgwrap{position:relative}
+#quiz .result .p .pz{position:absolute;left:50%;top:-70px;transform:translateX(-50%) scale(0);background:#fff;border:3px solid #2a2a2a;border-radius:20px;padding:8px 20px;font:900 28px 'Pretendard Variable',Pretendard,sans-serif;color:var(--honey-d);white-space:nowrap;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+#quiz .result .p .pz.on{transform:translateX(-50%) scale(1);animation:pzbob 1.6s ease-in-out .5s infinite}
+#quiz .result .p .pz:after{content:'';position:absolute;left:50%;bottom:-12px;width:18px;height:18px;background:#fff;border-right:3px solid #2a2a2a;border-bottom:3px solid #2a2a2a;transform:translateX(-50%) rotate(45deg)}
+#quiz .result .p .pz .coin{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#F5B935;border:2px solid #B8790E;color:#8a5a06;font-size:17px;align-items:center;justify-content:center;margin-right:8px;vertical-align:3px}
+@keyframes pzbob{50%{transform:translateX(-50%) translateY(-6px)}}
 #cover .btns{display:flex;gap:16px;justify-content:center}
 #cover .btns button{margin-top:36px}
 #cover .btns button.alt{background:#2f6b3a}
@@ -729,8 +736,16 @@ function showResult(){
   const rank=MEMBERS.map(m=>({m,s:SCORES[m.id]||0})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
   const order=[1,0,2].filter(i=>rank[i]);const H=[260,200,150];
   $('#qMain').className='qmain';
-  $('#qMain').innerHTML=`<div class="qq">꾸독 퀴즈왕</div>`+(rank.length?`<div class="result">${order.map(i=>`<div class="p">${rank[i].m._av?`<img src="${rank[i].m._av}" alt="">`:''}<div class="stand" style="height:${H[i]}px"><em>${i+1}위</em><span>${esc(rank[i].m.name)}</span><small>${rank[i].s}점</small><b class="prize">${QUIZ_PRIZE[i]||''}</b></div></div>`).join('')}</div>`:`<div class="qhint on">아직 점수가 없어요</div>`);
-  if(rank.length){play('tada');play('clap',.6);fireworks(6);confetti(160,800,900,1.6);}
+  $('#qMain').innerHTML=`<div class="qq">꾸독 퀴즈왕</div>`+(rank.length?`<div class="result">${order.map(i=>`<div class="p" data-r="${i}"><div class="imgwrap">${rank[i].m._av?`<img src="${rank[i].m._av}" alt="">`:''}<div class="pz"><span class="coin">C</span>${esc(QUIZ_PRIZE[i]||'')}</div></div><div class="stand" style="height:${H[i]}px"><em>${i+1}위</em><span>${esc(rank[i].m.name)}</span><small>${rank[i].s}점</small></div></div>`).join('')}</div>`:`<div class="qhint on">아직 점수가 없어요</div>`);
+  if(!rank.length){updProg();return;}
+  // 3위 → 2위 → 1위 순서로 말풍선이 뜨면서 그 자리에서 폭죽
+  const W=$('#world').getBoundingClientRect(), k=W.width/1600;
+  const at=el=>{const r=el.getBoundingClientRect();return {x:(r.left+r.width/2-W.left)/k,y:(r.top+r.height/2-W.top)/k};};
+  const seq=[2,1,0].filter(i=>rank[i]);const my=qidx;
+  seq.forEach((i,n)=>setTimeout(()=>{if(qidx!==my)return;const p=document.querySelector(`#quiz .result .p[data-r="${i}"]`);if(!p)return;
+    const pz=p.querySelector('.pz');pz.classList.add('on');const c=at(pz);pop();burst(c.x,c.y);burst(c.x-60,c.y+20);burst(c.x+60,c.y+20);
+    if(i===0){play('tada');play('clap',.7);fireworks(12);confetti(220,800,900,1.8);setTimeout(()=>{if(qidx===my)fireworks(8);},1500);}
+  },400+n*900));
   updProg();
 }
 function quizNext(){if(qidx<QSTEPS.length-1)showQ(qidx+1);}
