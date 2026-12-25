@@ -169,6 +169,13 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #quiz .qans.on{opacity:1;transform:scale(1)}
 #quiz .qans small{display:block;font-size:22px;font-weight:700;opacity:.9;margin-top:2px}
 #quiz .qpair{display:flex;align-items:center;gap:30px}
+#quiz .mwrap{position:relative;display:inline-block;line-height:0;margin-top:10px}
+#quiz .mwrap .qimg{margin-top:0}
+#quiz .qpair .mwrap{margin-top:0}
+#quiz .tape{position:absolute;background:#E9D7A6;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px);
+  box-shadow:0 2px 5px rgba(0,0,0,.28);transform:rotate(-1.5deg);
+  clip-path:polygon(0 4%,4% 0,8% 5%,12% 0,16% 4%,20% 0,24% 5%,28% 0,32% 4%,36% 0,40% 5%,44% 0,48% 4%,52% 0,56% 5%,60% 0,64% 4%,68% 0,72% 5%,76% 0,80% 4%,84% 0,88% 5%,92% 0,96% 4%,100% 0,100% 96%,96% 100%,92% 95%,88% 100%,84% 96%,80% 100%,76% 95%,72% 100%,68% 96%,64% 100%,60% 95%,56% 100%,52% 96%,48% 100%,44% 95%,40% 100%,36% 96%,32% 100%,28% 95%,24% 100%,20% 96%,16% 100%,12% 95%,8% 100%,4% 96%,0 100%)}
+#quiz .tape:nth-child(odd){transform:rotate(1.2deg)}
 #quiz .qpair .arrow{font-size:60px;font-weight:900;color:var(--honey-d)}
 #quiz .qpair .qimg.ans{animation:flipin .6s cubic-bezier(.3,1.4,.5,1)}
 @keyframes flipin{from{transform:rotateY(80deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
@@ -297,6 +304,15 @@ const QUIZ=[
   // imgAns = 정답 때 옆에 같이 보여 줄 안 가린 표지
   {no:'Q5-1', sub:'책 제목 맞히기! 손으로 가린 제목을 맞혀 보세요', q:'○○○엔 뭔가가 있다', img:'quiz/cover1.jpg', imgAns:'https://t1.daumcdn.net/lbook/image/7350826?timestamp=20261108130208', hint:'서진영, 울산 다문화 리틀야구단 이야기', a:'스윙스엔 뭔가가 있다'},
   {no:'Q5-2', sub:'책 제목 맞히기! 손으로 가린 제목을 맞혀 보세요', q:'이웃집의 ○○○○', img:'quiz/cover2.jpg', imgAns:'https://t1.daumcdn.net/lbook/image/7225924?timestamp=20261025121634', hint:'정기현 장편소설, 이상문학상 수상 작가', a:'이웃집의 탐스러움'},
+  // mask = 표지에서 가릴 부분 [왼쪽%, 위%, 너비%, 높이%] — 정답 때 가린 표지와 안 가린 표지를 나란히
+  {no:'Q5-3', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'떡볶이를 두고 ○○○을 먹다', img:'quiz/tteok_q.jpg', imgAns:'quiz/tteok_a.jpg', hint:'박기복, 청소년 성장소설 · 수학', a:'떡볶이를 두고 방정식을 먹다'},
+  {no:'Q5-4', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'나는 100세까지 ○○○○ 살기로 했다', img:'quiz/wake_q.jpg', imgAns:'quiz/wake_a.jpg', hint:'최원교, Wake up for yourself', a:'나는 100세까지 섹시하게 살기로 했다'},
+  {no:'Q5-5', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'우리는 ○○ 단짝', img:'quiz/gajja.jpg', mask:[[15,15.5,36,15]], hint:'데구치 가즈미, 고양이 두 마리', a:'우리는 가짜 단짝'},
+  {no:'Q5-6', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'인재 ○○', img:'https://t1.daumcdn.net/lbook/image/7272880?timestamp=20260813122915', mask:[[57,2.5,38,18]], hint:'오용석, 조직문화 이야기', a:'인재 없음'},
+  {no:'Q5-7', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'뱀에게 ○○○', img:'https://t1.daumcdn.net/lbook/image/7200235?timestamp=20261016142628', mask:[[79,23,16,23],[30,15,12,25],[4,1,13,46]], hint:'가네하라 히토미, 아쿠타가와상 수상작', a:'뱀에게 피어싱'},
+  {no:'Q5-8', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'전 재산으로 ○○○ 샀습니다', img:'https://t1.daumcdn.net/lbook/image/7201073?timestamp=20260416103634', mask:[[34,27.5,32,11.5]], hint:'고우서, 유튜버 쑈따리', a:'전 재산으로 가난을 샀습니다'},
+  {no:'Q5-9', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'엄마가 해줄 수 없는, 엄마보다 더 위대한 힘을 가진 ○○○ ○○', img:'https://t1.daumcdn.net/lbook/image/794038?timestamp=20230606144239', mask:[[13,41.5,84,38.5],[26,8.5,39,7.5]], hint:'tvN 기획 특집', a:'아빠의 임신'},
+  {no:'Q5-10', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'세상에 하나뿐인 ○', img:'https://t1.daumcdn.net/lbook/image/7346529?timestamp=20261106143801', mask:[[64,16.5,18,18]], hint:'캐서린 애플게이트, 고릴라와 코끼리', a:'세상에 하나뿐인 밥'},
 ];
 
 /* ---------- 캐릭터 합성 (index.html의 avatarStack과 같은 순서·같은 머리 염색) ---------- */
@@ -681,6 +697,10 @@ function renderBoard(bumpId){
 }
 $('#qBoard').addEventListener('click',e=>{const el=e.target.closest('.pl');if(!el)return;e.stopPropagation();const id=el.dataset.id;
   SCORES[id]=Math.max(0,(SCORES[id]||0)+(e.shiftKey?-1:1));saveScores();renderBoard(id);if(!e.shiftKey)pop();});
+function maskedHTML(x){return `<div class="mwrap"><img class="qimg" src="${x.img}" alt="">${(x.mask||[]).map(m=>`<i class="tape" style="left:${m[0]}%;top:${m[1]}%;width:${m[2]}%;height:${m[3]}%"></i>`).join('')}</div>`;}
+function qImgHTML(x,stIdx){
+  if(stIdx===2&&(x.imgAns||x.mask))return `<div class="qpair">${maskedHTML(x)}<span class="arrow">→</span><img class="qimg ans" src="${x.imgAns||x.img}" alt=""></div>`;
+  return maskedHTML(x);}
 function showQ(k){
   qidx=k;const s=QSTEPS[k], main=$('#qMain');
   if(s.st==='result'){showResult();return;}
@@ -689,7 +709,7 @@ function showQ(k){
   const stIdx=s.st==='q'?0:s.st==='hint'?1:2;
   main.className='qmain'+(x.img?' qwide':'');
   main.innerHTML=`${x.q?`<div class="qq">${esc(x.q)}</div>`:''}${x.cho?`<div class="qcho">${esc(x.cho)}</div>`:''}
-    ${x.img?(stIdx===2&&x.imgAns?`<div class="qpair"><img class="qimg" src="${x.img}" alt=""><span class="arrow">→</span><img class="qimg ans" src="${x.imgAns}" alt=""></div>`:`<img class="qimg" src="${x.img}" alt="">`):''}
+    ${x.img?qImgHTML(x,stIdx):''}
     ${x.options?`<div class="qopts">${x.options.map((o,i)=>`<div class="${stIdx===2?(i===x.right?'right':'dim'):''}">${'①②③④⑤⑥'[i]} ${esc(o)}</div>`).join('')}</div>`:''}
     ${x.hint?`<div class="qhint${stIdx>=1?' on':''}">힌트 · ${esc(x.hint)}</div>`:''}
     <div class="qans">정답 · ${esc(x.a)}${x.note?`<small>${esc(x.note)}</small>`:''}</div>`;
