@@ -208,6 +208,27 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #quiz .result .p .pz:after{content:'';position:absolute;left:50%;bottom:-12px;width:18px;height:18px;background:#fff;border-right:3px solid #2a2a2a;border-bottom:3px solid #2a2a2a;transform:translateX(-50%) rotate(45deg)}
 #quiz .result .p .pz .coin{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#F5B935;border:2px solid #B8790E;color:#8a5a06;font-size:17px;align-items:center;justify-content:center;margin-right:8px;vertical-align:3px}
 @keyframes pzbob{50%{transform:translateX(-50%) translateY(-6px)}}
+#payOv{position:absolute;inset:0;z-index:5900;background:rgba(20,16,12,.55);display:none;align-items:center;justify-content:center}
+#payOv.on{display:flex}
+#payOv .payBox{width:900px;max-height:780px;background:#fff;border-radius:22px;padding:26px 30px;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#payOv .payHead{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}
+#payOv .payHead b{font-size:30px}
+#payOv .payHead span{font-size:16px;color:#8a7f72;flex:1}
+#payOv button{font:inherit;font-weight:800;border:0;border-radius:30px;padding:10px 20px;cursor:pointer;background:#eee;font-size:17px}
+#payOv #payGo{background:var(--honey);color:#fff;font-size:20px;padding:12px 26px}
+#payOv #payGo:disabled{opacity:.4;cursor:default}
+#payList{overflow:auto;flex:1}
+#payList h4{margin:14px 0 6px;font-size:18px;color:#2f6b3a}
+#payList .row{display:flex;align-items:center;gap:12px;padding:8px 6px;border-bottom:1px solid #f0e8da;font-size:19px}
+#payList .row .t{width:240px;font-weight:700}
+#payList .row .w{flex:1}
+#payList .row .g{width:150px;font-weight:800;color:var(--honey-d)}
+#payList .row .s{width:110px;text-align:right;font-weight:700;font-size:16px}
+#payList .row .s.done{color:#2f6b3a}
+#payList .row .s.todo{color:#b0a593}
+#payList .row .s.err{color:#d23b2e}
+#payOv .payFoot{display:flex;align-items:center;gap:14px;margin-top:16px}
+#payOv .payFoot span{flex:1;font-size:17px;color:#6b5f52}
 #cover .btns{display:flex;gap:16px;justify-content:center}
 #cover .btns button{margin-top:36px}
 #cover .btns button.alt{background:#2f6b3a}
@@ -234,6 +255,8 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
   <div id="certWrap"></div>
   <div id="quiz"><div class="qtop"><div class="logo">꾸독 퀴즈</div><div class="no" id="qNo"></div><div class="sub" id="qSub"></div></div>
     <div class="qmain" id="qMain"></div><div class="boardtip">맞힌 사람 얼굴을 누르면 +1점 · Shift+누르기 = −1점</div><div class="board" id="qBoard"></div></div>
+  <div id="payOv"><div class="payBox"><div class="payHead"><b>상품 지급</b><span>모임장만 보여요 · 한 사람에게 같은 상이 두 번 들어가지 않아요</span><button id="payClose">닫기</button></div>
+    <div id="payList"></div><div class="payFoot"><span id="payMsg"></span><button id="payGo">아직 안 준 상품 모두 지급하기</button></div></div></div>
   <div id="cover">
     <div class="k">꾸준히 독서 · 송년회</div>
     <div class="big">꾸독 2026 어워드</div>
@@ -241,7 +264,7 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
     <div class="btns"><button id="quizBtn" class="alt" style="display:none">퀴즈 시작</button><button id="startBtn" style="display:none">시상식 시작</button></div>
     <div class="note" id="coverNote">스페이스바 · → · 화면 클릭 = 다음 &nbsp;|&nbsp; ← = 이전 &nbsp;|&nbsp; F = 전체화면</div>
   </div>
-  <div id="ctl"><span id="prog"></span><button id="modeBtn">퀴즈로</button><button id="resetBtn">점수 초기화</button><button id="fsBtn">전체화면</button><button id="prevBtn">◀ 이전</button><button id="nextBtn">다음 ▶</button></div>
+  <div id="ctl"><span id="prog"></span><button id="payBtn" style="display:none">상품 지급</button><button id="modeBtn">퀴즈로</button><button id="resetBtn">점수 초기화</button><button id="fsBtn">전체화면</button><button id="prevBtn">◀ 이전</button><button id="nextBtn">다음 ▶</button></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -391,7 +414,7 @@ async function composeAvatar(m,attempt){
 const params=new URLSearchParams(location.search);
 const DEMO=params.has('demo');
 const roomId=(params.get('room')||'main').trim()||'main';
-let MEMBERS=[], HOST=null;
+let MEMBERS=[], HOST=null, LEADER=null;
 
 async function loadReal(){
   const db=firebase.firestore(), room=db.collection('rooms').doc(roomId);
@@ -399,7 +422,7 @@ async function loadReal(){
   const [rs,ps]=await Promise.all([room.get(),room.collection('participants').get()]);
   const leader=rs.exists?rs.data().leader:null;
   const all=ps.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.name);
-  HOST=all.find(m=>m.id===leader)||null;
+  HOST=all.find(m=>m.id===leader)||null;LEADER=leader;
   MEMBERS=all.filter(m=>!m.hidden&&m!==HOST);
 }
 function loadDemo(){   // ?demo=1 — 로그인 없이 화면만 확인하는 가짜 멤버
@@ -686,10 +709,10 @@ function prev(){if(idx<=0)return;const k=idx-1;prep(k);busy=false;runStep(k);}
 function updProg(){if(MODE==='quiz'){const s=QSTEPS[qidx];$('#prog').textContent=!s?'퀴즈':s.st==='result'?'퀴즈 결과':`퀴즈 ${s.qi+1} / ${QUIZ.length}`;return;}const st=STEPS[idx];const n=AWARDS.length;
   $('#prog').textContent=idx<0?'준비':!st?'':st.ai<0?'오프닝':st.ai>=n?'끝':`${st.ai+1} / ${n}`+(busy?' …':'');}
 function fs(){const d=document.documentElement;if(!document.fullscreenElement)d.requestFullscreen&&d.requestFullscreen();else document.exitFullscreen();}
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(!$('#cover').classList.contains('hide'))start();else if(MODE==='quiz')quizNext();else next();}
+addEventListener('keydown',e=>{if($('#payOv').classList.contains('on')){if(e.key==='Escape')$('#payOv').classList.remove('on');return;}if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(!$('#cover').classList.contains('hide'))start();else if(MODE==='quiz')quizNext();else next();}
   if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();if($('#cover').classList.contains('hide')){if(MODE==='quiz')quizPrev();else prev();}}
   if(e.key==='f'||e.key==='F')fs();});
-$('#world').addEventListener('click',e=>{if(e.target.closest('#ctl')||e.target.closest('#cover')||e.target.closest('#qBoard'))return;if($('#cover').classList.contains('hide')){if(MODE==='quiz')quizNext();else next();}});
+$('#world').addEventListener('click',e=>{if(e.target.closest('#payOv'))return;if(e.target.closest('#ctl')||e.target.closest('#cover')||e.target.closest('#qBoard'))return;if($('#cover').classList.contains('hide')){if(MODE==='quiz')quizNext();else next();}});
 $('#nextBtn').onclick=()=>{if(!$('#cover').classList.contains('hide'))start();else if(MODE==='quiz')quizNext();else next();};
 $('#prevBtn').onclick=()=>{if($('#cover').classList.contains('hide')){if(MODE==='quiz')quizPrev();else prev();}};
 $('#fsBtn').onclick=fs;
@@ -762,6 +785,59 @@ $('#modeBtn').onclick=()=>{if(!loaded)return;$('#cover').classList.add('hide');i
   if(MODE==='award'&&!started){started=true;ac();next();}};
 $('#quizBtn').onclick=startQuiz;
 
+/* ---------- 상품 지급 (모임장 전용) ----------
+   캐시는 보유 캐시에 바로 더하고, 책은 앱 상점 'MY 탭 · 내 선물'에 책 선물로 넣어요(행운의 뽑기 책과 같은 방식).
+   멤버 문서의 awardPay[상 키]에 기록해서 같은 상은 두 번 지급되지 않아요. */
+function isOwnerNow(){try{const u=firebase.auth().currentUser;return !DEMO&&!!u&&!!LEADER&&u.uid===LEADER;}catch(e){return false;}}
+function parseGift(g){const m=String(g||'').match(/(\d+)\s*캐시/);if(m)return {cash:+m[1]};if(/책/.test(g))return {book:true};return null;}
+function payItems(){
+  const out=[];
+  AWARDS.forEach(a=>{const w=findMember(a.winner),g=parseGift(a.gift);if(!w||!g)return;
+    out.push({sec:'시상식',key:'award2026_'+a.title,title:a.title,m:w,gift:a.gift,g,label:`꾸독 2026 어워드 · ${a.title}`});});
+  const rank=MEMBERS.map(m=>({m,s:SCORES[m.id]||0})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+  rank.forEach((r,i)=>{const g=parseGift(QUIZ_PRIZE[i]);if(!g)return;
+    out.push({sec:'꾸독 퀴즈',key:'quiz2026_'+(i+1),title:`퀴즈왕 ${i+1}등 (${r.s}점)`,m:r.m,gift:QUIZ_PRIZE[i],g,label:`꾸독 2026 퀴즈왕 ${i+1}등`});});
+  return out;
+}
+let PAY=[];
+async function openPay(){
+  if(!isOwnerNow())return;
+  $('#payOv').classList.add('on');$('#payMsg').textContent='지급 기록을 확인하는 중…';$('#payGo').disabled=true;
+  PAY=payItems();
+  const db=firebase.firestore(),room=db.collection('rooms').doc(roomId);
+  await Promise.all(PAY.map(async it=>{try{const s=await room.collection('participants').doc(it.m.id).get();it.done=!!((s.data()||{}).awardPay||{})[it.key];}catch(e){it.done=false;}}));
+  renderPay();
+}
+function renderPay(){
+  let sec='',html='';
+  PAY.forEach((it,k)=>{if(it.sec!==sec){sec=it.sec;html+=`<h4>${sec}</h4>`;}
+    html+=`<div class="row"><span class="t">${esc(it.title)}</span><span class="w">${esc(it.m.name)}</span><span class="g">${esc(it.gift)}</span><span class="s ${it.err?'err':it.done?'done':'todo'}">${it.err?'실패':it.done?'지급 완료':'아직'}</span></div>`;});
+  if(!PAY.some(x=>x.sec==='꾸독 퀴즈'))html+=`<h4>꾸독 퀴즈</h4><div class="row"><span class="w" style="color:#b0a593">퀴즈 점수가 아직 없어요</span></div>`;
+  $('#payList').innerHTML=html;
+  const left=PAY.filter(x=>!x.done).length;
+  $('#payGo').disabled=!left;$('#payMsg').textContent=left?`아직 안 준 상품 ${left}개`:'모두 지급했어요';
+}
+async function payOne(it){
+  const db=firebase.firestore(),ref=db.collection('rooms').doc(roomId).collection('participants').doc(it.m.id);
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  return db.runTransaction(async tx=>{
+    const s=await tx.get(ref);const d=s.data()||{};const ap=Object.assign({},d.awardPay||{});
+    if(ap[it.key])return 'already';
+    const gifts=Array.isArray(d.gifts)?d.gifts.slice():[];const upd={};
+    if(it.g.cash){upd.cash=(d.cash||0)+it.g.cash;
+      gifts.push({oid:it.key+'_'+it.m.id,gid:'awardcash',name:`${it.label} +${it.g.cash}캐시`,icon:'🪙',cost:0,boughtAt:today,reqDate:today,sentDate:today,status:'sent',source:'award'});}
+    else if(it.g.book){gifts.push({oid:it.key+'_'+it.m.id,gid:'book',name:`${it.label} · 책 선물`,icon:'📚',cost:0,boughtAt:today,status:'owned',source:'award'});}
+    ap[it.key]={at:Date.now(),gift:it.gift};
+    upd.gifts=gifts;upd.awardPay=ap;tx.update(ref,upd);return 'ok';
+  });
+}
+$('#payBtn').onclick=e=>{e.stopPropagation();openPay();};
+$('#payClose').onclick=e=>{e.stopPropagation();$('#payOv').classList.remove('on');};
+$('#payOv').addEventListener('click',e=>e.stopPropagation());
+$('#payGo').onclick=async e=>{e.stopPropagation();$('#payGo').disabled=true;$('#payMsg').textContent='지급하는 중…';
+  for(const it of PAY.filter(x=>!x.done)){try{await payOne(it);it.done=true;it.err=false;}catch(er){console.error(er);it.err=true;}renderPay();}
+  const bad=PAY.filter(x=>x.err).length;$('#payMsg').textContent=bad?`${bad}개는 실패했어요. 다시 눌러 보세요`:'모두 지급했어요';$('#payGo').disabled=!PAY.some(x=>!x.done);};
+
 /* ---------- 시작 ---------- */
 async function boot(){
   try{
@@ -770,7 +846,7 @@ async function boot(){
     setBanner('꾸준히 독서 송년회','꾸독 2026 어워드','올해도 꾸준히 읽었다!');
     const miss=AWARDS.flatMap(a=>[a.winner,a.honor]).filter(n=>n&&!findMember(n));
     $('#coverMsg').textContent=`멤버 ${MEMBERS.length}명 입장 완료`+(miss.length?` · 못 찾은 이름: ${[...new Set(miss)].join(', ')}`:'');
-    $('#startBtn').style.display='';$('#quizBtn').style.display='';
+    $('#startBtn').style.display='';$('#quizBtn').style.display='';if(isOwnerNow())$('#payBtn').style.display='';
   }catch(e){console.error(e);$('#coverMsg').textContent='멤버를 불러오지 못했어요. 꾸독 앱에서 로그인한 브라우저로 열어 주세요.';}
 }
 if(DEMO)boot();
