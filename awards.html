@@ -200,6 +200,7 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #quiz .result .p .stand em{font-style:normal;font-size:40px;color:var(--honey-d)}
 #quiz .result .p .stand span{font-size:28px}
 #quiz .result .p .stand small{font-size:20px;color:#8a7f72}
+#quiz .result .p .stand .prize{margin-top:8px;background:var(--honey);color:#fff;font-size:20px;padding:4px 14px;border-radius:20px}
 #cover .btns{display:flex;gap:16px;justify-content:center}
 #cover .btns button{margin-top:36px}
 #cover .btns button.alt{background:#2f6b3a}
@@ -291,6 +292,7 @@ const CEREMONY_DATE='2026년 12월 27일';
    ✏️ 퀴즈 목록 — 여기만 고치면 돼요. 한 줄 = 한 문제 (1점)
    q: 문제 · cho: 초성 · options: 보기 · img: 사진(quiz 폴더) · hint: 힌트 · a: 정답 · note: 정답 아래 작은 설명
    ====================================================================== */
+const QUIZ_PRIZE=['30캐시','20캐시','10캐시'];   // 퀴즈왕 1·2·3등 상금
 const QUIZ=[
   {no:'Q1', q:"'꾸독'은 무슨 말의 줄임말일까요?", a:'꾸준히 독서하기'},
   {no:'Q2', q:'올해 꾸독 멤버들 책장에 가장 많이 꽂힌 책은?', a:'빵충 사육 준수 사항', note:'멤버 11명의 책장에 꽂혀 있어요'},
@@ -302,24 +304,22 @@ const QUIZ=[
   {no:'Q4-5', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㅅㄴㅇ ㅇㄷ', hint:'한강, 5·18', a:'소년이 온다'},
   {no:'Q4-6', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㅇㅁㄱ ㅍㄱ', hint:'제인 오스틴, 다아시', a:'오만과 편견'},
   // imgAns = 정답 때 옆에 같이 보여 줄 안 가린 표지
-  {no:'Q5-1', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'○○○엔 뭔가가 있다', img:'https://t1.daumcdn.net/lbook/image/7350826?timestamp=20261108130208', mask:[[3.5,49.5,49,20]], hint:'서진영, 울산 다문화 리틀야구단 이야기', a:'스윙스엔 뭔가가 있다'},
   // mask = 표지에서 가릴 부분 [왼쪽%, 위%, 너비%, 높이%] — 정답 때는 테이프를 뗀 표지만 보여 줌
-  {no:'Q5-2', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'떡볶이를 두고 ○○○을 먹다', img:'https://t1.daumcdn.net/lbook/image/1652311?timestamp=20250716110744', mask:[[8.5,23,37,14.5]], hint:'박기복, 청소년 성장소설 · 수학', a:'떡볶이를 두고 방정식을 먹다'},
-  {no:'Q5-3', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'나는 100세까지 ○○○○ 살기로 했다', img:'https://t1.daumcdn.net/lbook/image/6520931?timestamp=20251119152913', mask:[[11.5,24,37,10.5]], hint:'최원교, Wake up for yourself', a:'나는 100세까지 섹시하게 살기로 했다'},
-  {no:'Q5-4', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'우리는 ○○ 단짝', img:'quiz/gajja.jpg', mask:[[15,15.5,36,15]], hint:'데구치 가즈미, 고양이 두 마리', a:'우리는 가짜 단짝'},
-  {no:'Q5-5', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'인재 ○○', img:'https://t1.daumcdn.net/lbook/image/7272880?timestamp=20260813122915', mask:[[57,2.5,38,18]], hint:'오용석, 조직문화 이야기', a:'인재 없음'},
-  {no:'Q5-6', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'뱀에게 ○○○', img:'https://t1.daumcdn.net/lbook/image/7200235?timestamp=20261016142628', mask:[[79,23,16,23],[45,12,13,27],[4,1,13,46]], hint:'가네하라 히토미, 아쿠타가와상 수상작', a:'뱀에게 피어싱'},
-  {no:'Q5-7', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'전 재산으로 ○○○ 샀습니다', img:'https://t1.daumcdn.net/lbook/image/7201073?timestamp=20260416103634', mask:[[34,26.5,32,11]], hint:'고우서, 유튜버 쑈따리', a:'전 재산으로 가난을 샀습니다'},
-  {no:'Q5-8', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'엄마가 해줄 수 없는, 엄마보다 더 위대한 힘을 가진 ○○○ ○○', img:'https://t1.daumcdn.net/lbook/image/794038?timestamp=20230606144239', mask:[[13,43,84,37],[26,8.5,39,7.5]], hint:'tvN 기획 특집', a:'아빠의 임신'},
-  {no:'Q5-9', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'세상에 하나뿐인 ○', img:'https://t1.daumcdn.net/lbook/image/7346529?timestamp=20261106143801', mask:[[64,16.5,18,18]], hint:'캐서린 애플게이트, 고릴라와 코끼리', a:'세상에 하나뿐인 밥'},
-  {no:'Q5-10', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'왜 항상 ○○○로만 할까?', img:'https://t1.daumcdn.net/lbook/image/6904374?timestamp=20260409124504', mask:[[11,25,37,12]], hint:'이창현, 입으로는 지구 정복도 가능한 당신에게', a:'왜 항상 아가리로만 할까?'},
-  {no:'Q5-11', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'최선을 다하면 ○○○', img:'https://t1.daumcdn.net/lbook/image/6362026?timestamp=20261208125420', mask:[[60,7,21,7]], hint:'황선우 × 김혼비', a:'최선을 다하면 죽는다'},
-  {no:'Q5-12', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'글이 안 써지세요? ○○○', img:'https://t1.daumcdn.net/lbook/image/7153584?timestamp=20260318124443', mask:[[82,21,18,35]], hint:'정지음', a:'글이 안 써지세요? 저도요'},
-  {no:'Q5-13', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'치킨의 ○○○○ ○○○', img:'https://t1.daumcdn.net/lbook/image/1586790?timestamp=20220507164627', mask:[[67,10,30,17]], hint:'F. L. 파울러, 요리책으로 패러디했습니다', a:'치킨의 50가지 그림자'},
-  {no:'Q5-14', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'돈 없으면 ○○ ○○ ○○○!', img:'https://t1.daumcdn.net/lbook/image/7189867?timestamp=20260923144753', mask:[[37,21.5,61,35.5],[34.5,71,5,27]], hint:'생애 처음 금융 스쿨', a:'돈 없으면 카드 쓰면 되잖아!'},
-  {no:'Q5-15', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'○ ○○ 얼굴이 보고 싶다', img:'https://t1.daumcdn.net/lbook/image/1386119?timestamp=20230115223846', mask:[[24,6.5,43,11],[25.5,75,58,5.5]], hint:'하타사와 세이고, 가해자 부모의 추악한 민낯', a:'니 부모 얼굴이 보고 싶다'},
-  {no:'Q5-16', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'어느 날 예수님이 나를 ○○○○ 시작했다', img:'https://t1.daumcdn.net/lbook/image/7245883?timestamp=20260807155749', mask:[[6,73.5,54,12]], hint:'반승환, 사복음서 통독 가이드', a:'어느 날 예수님이 나를 구독하기 시작했다'},
-  {no:'Q5-17', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'내 마음에도 ○○○○ 필요해', img:'https://t1.daumcdn.net/lbook/image/7262814?timestamp=20260719144941', mask:[[29.5,70.5,28,11],[52,73.5,15.5,8.5]], hint:'오현아, 불안한 마음으로도 계속 걸어가는 법', a:'내 마음에도 등산화가 필요해'},
+  {no:'Q5-1', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'떡볶이를 두고 ○○○을 먹다', img:'https://t1.daumcdn.net/lbook/image/1652311?timestamp=20250716110744', mask:[[8.5,23,37,17.5]], hint:'박기복, 청소년 성장소설 · 수학', a:'떡볶이를 두고 방정식을 먹다'},
+  {no:'Q5-2', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'나는 100세까지 ○○○○ 살기로 했다', img:'https://t1.daumcdn.net/lbook/image/6520931?timestamp=20251119152913', mask:[[11.5,24,37,10.5]], hint:'최원교, Wake up for yourself', a:'나는 100세까지 섹시하게 살기로 했다'},
+  {no:'Q5-3', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'우리는 ○○ 단짝', img:'quiz/gajja.jpg', mask:[[15,15.5,36,15]], hint:'데구치 가즈미, 고양이 두 마리', a:'우리는 가짜 단짝'},
+  {no:'Q5-4', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'인재 ○○', img:'https://t1.daumcdn.net/lbook/image/7272880?timestamp=20260813122915', mask:[[57,2.5,38,18]], hint:'오용석, 조직문화 이야기', a:'인재 없음'},
+  {no:'Q5-5', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'뱀에게 ○○○', img:'https://t1.daumcdn.net/lbook/image/7200235?timestamp=20261016142628', mask:[[79,23,16,23],[45,12,13,27],[4,1,13,46]], hint:'가네하라 히토미, 아쿠타가와상 수상작', a:'뱀에게 피어싱'},
+  {no:'Q5-6', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'전 재산으로 ○○○ 샀습니다', img:'https://t1.daumcdn.net/lbook/image/7201073?timestamp=20260416103634', mask:[[34,26.5,32,11]], hint:'고우서, 유튜버 쑈따리', a:'전 재산으로 가난을 샀습니다'},
+  {no:'Q5-7', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'엄마가 해줄 수 없는, 엄마보다 더 위대한 힘을 가진 ○○○ ○○', img:'https://t1.daumcdn.net/lbook/image/794038?timestamp=20230606144239', mask:[[13,43,84,37],[26,8.5,39,7.5]], hint:'tvN 기획 특집', a:'아빠의 임신'},
+  {no:'Q5-8', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'세상에 하나뿐인 ○', img:'https://t1.daumcdn.net/lbook/image/7346529?timestamp=20261106143801', mask:[[64,16.5,18,18]], hint:'캐서린 애플게이트, 고릴라와 코끼리', a:'세상에 하나뿐인 밥'},
+  {no:'Q5-9', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'왜 항상 ○○○로만 할까?', img:'https://t1.daumcdn.net/lbook/image/6904374?timestamp=20260409124504', mask:[[11,25,37,12]], hint:'이창현, 입으로는 지구 정복도 가능한 당신에게', a:'왜 항상 아가리로만 할까?'},
+  {no:'Q5-10', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'최선을 다하면 ○○○', img:'https://t1.daumcdn.net/lbook/image/6362026?timestamp=20261208125420', mask:[[60,7,21,7]], hint:'황선우 × 김혼비', a:'최선을 다하면 죽는다'},
+  {no:'Q5-11', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'글이 안 써지세요? ○○○', img:'https://t1.daumcdn.net/lbook/image/7153584?timestamp=20260318124443', mask:[[82,21,18,35]], hint:'정지음', a:'글이 안 써지세요? 저도요'},
+  {no:'Q5-12', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'치킨의 ○○○○ ○○○', img:'https://t1.daumcdn.net/lbook/image/1586790?timestamp=20220507164627', mask:[[67,10,30,17]], hint:'F. L. 파울러, 요리책으로 패러디했습니다', a:'치킨의 50가지 그림자'},
+  {no:'Q5-13', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'돈 없으면 ○○ ○○ ○○○!', img:'https://t1.daumcdn.net/lbook/image/7189867?timestamp=20260923144753', mask:[[37,21.5,61,35.5],[34.5,71,5,27]], hint:'생애 처음 금융 스쿨', a:'돈 없으면 카드 쓰면 되잖아!'},
+  {no:'Q5-14', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'어느 날 예수님이 나를 ○○○○ 시작했다', img:'https://t1.daumcdn.net/lbook/image/7245883?timestamp=20260807155749', mask:[[6,73.5,54,12]], hint:'반승환, 사복음서 통독 가이드', a:'어느 날 예수님이 나를 구독하기 시작했다'},
+  {no:'Q5-15', sub:'책 제목 맞히기! 가려진 제목을 맞혀 보세요', q:'내 마음에도 ○○○가 필요해', img:'https://t1.daumcdn.net/lbook/image/7262814?timestamp=20260719144941', mask:[[29.5,70.5,28,11],[52,73.5,9.5,8.5]], hint:'오현아, 불안한 마음으로도 계속 걸어가는 법', a:'내 마음에도 등산화가 필요해'},
 ];
 
 /* ---------- 캐릭터 합성 (index.html의 avatarStack과 같은 순서·같은 머리 염색) ---------- */
@@ -729,7 +729,7 @@ function showResult(){
   const rank=MEMBERS.map(m=>({m,s:SCORES[m.id]||0})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
   const order=[1,0,2].filter(i=>rank[i]);const H=[260,200,150];
   $('#qMain').className='qmain';
-  $('#qMain').innerHTML=`<div class="qq">꾸독 퀴즈왕</div>`+(rank.length?`<div class="result">${order.map(i=>`<div class="p">${rank[i].m._av?`<img src="${rank[i].m._av}" alt="">`:''}<div class="stand" style="height:${H[i]}px"><em>${i+1}위</em><span>${esc(rank[i].m.name)}</span><small>${rank[i].s}점</small></div></div>`).join('')}</div>`:`<div class="qhint on">아직 점수가 없어요</div>`);
+  $('#qMain').innerHTML=`<div class="qq">꾸독 퀴즈왕</div>`+(rank.length?`<div class="result">${order.map(i=>`<div class="p">${rank[i].m._av?`<img src="${rank[i].m._av}" alt="">`:''}<div class="stand" style="height:${H[i]}px"><em>${i+1}위</em><span>${esc(rank[i].m.name)}</span><small>${rank[i].s}점</small><b class="prize">${QUIZ_PRIZE[i]||''}</b></div></div>`).join('')}</div>`:`<div class="qhint on">아직 점수가 없어요</div>`);
   if(rank.length){play('tada');play('clap',.6);fireworks(6);confetti(160,800,900,1.6);}
   updProg();
 }
