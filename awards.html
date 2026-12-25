@@ -168,6 +168,10 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #quiz .qans{margin-top:20px;font-size:52px;font-weight:900;color:#fff;background:var(--honey-d);border-radius:22px;padding:12px 46px;opacity:0;transform:scale(.6);transition:opacity .25s,transform .45s cubic-bezier(.3,1.6,.5,1)}
 #quiz .qans.on{opacity:1;transform:scale(1)}
 #quiz .qans small{display:block;font-size:22px;font-weight:700;opacity:.9;margin-top:2px}
+#quiz .qpair{display:flex;align-items:center;gap:30px}
+#quiz .qpair .arrow{font-size:60px;font-weight:900;color:var(--honey-d)}
+#quiz .qpair .qimg.ans{animation:flipin .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes flipin{from{transform:rotateY(80deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
 #quiz .qwide .qq{font-size:40px}
 #quiz .qwide .qimg{max-height:360px;margin-top:10px}
 #quiz .qwide .qhint{margin-top:14px;font-size:26px}
@@ -290,8 +294,9 @@ const QUIZ=[
   {no:'Q4-4', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㄱㅇ ㅈㅁ', hint:'최진영', a:'구의 증명'},
   {no:'Q4-5', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㅅㄴㅇ ㅇㄷ', hint:'한강, 5·18', a:'소년이 온다'},
   {no:'Q4-6', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㅇㅁㄱ ㅍㄱ', hint:'제인 오스틴, 다아시', a:'오만과 편견'},
-  // {no:'Q5-1', sub:'책 제목 맞히기! 손으로 가린 제목을 맞혀 보세요', q:'○○○엔 뭔가가 있다', img:'quiz/cover1.jpg', hint:'울산 다문화 리틀야구단 이야기', a:'정답을 넣어 주세요'},
-  {no:'Q5-2', sub:'책 제목 맞히기! 손으로 가린 제목을 맞혀 보세요', q:'이웃집의 ○○○○', img:'quiz/cover2.jpg', hint:'정기현 장편소설, 이상문학상 수상 작가', a:'이웃집의 탐스러움'},
+  // imgAns = 정답 때 옆에 같이 보여 줄 안 가린 표지
+  {no:'Q5-1', sub:'책 제목 맞히기! 손으로 가린 제목을 맞혀 보세요', q:'○○○엔 뭔가가 있다', img:'quiz/cover1.jpg', imgAns:'https://t1.daumcdn.net/lbook/image/7350826?timestamp=20261108130208', hint:'서진영, 울산 다문화 리틀야구단 이야기', a:'스윙스엔 뭔가가 있다'},
+  {no:'Q5-2', sub:'책 제목 맞히기! 손으로 가린 제목을 맞혀 보세요', q:'이웃집의 ○○○○', img:'quiz/cover2.jpg', imgAns:'https://t1.daumcdn.net/lbook/image/7225924?timestamp=20261025121634', hint:'정기현 장편소설, 이상문학상 수상 작가', a:'이웃집의 탐스러움'},
 ];
 
 /* ---------- 캐릭터 합성 (index.html의 avatarStack과 같은 순서·같은 머리 염색) ---------- */
@@ -684,7 +689,7 @@ function showQ(k){
   const stIdx=s.st==='q'?0:s.st==='hint'?1:2;
   main.className='qmain'+(x.img?' qwide':'');
   main.innerHTML=`${x.q?`<div class="qq">${esc(x.q)}</div>`:''}${x.cho?`<div class="qcho">${esc(x.cho)}</div>`:''}
-    ${x.img?`<img class="qimg" src="${x.img}" alt="">`:''}
+    ${x.img?(stIdx===2&&x.imgAns?`<div class="qpair"><img class="qimg" src="${x.img}" alt=""><span class="arrow">→</span><img class="qimg ans" src="${x.imgAns}" alt=""></div>`:`<img class="qimg" src="${x.img}" alt="">`):''}
     ${x.options?`<div class="qopts">${x.options.map((o,i)=>`<div class="${stIdx===2?(i===x.right?'right':'dim'):''}">${'①②③④⑤⑥'[i]} ${esc(o)}</div>`).join('')}</div>`:''}
     ${x.hint?`<div class="qhint${stIdx>=1?' on':''}">힌트 · ${esc(x.hint)}</div>`:''}
     <div class="qans">정답 · ${esc(x.a)}${x.note?`<small>${esc(x.note)}</small>`:''}</div>`;
