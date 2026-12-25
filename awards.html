@@ -147,7 +147,52 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
 #cover button{margin-top:36px;font:inherit;font-size:26px;font-weight:800;background:var(--honey);color:#fff;border:0;border-radius:50px;padding:16px 54px;cursor:pointer}
 #cover .note{margin-top:18px;font-size:17px;opacity:.6}
 #fx{position:absolute;inset:0;z-index:4500;pointer-events:none}
-#ctl{position:absolute;right:18px;bottom:14px;z-index:6000;display:flex;gap:8px;align-items:center;opacity:.25;transition:opacity .2s;font-size:14px;color:#fff}
+/* ---------- 퀴즈 ---------- */
+#quiz{position:absolute;inset:0;z-index:4800;display:none;background:#F6EFE2;
+  background-image:radial-gradient(#e9dcc3 1.2px,transparent 1.3px);background-size:22px 22px}
+#quiz.on{display:block}
+#quiz .qtop{position:absolute;left:60px;top:34px;display:flex;align-items:center;gap:14px}
+#quiz .qtop .logo{background:#2f6b3a;color:#fff;font-weight:900;font-size:24px;padding:8px 22px;border-radius:40px}
+#quiz .qtop .no{background:var(--honey);color:#fff;font-weight:800;font-size:22px;padding:8px 18px;border-radius:40px}
+#quiz .qtop .sub{font-size:22px;font-weight:700;color:#8a7f72}
+#quiz .qmain{position:absolute;left:60px;right:60px;top:104px;height:620px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#quiz .qq{font-size:50px;font-weight:900;line-height:1.3;word-break:keep-all;max-width:1300px}
+#quiz .qcho{font-size:150px;font-weight:900;letter-spacing:.18em;color:#2f6b3a;line-height:1.1;margin-top:10px}
+#quiz .qopts{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px;margin-top:34px}
+#quiz .qopts div{background:#fff;border:3px solid #2a2a2a;border-radius:18px;padding:16px 30px;font-size:32px;font-weight:700;text-align:left;min-width:480px;transition:background .3s,transform .3s}
+#quiz .qopts div.right{background:#FFE3C2;border-color:var(--honey-d);transform:scale(1.04)}
+#quiz .qopts div.dim{opacity:.35}
+#quiz .qimg{max-height:470px;max-width:760px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);margin-top:16px}
+#quiz .qhint{margin-top:22px;font-size:30px;font-weight:700;color:#6b5f52;background:#fff;border:2px dashed #c9b89b;border-radius:40px;padding:10px 30px;opacity:0;transform:translateY(8px);transition:.35s}
+#quiz .qhint.on{opacity:1;transform:none}
+#quiz .qans{margin-top:20px;font-size:52px;font-weight:900;color:#fff;background:var(--honey-d);border-radius:22px;padding:12px 46px;opacity:0;transform:scale(.6);transition:opacity .25s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+#quiz .qans.on{opacity:1;transform:scale(1)}
+#quiz .qans small{display:block;font-size:22px;font-weight:700;opacity:.9;margin-top:2px}
+#quiz .qwide .qq{font-size:40px}
+#quiz .qwide .qimg{max-height:360px;margin-top:10px}
+#quiz .qwide .qhint{margin-top:14px;font-size:26px}
+#quiz .qwide .qans{margin-top:12px;font-size:44px}
+#quiz .board{position:absolute;left:40px;right:40px;bottom:14px;height:118px;display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:nowrap}
+#quiz .pl{width:var(--pw,62px);display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative;user-select:none}
+#quiz .pl .f{width:calc(var(--pw,62px) - 8px);height:calc(var(--pw,62px) - 8px);border-radius:50%;background:#FCEBD8;overflow:hidden;position:relative;border:3px solid #fff;box-shadow:0 0 0 2px #d8c7aa;transition:transform .2s}
+#quiz .pl .f img{position:absolute;left:50%;top:-19.8%;height:155%;width:auto;max-width:none;transform:translateX(-50%)}
+#quiz .pl span{font-size:14px;font-weight:800;margin-top:3px;white-space:nowrap}
+#quiz .pl b{position:absolute;top:-10px;right:2px;min-width:24px;height:24px;border-radius:12px;background:#2a2a2a;color:#FFD66B;font-size:14px;line-height:24px;text-align:center;padding:0 5px}
+#quiz .pl.has .f{box-shadow:0 0 0 3px var(--honey)}
+#quiz .pl.bump .f{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.25)}}
+#quiz .boardtip{position:absolute;left:40px;right:40px;bottom:134px;text-align:center;font-size:15px;color:#a09482;font-weight:600}
+#quiz .result{display:flex;align-items:flex-end;gap:40px;margin-top:30px}
+#quiz .result .p{display:flex;flex-direction:column;align-items:center}
+#quiz .result .p img{width:150px;height:auto}
+#quiz .result .p .stand{width:190px;border-radius:14px 14px 0 0;background:#fff;border:3px solid #2a2a2a;border-bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12px;font-weight:900}
+#quiz .result .p .stand em{font-style:normal;font-size:40px;color:var(--honey-d)}
+#quiz .result .p .stand span{font-size:28px}
+#quiz .result .p .stand small{font-size:20px;color:#8a7f72}
+#cover .btns{display:flex;gap:16px;justify-content:center}
+#cover .btns button{margin-top:36px}
+#cover .btns button.alt{background:#2f6b3a}
+#ctl{position:absolute;right:18px;top:14px;z-index:6000;display:flex;gap:8px;align-items:center;opacity:.25;transition:opacity .2s;font-size:14px;color:#fff}
 #ctl:hover{opacity:1}
 #ctl button{font:inherit;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:20px;padding:8px 14px;cursor:pointer}
 #prog{background:rgba(0,0,0,.55);border-radius:20px;padding:8px 14px}
@@ -168,14 +213,16 @@ html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden;font-family:'P
   <div id="spot"></div><div id="flash"></div>
   <canvas id="fx" width="1600" height="900"></canvas>
   <div id="certWrap"></div>
+  <div id="quiz"><div class="qtop"><div class="logo">꾸독 퀴즈</div><div class="no" id="qNo"></div><div class="sub" id="qSub"></div></div>
+    <div class="qmain" id="qMain"></div><div class="boardtip">맞힌 사람 얼굴을 누르면 +1점 · Shift+누르기 = −1점</div><div class="board" id="qBoard"></div></div>
   <div id="cover">
     <div class="k">꾸준히 독서 · 송년회</div>
     <div class="big">꾸독 2026 어워드</div>
     <div class="s" id="coverMsg">멤버들을 불러오는 중이에요…</div>
-    <button id="startBtn" style="display:none">시상식 시작</button>
+    <div class="btns"><button id="quizBtn" class="alt" style="display:none">퀴즈 시작</button><button id="startBtn" style="display:none">시상식 시작</button></div>
     <div class="note" id="coverNote">스페이스바 · → · 화면 클릭 = 다음 &nbsp;|&nbsp; ← = 이전 &nbsp;|&nbsp; F = 전체화면</div>
   </div>
-  <div id="ctl"><span id="prog"></span><button id="fsBtn">전체화면</button><button id="prevBtn">◀ 이전</button><button id="nextBtn">다음 ▶</button></div>
+  <div id="ctl"><span id="prog"></span><button id="modeBtn">퀴즈로</button><button id="resetBtn">점수 초기화</button><button id="fsBtn">전체화면</button><button id="prevBtn">◀ 이전</button><button id="nextBtn">다음 ▶</button></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -228,6 +275,24 @@ const AWARDS=[   // 시상 순서 = 이 배열 순서 (2026-12-25 모임장 확�
    cert:'위 사람은 2026년 한 해 동안 무려 180일을 출석하여 1년의 절반을 꾸독에서 보냈으므로, 주소지를 디스코드로 옮길 것을 권하며 이 상장을 수여합니다.'},
 ];
 const CEREMONY_DATE='2026년 12월 27일';
+
+/* ======================================================================
+   ✏️ 퀴즈 목록 — 여기만 고치면 돼요. 한 줄 = 한 문제 (1점)
+   q: 문제 · cho: 초성 · options: 보기 · img: 사진(quiz 폴더) · hint: 힌트 · a: 정답 · note: 정답 아래 작은 설명
+   ====================================================================== */
+const QUIZ=[
+  {no:'Q1', q:"'꾸독'은 무슨 말의 줄임말일까요?", a:'꾸준히 독서하기'},
+  {no:'Q2', q:'올해 꾸독 멤버들 책장에 가장 많이 꽂힌 책은?', options:['싯다르타','지랄 맞을 용기','빵충 사육 준수 사항','아주 작은 습관의 힘'], right:2, a:'빵충 사육 준수 사항', note:'멤버 11명의 책장에 꽂혀 있어요'},
+  {no:'Q3', q:'꾸독 책장에 7명이나 꽂아 둔 『싯다르타』의 작가는?', a:'헤르만 헤세'},
+  {no:'Q4-1', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㅊㄱㅅ', hint:'제목에 세 가지 물건이 들어가요', a:'총균쇠'},
+  {no:'Q4-2', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㄴㅇㄱ ㅂㄷ', hint:'헤밍웨이, 늙은 어부', a:'노인과 바다'},
+  {no:'Q4-3', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㄴㅁㅇ ㅈㅎㅈㅇ ㄱㅈ', hint:'히가시노 게이고, 고민 상담 편지', a:'나미야 잡화점의 기적'},
+  {no:'Q4-4', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㄱㅇ ㅈㅁ', hint:'최진영', a:'구의 증명'},
+  {no:'Q4-5', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㅅㄴㅇ ㅇㄷ', hint:'한강, 5·18', a:'소년이 온다'},
+  {no:'Q4-6', sub:'초성 퀴즈! 책 제목을 맞혀 보세요', cho:'ㅇㅁㄱ ㅍㄱ', hint:'제인 오스틴, 다아시', a:'오만과 편견'},
+  // {no:'Q5-1', sub:'책 제목 맞히기! 손으로 가린 제목을 맞혀 보세요', q:'○○○엔 뭔가가 있다', img:'quiz/cover1.jpg', hint:'울산 다문화 리틀야구단 이야기', a:'정답을 넣어 주세요'},
+  {no:'Q5-2', sub:'책 제목 맞히기! 손으로 가린 제목을 맞혀 보세요', q:'이웃집의 ○○○○', img:'quiz/cover2.jpg', hint:'정기현 장편소설, 이상문학상 수상 작가', a:'이웃집의 탐스러움'},
+];
 
 /* ---------- 캐릭터 합성 (index.html의 avatarStack과 같은 순서·같은 머리 염색) ---------- */
 const BASE_IMG=CHARP+'base_body.png', BASE_IMG_M=CHARP+'base_body_m.png';
@@ -583,19 +648,71 @@ async function runStep(k){
 }
 function next(){if(busy||idx>=STEPS.length-1)return;runStep(idx+1);}
 function prev(){if(idx<=0)return;const k=idx-1;prep(k);busy=false;runStep(k);}
-function updProg(){const st=STEPS[idx];const n=AWARDS.length;
+function updProg(){if(MODE==='quiz'){const s=QSTEPS[qidx];$('#prog').textContent=!s?'퀴즈':s.st==='result'?'퀴즈 결과':`퀴즈 ${s.qi+1} / ${QUIZ.length}`;return;}const st=STEPS[idx];const n=AWARDS.length;
   $('#prog').textContent=idx<0?'준비':!st?'':st.ai<0?'오프닝':st.ai>=n?'끝':`${st.ai+1} / ${n}`+(busy?' …':'');}
 function fs(){const d=document.documentElement;if(!document.fullscreenElement)d.requestFullscreen&&d.requestFullscreen();else document.exitFullscreen();}
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(!$('#cover').classList.contains('hide'))start();else next();}
-  if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();if($('#cover').classList.contains('hide'))prev();}
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(!$('#cover').classList.contains('hide'))start();else if(MODE==='quiz')quizNext();else next();}
+  if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();if($('#cover').classList.contains('hide')){if(MODE==='quiz')quizPrev();else prev();}}
   if(e.key==='f'||e.key==='F')fs();});
-$('#world').addEventListener('click',e=>{if(e.target.closest('#ctl')||e.target.closest('#cover'))return;if($('#cover').classList.contains('hide'))next();});
-$('#nextBtn').onclick=()=>{if(!$('#cover').classList.contains('hide'))start();else next();};
-$('#prevBtn').onclick=()=>{if($('#cover').classList.contains('hide'))prev();};
+$('#world').addEventListener('click',e=>{if(e.target.closest('#ctl')||e.target.closest('#cover')||e.target.closest('#qBoard'))return;if($('#cover').classList.contains('hide')){if(MODE==='quiz')quizNext();else next();}});
+$('#nextBtn').onclick=()=>{if(!$('#cover').classList.contains('hide'))start();else if(MODE==='quiz')quizNext();else next();};
+$('#prevBtn').onclick=()=>{if($('#cover').classList.contains('hide')){if(MODE==='quiz')quizPrev();else prev();}};
 $('#fsBtn').onclick=fs;
 let started=false,loaded=false;
-function start(){if(started||!loaded)return;started=true;ac();$('#cover').classList.add('hide');next();}
+function start(){if(started||!loaded)return;started=true;ac();$('#cover').classList.add('hide');setMode('award');next();}
 $('#startBtn').onclick=start;
+
+/* ---------- 퀴즈 진행 ----------
+   문제 → (힌트) → 정답 순서로 다음 버튼. 점수는 이 브라우저에 저장돼서 새로고침해도 남아요 */
+let MODE='award';
+const QSTEPS=[];QUIZ.forEach((x,qi)=>{QSTEPS.push({qi,st:'q'});if(x.hint)QSTEPS.push({qi,st:'hint'});QSTEPS.push({qi,st:'ans'});});QSTEPS.push({qi:-1,st:'result'});
+let qidx=-1;
+const SKEY='kkudok-quiz-scores-2026';
+let SCORES={};try{SCORES=JSON.parse(localStorage.getItem(SKEY)||'{}')||{};}catch(e){SCORES={};}
+function saveScores(){try{localStorage.setItem(SKEY,JSON.stringify(SCORES));}catch(e){}}
+function renderBoard(bumpId){
+  const b=$('#qBoard');b.style.setProperty('--pw',Math.max(40,Math.min(62,Math.floor(1500/Math.max(1,MEMBERS.length))))+'px');
+  b.innerHTML=MEMBERS.map(m=>{const s=SCORES[m.id]||0;return `<div class="pl${s?' has':''}${bumpId===m.id?' bump':''}" data-id="${m.id}"><div class="f">${m._av?`<img src="${m._av}" alt="">`:''}</div><span>${esc(m.name)}</span>${s?`<b>${s}</b>`:''}</div>`;}).join('');
+}
+$('#qBoard').addEventListener('click',e=>{const el=e.target.closest('.pl');if(!el)return;e.stopPropagation();const id=el.dataset.id;
+  SCORES[id]=Math.max(0,(SCORES[id]||0)+(e.shiftKey?-1:1));saveScores();renderBoard(id);if(!e.shiftKey)pop();});
+function showQ(k){
+  qidx=k;const s=QSTEPS[k], main=$('#qMain');
+  if(s.st==='result'){showResult();return;}
+  const x=QUIZ[s.qi];
+  $('#qNo').textContent=x.no||'';$('#qSub').textContent=x.sub||'';
+  const stIdx=s.st==='q'?0:s.st==='hint'?1:2;
+  main.className='qmain'+(x.img?' qwide':'');
+  main.innerHTML=`${x.q?`<div class="qq">${esc(x.q)}</div>`:''}${x.cho?`<div class="qcho">${esc(x.cho)}</div>`:''}
+    ${x.img?`<img class="qimg" src="${x.img}" alt="">`:''}
+    ${x.options?`<div class="qopts">${x.options.map((o,i)=>`<div class="${stIdx===2?(i===x.right?'right':'dim'):''}">${'①②③④⑤⑥'[i]} ${esc(o)}</div>`).join('')}</div>`:''}
+    ${x.hint?`<div class="qhint${stIdx>=1?' on':''}">힌트 · ${esc(x.hint)}</div>`:''}
+    <div class="qans">정답 · ${esc(x.a)}${x.note?`<small>${esc(x.note)}</small>`:''}</div>`;
+  if(stIdx===2){requestAnimationFrame(()=>main.querySelector('.qans').classList.add('on'));pop();confetti(40,800,700,1.2);}
+  updProg();
+}
+function showResult(){
+  $('#qNo').textContent='결과';$('#qSub').textContent='오늘의 퀴즈왕은?';
+  const rank=MEMBERS.map(m=>({m,s:SCORES[m.id]||0})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+  const order=[1,0,2].filter(i=>rank[i]);const H=[260,200,150];
+  $('#qMain').className='qmain';
+  $('#qMain').innerHTML=`<div class="qq">꾸독 퀴즈왕</div>`+(rank.length?`<div class="result">${order.map(i=>`<div class="p">${rank[i].m._av?`<img src="${rank[i].m._av}" alt="">`:''}<div class="stand" style="height:${H[i]}px"><em>${i+1}위</em><span>${esc(rank[i].m.name)}</span><small>${rank[i].s}점</small></div></div>`).join('')}</div>`:`<div class="qhint on">아직 점수가 없어요</div>`);
+  if(rank.length){play('tada');play('clap',.6);fireworks(6);confetti(160,800,900,1.6);}
+  updProg();
+}
+function quizNext(){if(qidx<QSTEPS.length-1)showQ(qidx+1);}
+function quizPrev(){if(qidx>0)showQ(qidx-1);}
+function setMode(m){
+  MODE=m;$('#quiz').classList.toggle('on',m==='quiz');$('#modeBtn').textContent=m==='quiz'?'시상식으로':'퀴즈로';
+  if(m==='quiz'){Object.keys(SND).forEach(x=>stop(x));renderBoard();if(qidx<0)showQ(0);}
+  updProg();
+}
+function startQuiz(){if(!loaded)return;ac();$('#cover').classList.add('hide');setMode('quiz');}
+let _rs=0;$('#resetBtn').onclick=()=>{if(++_rs<2){$('#resetBtn').textContent='한 번 더 누르면 초기화';setTimeout(()=>{_rs=0;$('#resetBtn').textContent='점수 초기화';},2500);return;}
+  _rs=0;SCORES={};saveScores();renderBoard();$('#resetBtn').textContent='점수 초기화';};
+$('#modeBtn').onclick=()=>{if(!loaded)return;$('#cover').classList.add('hide');if(MODE==='quiz')setMode('award');else setMode('quiz');
+  if(MODE==='award'&&!started){started=true;ac();next();}};
+$('#quizBtn').onclick=startQuiz;
 
 /* ---------- 시작 ---------- */
 async function boot(){
@@ -605,7 +722,7 @@ async function boot(){
     setBanner('꾸준히 독서 송년회','꾸독 2026 어워드','올해도 꾸준히 읽었다!');
     const miss=AWARDS.flatMap(a=>[a.winner,a.honor]).filter(n=>n&&!findMember(n));
     $('#coverMsg').textContent=`멤버 ${MEMBERS.length}명 입장 완료`+(miss.length?` · 못 찾은 이름: ${[...new Set(miss)].join(', ')}`:'');
-    $('#startBtn').style.display='';
+    $('#startBtn').style.display='';$('#quizBtn').style.display='';
   }catch(e){console.error(e);$('#coverMsg').textContent='멤버를 불러오지 못했어요. 꾸독 앱에서 로그인한 브라우저로 열어 주세요.';}
 }
 if(DEMO)boot();
